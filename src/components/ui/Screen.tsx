@@ -68,7 +68,7 @@ export function Screen({
   const bottom = (tabBarSpace ? tabBar.height + tabBar.bottomGap + spacing.xl : spacing.xxl) + insets.bottom + (footer ? 72 : 0);
 
   const inner = (
-    <View style={[{ width: '100%', maxWidth: maxW, alignSelf: 'center', paddingHorizontal: hPad }, contentStyle]}>
+    <View style={[{ width: '100%', maxWidth: maxW, alignSelf: 'center', paddingHorizontal: hPad }, !scroll && { flex: 1 }, contentStyle]}>
       {showLarge && title ? (
         <View style={styles.titleBlock}>
           <Text variant="title" accessibilityRole="header">

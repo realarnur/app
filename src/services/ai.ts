@@ -21,7 +21,7 @@ import type {
 } from '@/types/models';
 import { performanceByModule, scoreTrend, strongWeak, type ModulePerformance } from '@/domain/analytics';
 import { createRng, hashString, shuffle } from '@/domain/random';
-import { normalize } from '@/domain/search';
+import { normalize, search, type SearchCorpus, type SearchResult } from '@/domain/search';
 
 export interface MistakeExplanation {
   yourAnswer: string;
@@ -66,6 +66,14 @@ export interface AIService {
   explainMistake(q: Question, response: TestResponse | undefined, kb: KnowledgeBase): Promise<MistakeExplanation>;
   analyzeLevel(attempts: TestAttempt[], kb: KnowledgeBase, ctx: { consistency: number; mistakes: number }): Promise<LevelAnalysis>;
   generateExercise(req: GeneratorRequest, kb: KnowledgeBase): Promise<ID[]>;
+  /** Answers a free-text history question from the local course corpus (retrieval only — no generation). */
+  ask(prompt: string, corpus: SearchCorpus): Promise<AskAnswer>;
+}
+
+export interface AskAnswer {
+  paragraphs: string[];
+  sources: SearchResult[];
+  confident: boolean;
 }
 
 const optionText = (q: Question, ids: ID[] | undefined) =>
@@ -208,6 +216,10 @@ export class MockAIService implements AIService {
     return { attemptsCount: attempts.length, average, trend, consistencyPercent, strong, weak, level, narrative, recommendations };
   }
 
+  ask(prompt: string, corpus: SearchCorpus): Promise<AskAnswer> {
+    return askLocal(prompt, corpus);
+  }
+
   async generateExercise(req: GeneratorRequest, kb: KnowledgeBase): Promise<ID[]> {
     const pool = Object.values(kb.questions).filter(
       (q) =>
@@ -221,6 +233,60 @@ export class MockAIService implements AIService {
       .slice(0, req.count)
       .map((q) => q.id);
   }
+}
+
+function sourceText(r: SearchResult, corpus: SearchCorpus): string {
+  switch (r.category) {
+    case 'person': {
+      const p = corpus.persons.find((x) => x.id === r.id);
+      return p ? `${p.name} (${p.years}) — ${p.summary} ${p.significance}` : '';
+    }
+    case 'event': {
+      const e = corpus.events.find((x) => x.id === r.id);
+      return e ? `${e.dateLabel}: ${e.title}. ${e.description}` : '';
+    }
+    case 'state': {
+      const st = corpus.states.find((x) => x.id === r.id);
+      return st ? `${st.name} (${st.years}). ${st.description}` : '';
+    }
+    case 'term': {
+      const t = corpus.terms.find((x) => x.id === r.id);
+      return t ? `«${t.term}» — ${t.definition}` : '';
+    }
+    case 'lesson': {
+      const l = corpus.lessons.find((x) => x.id === r.id);
+      return l ? `«${l.title}» сабағында: ${l.summary.essentials.slice(0, 2).join(' ')}` : '';
+    }
+  }
+}
+
+const STOP = new Set(['кім', 'не', 'қашан', 'қай', 'қандай', 'неше', 'туралы', 'айтып', 'бер', 'бере', 'ме', 'ма', 'бе', 'ба', 'пе', 'па', 'және', 'мен', 'жылы', 'деген', 'қалай', 'неге', 'болды', 'болған']);
+
+async function askLocal(prompt: string, corpus: SearchCorpus): Promise<AskAnswer> {
+  const tokens = normalize(prompt)
+    .split(' ')
+    .filter((t) => t.length > 1 && !STOP.has(t));
+  // Try the full query first, then fall back to the strongest single keywords.
+  let results = search(corpus, tokens.join(' '));
+  if (!results.length) {
+    const merged = new Map<string, SearchResult>();
+    tokens
+      .slice()
+      .sort((a, b) => b.length - a.length)
+      .slice(0, 4)
+      .forEach((t) => search(corpus, t).slice(0, 3).forEach((r) => merged.set(r.category + r.id, r)));
+    results = [...merged.values()].sort((a, b) => b.score - a.score);
+  }
+  const top = results.slice(0, 3);
+  if (!top.length) {
+    return {
+      paragraphs: ['Бұл сұрақ бойынша курс материалдарынан ақпарат таппадым. Сұрақты нақтылап көріңіз: тұлғаның атын, оқиғаны немесе жылды жазыңыз.'],
+      sources: [],
+      confident: false,
+    };
+  }
+  const paragraphs = top.map((r) => sourceText(r, corpus)).filter(Boolean);
+  return { paragraphs, sources: top, confident: results.length > 0 && top[0].score >= 3 };
 }
 
 export const aiService: AIService = new MockAIService();
