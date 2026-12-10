@@ -110,24 +110,6 @@ export default function StreakScreen() {
         </Row>
       </GlassCard>
 
-      <SectionHeader title="Белестер" />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-        {MILESTONES.map((m) => {
-          const got = summary.longest >= m;
-          return (
-            <View key={m} style={{ width: '31%', flexGrow: 1, padding: spacing.md, borderRadius: radius.md, alignItems: 'center', backgroundColor: got ? 'rgba(251,191,36,0.12)' : 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: got ? 'rgba(251,191,36,0.35)' : colors.glassBorder }}>
-              <Flame size={22} color={got ? colors.warning : colors.textMuted} />
-              <Text variant="callout" weight="700" style={{ marginTop: 4 }}>
-                {m} күн
-              </Text>
-              <Text variant="micro" tone={got ? 'warning' : 'muted'}>
-                {got ? 'АЛЫНДЫ' : 'ҚҰЛЫПТАУЛЫ'}
-              </Text>
-            </View>
-          );
-        })}
-      </View>
-
       <SectionHeader title="Серияны жалғастыру" />
       <GlassCard padding={spacing.sm}>
         {summary.next ? <ListRow title={`Сабақты жалғастыру: ${summary.next.title}`} icon={BookOpen} chevron onPress={() => router.push(`/lesson/${summary.next!.id}`)} /> : null}

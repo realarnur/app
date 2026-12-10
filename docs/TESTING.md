@@ -8,7 +8,7 @@ Run on 2026-12-10 in a Linux container with Node 22.
 |---|---|---|
 | TypeScript | `npx tsc --noEmit` | ✅ 0 errors |
 | Lint | `npx expo lint` (eslint-config-expo, includes the React Compiler rules) | ✅ 0 errors, 0 warnings |
-| Unit + integration tests | `npx jest` | ✅ 39/39 tests, 6 suites |
+| Unit + integration tests | `npx jest` | ✅ 42/42 tests, 7 suites |
 | Web export | `npx expo export -p web` | ✅ builds (async route chunks) |
 | Browser QA | Playwright + Chromium against the static export **and** the `npx expo start --web` dev server | ✅ 0 console errors and 0 warnings across all flows below |
 | Fresh clone | `git clone` → `npm ci` → tsc, lint, jest | ✅ same results as the working copy |
@@ -25,6 +25,7 @@ Run on 2026-12-10 in a Linux container with Node 22.
 | `src/domain/__tests__/learning.test.ts` | 11 | Asia/Almaty conversions and day maths, streak (current, kept alive yesterday, longest, week flags), ranking 50/30/20 with normalisation and tied ranks, KZ phone format/validation/E.164/masking, certificate eligibility and number, homework state, live-lesson phases (waiting room at −15 min) |
 | `src/domain/__tests__/search.test.ts` | 4 | Normalisation, Kazakh search across categories, category filter, relevance order, valid routes |
 | `src/store/__tests__/flow.test.ts` | 2 | Real stores + scoring + unlocking: a 60% attempt keeps lesson 2 locked and records mistakes; passing unlocks it; reset clears progress |
+| `src/components/navigation/__tests__/roleTabs.test.ts` | 3 | The bottom menu hides on exactly the pages that pass `nav={false}` (every route file is scanned) and on the sign-in pages; the right tab is highlighted for tabs and inner pages |
 
 ## Browser QA (headless Chromium)
 
@@ -74,6 +75,11 @@ The QA scripts sign in through the real UI (onboarding → welcome → demo card
   - The course tab lists lessons directly under each module (one tap to a lesson instead of two); atlas, timeline and encyclopedia moved under «Материалдар» there.
   - Graphite palette (chosen by the owner from four rendered options): every accent value now comes from `theme/tokens` (`colors.accent*` and `alpha()`), the demo lesson video was re-rendered in the new colours, and the demo seed version is 5 so stored data is rebuilt once. Re-checked after the change: tsc, lint, 39 jest tests, all route sweeps and action flows with 0 console errors.
   - Minimal screens: home keeps only the next lesson, streak and today's minutes, the next live lesson and open homework; tests and profile are single lists; analytics keeps three charts and links to ranking and streak; page subtitles and duplicate buttons were removed; the teacher dashboard lost its two charts (they remain on the group page).
+- Motion and minimal style (December 10, on request):
+  - Page transitions on every platform (the web build now uses the JavaScript stack, since the native stack has no transitions in a browser), tab fade-through, one shared bottom menu that stays still while pages move, staggered page entrance, count-up numbers, animated list removal, direction-aware test questions, press and hover feedback. Details in [LIQUID_GLASS.md](LIQUID_GLASS.md#motion).
+  - Checked with frame captures in the dev server and the static export: tab switch, opening and closing a lesson, starting a test (the bar slides away), deleting a notification. Found and fixed on the way: the web JavaScript stack disables animation unless `animation` is set; a full-screen overlay for the shared bar blocked taps (now only as tall as the bar); the hidden bar stayed in the accessibility tree (now removed once it has slid away); on a slow CPU a new page takes ~0.3 s to render, which left a blank gap, so cards are now transparent and the old page stays visible until the new one draws.
+  - Minimal style: flat backdrop, flat cards, buttons and progress, bare list icons, muted section headers, no podium on the ranking, no milestone badges on the streak page, no icon tiles in onboarding.
+  - Re-checked: tsc, lint, 42 jest tests, route sweeps (student 35 routes at 390 and 1280 px, teacher 21 at 390 and 1280 px, admin 20 at 1280 and 390 px), action flows (student 28, teacher 12, admin 20, bottom menu 17 + 7, registration) with 0 console errors, and the static export.
 - Lint fixes (React Compiler rules):
   - setState is no longer called synchronously inside effects.
   - Reanimated shared values use `get()`/`set()`.

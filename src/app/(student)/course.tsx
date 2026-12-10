@@ -67,7 +67,7 @@ export default function Course() {
       <GlassCard padding={spacing.sm}>
         {MATERIALS.map((it, i) => (
           <View key={it.route}>
-            {i ? <Divider inset={56} /> : null}
+            {i ? <Divider inset={44} /> : null}
             <ListRow icon={it.icon} title={it.title} onPress={() => router.push(it.route as never)} style={{ paddingHorizontal: spacing.sm }} testID={`material-${it.route.slice(1)}`} />
           </View>
         ))}

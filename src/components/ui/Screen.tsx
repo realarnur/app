@@ -1,15 +1,18 @@
 /**
  * Screen — standard page shell: ambient backdrop, floating GlassHeader, large title,
- * centred max-width content column and bottom spacing for the floating tab bar.
+ * centred max-width content column and bottom spacing for the floating tab bar (drawn once by
+ * `GlobalTabBar` above every page).
  */
-import React from 'react';
+import React, { isValidElement, useEffect, useState } from 'react';
 import { RefreshControl, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useReduceMotion } from '@/theme/a11y';
 import { layout, spacing, tabBar } from '@/theme/tokens';
 import { GlassHeader, HEADER_HEIGHT } from '../glass/GlassHeader';
-import { RoleTabBar, useSubScreenTabs } from '../navigation/RoleTabBar';
+import { useRoleTabs } from '../navigation/GlobalTabBar';
 import { AmbientBackground } from './AmbientBackground';
+import { appear, rise } from './enter';
 import { Text } from './Text';
 
 export interface ScreenProps {
@@ -24,11 +27,12 @@ export interface ScreenProps {
   /** Hide the header entirely (e.g. tab roots with their own top bar). */
   noHeader?: boolean;
   scroll?: boolean;
-  /** Reserve space for the floating tab bar (tab roots: the navigator draws the bar). */
+  /** Reserve space for the floating tab bar even for roles without one. */
   tabBarSpace?: boolean;
   /**
-   * Show the role's bottom menu on this sub-screen (default true). Turn it off on full-screen
-   * flows where a stray tap would lose work: a running test, a chat thread, edit forms.
+   * Whether the role's bottom menu shows on this page (default true), i.e. whether to keep room for
+   * it. Pages that pass `false` must also be listed in `hidesTabBar` (roleTabs.ts), which is what
+   * actually hides the shared bar.
    */
   nav?: boolean;
   /** Max content width: 'reading' (720) | 'wide' (1180) | 'full'. */
@@ -69,8 +73,25 @@ export function Screen({
     scrollY.value = e.contentOffset.y;
   });
   const showLarge = largeTitle ?? !!title;
-  const navTabs = useSubScreenTabs(nav && !tabBarSpace);
-  const barSpace = tabBarSpace || !!navTabs;
+  const reduceMotion = useReduceMotion();
+  // The first time a page opens its blocks rise in one after another; anything that appears later
+  // (a new card, the next question) just fades in.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(true), 800);
+    return () => clearTimeout(t);
+  }, []);
+  const animate = scroll && !reduceMotion;
+  const offset = showLarge && title ? 1 : 0;
+  const blocks = animate
+    ? React.Children.toArray(children).map((child, i) => (
+        <Animated.View key={isValidElement(child) && child.key != null ? child.key : i} entering={settled ? appear : rise(i + offset)}>
+          {child}
+        </Animated.View>
+      ))
+    : children;
+  const roleTabs = useRoleTabs();
+  const barSpace = !!tabBarSpace || (nav && !!roleTabs);
   const maxW = width === 'reading' ? layout.maxContentWidth : width === 'wide' ? 1180 : undefined;
   const hPad = winW >= layout.tabletBreakpoint ? spacing.xxl : spacing.lg;
   const top = noHeader ? insets.top + spacing.md : insets.top + HEADER_HEIGHT + (showLarge ? 0 : spacing.sm);
@@ -79,7 +100,7 @@ export function Screen({
   const inner = (
     <View style={[{ width: '100%', maxWidth: maxW, alignSelf: 'center', paddingHorizontal: hPad }, !scroll && { flex: 1 }, contentStyle]}>
       {showLarge && title ? (
-        <View style={styles.titleBlock}>
+        <Animated.View style={styles.titleBlock} entering={animate && !settled ? rise(0) : undefined}>
           <Text variant="title" accessibilityRole="header">
             {title}
           </Text>
@@ -88,9 +109,9 @@ export function Screen({
               {subtitle}
             </Text>
           ) : null}
-        </View>
+        </Animated.View>
       ) : null}
-      {children}
+      {blocks}
     </View>
   );
 
@@ -130,7 +151,6 @@ export function Screen({
           <View style={{ width: '100%', maxWidth: maxW, alignSelf: 'center', paddingHorizontal: hPad }}>{footer}</View>
         </View>
       ) : null}
-      {navTabs ? <RoleTabBar tabs={navTabs} /> : null}
     </View>
   );
 }

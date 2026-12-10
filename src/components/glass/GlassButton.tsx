@@ -1,12 +1,10 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import type { LucideIcon } from 'lucide-react-native';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { haptic } from '@/services/haptics';
-import { alpha, colors, radius, spacing, touch } from '@/theme/tokens';
+import { colors, radius, spacing, touch } from '@/theme/tokens';
 import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
-import { GlassView } from './GlassView';
 
 export type GlassButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
 export type GlassButtonSize = 'sm' | 'md' | 'lg';
@@ -63,28 +61,11 @@ export function GlassButton({
 
   let surface: React.ReactNode;
   if (variant === 'primary' || variant === 'danger' || variant === 'success') {
-    const grad: [string, string] =
-      variant === 'primary' ? ['#6F819C', '#4E5E77'] : variant === 'danger' ? ['#F87171', '#DC4C4C'] : ['#34D399', '#16A37A'];
-    surface = (
-      <View style={[styles.shadow, { borderRadius: radius.pill }]}>
-      <View style={[styles.pill, { borderRadius: radius.pill }]}>
-        <LinearGradient colors={grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-        <LinearGradient
-          pointerEvents="none"
-          colors={['rgba(255,255,255,0.32)', 'rgba(255,255,255,0)']}
-          style={[StyleSheet.absoluteFill, { height: '55%' }]}
-        />
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.primaryEdge, { borderRadius: radius.pill }]} />
-        {content}
-      </View>
-      </View>
-    );
+    // Flat fill: no gradient, sheen or glow.
+    const fill = FILL[variant];
+    surface = <View style={[styles.pill, { borderRadius: radius.pill, backgroundColor: fill }]}>{content}</View>;
   } else if (variant === 'secondary') {
-    surface = (
-      <GlassView material="control" radius={radius.pill} interactive>
-        {content}
-      </GlassView>
-    );
+    surface = <View style={[styles.pill, styles.secondary, { borderRadius: radius.pill }]}>{content}</View>;
   } else {
     surface = content;
   }
@@ -109,9 +90,11 @@ export function GlassButton({
   );
 }
 
+/** Flat fills, each deep enough for white text to keep ≥ 4.5:1 contrast. */
+const FILL = { primary: '#56677F', danger: '#C23B3B', success: '#0F7F5D' } as const;
+
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  shadow: { boxShadow: `0px 8px 22px ${alpha('accent', 0.38)}` },
   pill: { overflow: 'hidden' },
-  primaryEdge: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)' },
+  secondary: { backgroundColor: 'rgba(255,255,255,0.07)' },
 });

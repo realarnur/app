@@ -4,6 +4,7 @@ import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { GlassCard, GlassIconButton } from '@/components/glass';
 import { EmptyState, ListRow, SectionHeader } from '@/components/ui/primitives';
+import { MotionItem } from '@/components/ui/MotionItem';
 import { Screen } from '@/components/ui/Screen';
 import { useTerms } from '@/hooks/useTerms';
 import { useContent, useCurrentUserId, useLearning } from '@/store';
@@ -74,15 +75,16 @@ export default function Favorites() {
               const r = resolve(b.kind, b.refId);
               if (!r) return null;
               return (
-                <ListRow
-                  key={b.id}
-                  title={r.title}
-                  subtitle={r.subtitle}
-                  icon={META[g.kind].icon}
-                  iconColor={colors.accentPale}
-                  onPress={() => router.push(r.route as never)}
-                  right={<GlassIconButton icon={Trash2} label="Таңдаулылардан алу" size={34} onPress={() => toggle(userId, b.kind, b.refId)} />}
-                />
+                <MotionItem key={b.id}>
+                  <ListRow
+                    title={r.title}
+                    subtitle={r.subtitle}
+                    icon={META[g.kind].icon}
+                    iconColor={colors.accentPale}
+                    onPress={() => router.push(r.route as never)}
+                    right={<GlassIconButton icon={Trash2} label="Таңдаулылардан алу" size={34} onPress={() => toggle(userId, b.kind, b.refId)} />}
+                  />
+                </MotionItem>
               );
             })}
           </GlassCard>

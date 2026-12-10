@@ -87,7 +87,7 @@ export default function Profile() {
           <GlassCard padding={spacing.sm}>
             {s.items.map((it, i) => (
               <View key={it.route}>
-                {i ? <Divider inset={56} /> : null}
+                {i ? <Divider inset={44} /> : null}
                 <ListRow
                   icon={it.icon}
                   title={it.title}

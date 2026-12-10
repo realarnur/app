@@ -1,16 +1,15 @@
 /**
- * Floating pill-shaped Liquid Glass tab bar with a morphing selection capsule.
+ * Floating pill-shaped Liquid Glass tab bar with a morphing selection capsule. It is drawn once
+ * for the whole app by `GlobalTabBar` (components/navigation).
  *
  * The capsule's leading edge travels on a snappier spring than its trailing edge, so it
  * stretches towards the new tab and then contracts — the "liquid" morph. With Reduce Motion
- * the capsule jumps without the stretch.
+ * the capsule glides without the stretch, and the icon "pop" is skipped.
  */
-import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import type { LucideIcon } from 'lucide-react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
-import { haptic } from '@/services/haptics';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useReduceMotion } from '@/theme/a11y';
 import { colors, motion, radius, tabBar } from '@/theme/tokens';
 import { Text } from '../ui/Text';
@@ -91,73 +90,87 @@ export function TabBarView({
             <GlassView material="accent" radius={radius.pill} style={StyleSheet.absoluteFill} />
           </Animated.View>
         ) : null}
-        {items.map((item, i) => {
-          const focused = shown && i === activeIndex;
-          const Icon = item.icon;
-          return (
-            <Pressable
-              key={item.key}
-              onPress={() => onSelect(i)}
-              onLongPress={onLongPress ? () => onLongPress(i) : undefined}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: focused }}
-              aria-selected={focused}
-              accessibilityLabel={item.accessibilityLabel ?? item.label}
-              testID={item.testID}
-              style={styles.item}
-            >
-              <View>
-                <Icon size={22} color={focused ? '#FFFFFF' : colors.textSecondary} strokeWidth={focused ? 2.4 : 2} />
-                {item.badge ? (
-                  <View style={styles.badge}>
-                    <Text variant="micro" color="#fff" style={{ fontSize: 9, lineHeight: 12 }}>
-                      {item.badge > 9 ? '9+' : item.badge}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-              <Text
-                variant="micro"
-                numberOfLines={1}
-                color={focused ? '#FFFFFF' : colors.textSecondary}
-                style={{ marginTop: 3, fontSize: 10.5, letterSpacing: 0.1 }}
-              >
-                {item.label}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {items.map((item, i) => (
+          <TabButton
+            key={item.key}
+            item={item}
+            focused={shown && i === activeIndex}
+            reduceMotion={reduceMotion}
+            onPress={() => onSelect(i)}
+            onLongPress={onLongPress ? () => onLongPress(i) : undefined}
+          />
+        ))}
       </GlassView>
     </View>
   );
 }
 
-/** Tab bar for an expo-router Tabs navigator. */
-export function GlassTabBar({ state, descriptors, emitter, navigateToTab, insets, meta }: BottomTabBarProps & { meta: Record<string, TabMeta> }) {
-  const routes = state.routes.filter((r) => meta[r.name]);
-  const activeName = state.routes[state.index]?.name;
-  const activeIdx = Math.max(0, routes.findIndex((r) => r.name === activeName));
-  const items: TabBarItem[] = routes.map((r) => ({
-    key: r.key,
-    ...meta[r.name],
-    accessibilityLabel: descriptors[r.key]?.options?.tabBarAccessibilityLabel,
-    testID: `tab-${r.name}`,
-  }));
+/**
+ * One tab. When it becomes the selected tab its icon dips and springs back ("pop") and lifts a
+ * point; the label brightens. Pressing dims the whole item briefly.
+ */
+function TabButton({
+  item,
+  focused,
+  reduceMotion,
+  onPress,
+  onLongPress,
+}: {
+  item: TabBarItem;
+  focused: boolean;
+  reduceMotion: boolean;
+  onPress: () => void;
+  onLongPress?: () => void;
+}) {
+  const Icon = item.icon;
+  const pop = useSharedValue(1);
+  const lift = useSharedValue(focused ? 1 : 0);
+  const mounted = useRef(false);
+
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    if (reduceMotion) {
+      lift.set(withTiming(focused ? 1 : 0, { duration: 120 }));
+      return;
+    }
+    lift.set(withSpring(focused ? 1 : 0, motion.springSnappy));
+    if (focused) pop.set(withSequence(withTiming(0.82, { duration: 90 }), withSpring(1, motion.springSnappy)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focused, reduceMotion]);
+
+  const iconStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -1.5 * lift.value }, { scale: pop.value }] }));
+  const labelStyle = useAnimatedStyle(() => ({ opacity: 0.72 + 0.28 * lift.value }));
+
   return (
-    <TabBarView
-      items={items}
-      activeIndex={activeIdx}
-      bottomInset={insets.bottom}
-      onSelect={(i) => {
-        const route = routes[i];
-        const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-        if (i !== activeIdx && !event.defaultPrevented) {
-          haptic.selection();
-          navigateToTab(route.key);
-        }
-      }}
-      onLongPress={(i) => emitter.emit({ type: 'tabLongPress', target: routes[i].key })}
-    />
+    <Pressable
+      onPress={onPress}
+      onLongPress={onLongPress}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: focused }}
+      aria-selected={focused}
+      accessibilityLabel={item.accessibilityLabel ?? item.label}
+      testID={item.testID}
+      style={({ pressed }) => [styles.item, pressed ? styles.pressed : null]}
+    >
+      <Animated.View style={iconStyle}>
+        <Icon size={22} color={focused ? '#FFFFFF' : colors.textSecondary} strokeWidth={focused ? 2.3 : 1.9} />
+        {item.badge ? (
+          <View style={styles.badge}>
+            <Text variant="micro" color="#fff" style={{ fontSize: 9, lineHeight: 12 }}>
+              {item.badge > 9 ? '9+' : item.badge}
+            </Text>
+          </View>
+        ) : null}
+      </Animated.View>
+      <Animated.View style={labelStyle}>
+        <Text variant="micro" numberOfLines={1} color={focused ? '#FFFFFF' : colors.textSecondary} style={{ marginTop: 3, fontSize: 10.5, letterSpacing: 0.1 }}>
+          {item.label}
+        </Text>
+      </Animated.View>
+    </Pressable>
   );
 }
 
@@ -172,6 +185,7 @@ const styles = StyleSheet.create({
   },
   capsuleWrap: { position: 'absolute', top: PAD, bottom: PAD, borderRadius: radius.pill, overflow: 'hidden' },
   item: { flex: 1, height: '100%', alignItems: 'center', justifyContent: 'center' },
+  pressed: { opacity: 0.6 },
   badge: {
     position: 'absolute',
     top: -4,

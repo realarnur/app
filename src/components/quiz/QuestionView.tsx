@@ -8,8 +8,10 @@
 import { ArrowDown, ArrowUp, Check, X } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import { haptic } from '@/services/haptics';
 import { useContent } from '@/store';
+import { useReduceMotion } from '@/theme/a11y';
 import { alpha, colors, radius, spacing } from '@/theme/tokens';
 import type { ID, Question, TestResponse } from '@/types/models';
 import { GlassIconButton } from '../glass/GlassIconButton';
@@ -106,6 +108,7 @@ function OptionsInput({ q, order, response, onChange, review }: Omit<QuestionVie
   const multi = q.type === 'multiple';
   const selected = response?.selectedOptionIds ?? [];
   const correct = new Set(q.correctOptionIds ?? []);
+  const reduceMotion = useReduceMotion();
 
   return (
     <View style={{ gap: spacing.sm }} accessibilityRole={multi ? undefined : 'radiogroup'}>
@@ -146,7 +149,12 @@ function OptionsInput({ q, order, response, onChange, review }: Omit<QuestionVie
             style={({ pressed }) => [styles.option, { borderColor: border, backgroundColor: bg }, pressed && !review && { opacity: 0.85 }]}
             testID={`option-${i}`}
           >
-            <View style={[styles.letter, isSel && !review && { backgroundColor: colors.accent, borderColor: colors.accent }, multi && { borderRadius: 7 }]}>
+            {/* Re-mounts when the choice flips, so a newly picked letter pops in. */}
+            <Animated.View
+              key={isSel ? 'on' : 'off'}
+              entering={isSel && !review && !reduceMotion ? ZoomIn.duration(200) : undefined}
+              style={[styles.letter, isSel && !review && { backgroundColor: colors.accent, borderColor: colors.accent }, multi && { borderRadius: 7 }]}
+            >
               {review && isCorrect ? (
                 <Check size={14} color={colors.success} strokeWidth={3} />
               ) : review && isSel ? (
@@ -156,7 +164,7 @@ function OptionsInput({ q, order, response, onChange, review }: Omit<QuestionVie
                   {LETTERS[i]}
                 </Text>
               )}
-            </View>
+            </Animated.View>
             <Text variant="callout" style={{ flex: 1 }}>
               {o.text}
             </Text>

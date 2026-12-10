@@ -1,6 +1,6 @@
 /**
- * The bottom menu of each role, shared by the tab navigators and by the bar that sub-screens
- * show (so every page keeps a one-tap way back to «Басты бет»).
+ * The bottom menu of each role. One bar (`GlobalTabBar`) is drawn above every student and teacher
+ * page, so pages slide and fade underneath it and «Басты бет» is one tap away from anywhere.
  */
 import type { LucideIcon } from 'lucide-react-native';
 import { BookOpen, CalendarDays, ChartColumn, CircleUserRound, ClipboardList, Ellipsis, House, LayoutDashboard, ListChecks, Users } from 'lucide-react-native';
@@ -71,4 +71,33 @@ export function parentTab(role: Role | undefined, path: string): string | null {
   const hit = table.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}-`));
   if (hit) return hit[1];
   return role === 'student' ? 'profile' : 'more';
+}
+
+/**
+ * Pages that hide the bottom menu: full-screen flows where a stray tap would lose work (a running
+ * test, a chat thread, edit forms) plus the sign-in pages. Each of these screens also passes
+ * `nav={false}` to `Screen`, so it does not reserve room for the bar (checked by a unit test).
+ */
+const NO_TAB_BAR: RegExp[] = [
+  /^\/$/,
+  /^\/onboarding$/,
+  /^\/(welcome|phone|verify|google|profile-setup)$/,
+  /^\/quiz$/,
+  /^\/messages\/[^/]+$/,
+  /^\/profile-edit$/,
+  /^\/teacher\/(homework-edit|announce|question-edit|test-builder|live-edit)$/,
+];
+
+export function hidesTabBar(path: string): boolean {
+  return NO_TAB_BAR.some((re) => re.test(path));
+}
+
+/** Index of the tab to highlight for `path`: the tab itself, or the tab a sub-screen belongs to. */
+export function activeTabIndex(role: Role | undefined, path: string): number {
+  const tabs = tabsForRole(role);
+  if (!tabs) return -1;
+  const own = tabs.findIndex((t) => t.href === path);
+  if (own >= 0) return own;
+  const parent = parentTab(role, path);
+  return tabs.findIndex((t) => t.name === parent);
 }

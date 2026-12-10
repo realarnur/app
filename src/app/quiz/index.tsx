@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { ChevronLeft, ChevronRight, Flag, Grid3x3, LogOut, Send, Timer } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInLeft, FadeInRight } from 'react-native-reanimated';
 import { GlassBottomSheet, GlassButton, GlassCard, GlassIconButton, GlassView, ProgressBar } from '@/components/glass';
 import { QuestionView } from '@/components/quiz/QuestionView';
 import { EmptyState } from '@/components/ui/primitives';
@@ -15,6 +15,7 @@ import { haptic } from '@/services/haptics';
 import { goBackOr } from '@/services/session';
 import { useCommunity, useContent, useCurrentUserId, useLearning } from '@/store';
 import { confirm, toast } from '@/store/ui';
+import { useReduceMotion } from '@/theme/a11y';
 import { alpha, colors, radius, spacing } from '@/theme/tokens';
 import type { Question } from '@/types/models';
 
@@ -31,6 +32,10 @@ export default function QuizSession() {
   const now = useNow(1000);
   const [navOpen, setNavOpen] = useState(false);
   const submitting = useRef(false);
+  const reduceMotion = useReduceMotion();
+  // Direction of the last question change: the next question slides in from the right, the
+  // previous one from the left.
+  const [step, setStep] = useState({ index: session?.currentIndex ?? 0, dir: 1 });
 
   const questions = useMemo(
     () => (session ? session.questionIds.map((id) => questionsById[id]).filter((q): q is Question => !!q) : []),
@@ -79,6 +84,7 @@ export default function QuizSession() {
   }
 
   const idx = Math.min(session.currentIndex, questions.length - 1);
+  if (idx !== step.index) setStep({ index: idx, dir: idx > step.index ? 1 : -1 });
   const q = questions[idx];
   const answered = questions.filter((qq) => isAnswered(qq, session.responses[qq.id])).length;
   const flagged = session.flagged.includes(q?.id ?? '');
@@ -152,7 +158,10 @@ export default function QuizSession() {
       </View>
       <ProgressBar value={answered / Math.max(1, questions.length)} height={6} style={{ marginBottom: spacing.lg }} />
       {q ? (
-        <Animated.View key={q.id} entering={FadeIn.duration(200)}>
+        <Animated.View
+          key={q.id}
+          entering={reduceMotion ? FadeIn.duration(120) : (step.dir > 0 ? FadeInRight : FadeInLeft).duration(280).easing(Easing.bezier(0.2, 0, 0, 1))}
+        >
           <GlassCard variant="solid" padding={spacing.xl}>
             <QuestionView question={q} order={session.optionOrder[q.id]} response={session.responses[q.id]} onChange={(r) => answer(userId, r)} />
           </GlassCard>

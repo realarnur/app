@@ -3,6 +3,7 @@ import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { alpha, colors, radius, spacing } from '@/theme/tokens';
+import { CountUp } from './CountUp';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
@@ -10,7 +11,7 @@ import { Text } from './Text';
 export function SectionHeader({ title, action, onAction, style }: { title: string; action?: string; onAction?: () => void; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[styles.sectionHeader, style]}>
-      <Text variant="h3" accessibilityRole="header" style={{ flex: 1 }}>
+      <Text variant="callout" weight="600" tone="secondary" accessibilityRole="header" style={{ flex: 1 }}>
         {title}
       </Text>
       {action && onAction ? (
@@ -27,13 +28,13 @@ export function SectionHeader({ title, action, onAction, style }: { title: strin
 
 // ── Chip / badge ───────────────────────────────────────────────
 export type ChipTone = 'neutral' | 'accent' | 'success' | 'error' | 'warning' | 'muted';
-const chipColors: Record<ChipTone, { bg: string; fg: string; border: string }> = {
-  neutral: { bg: 'rgba(255,255,255,0.07)', fg: colors.text, border: 'rgba(255,255,255,0.12)' },
-  accent: { bg: alpha('accent', 0.20), fg: colors.accentPale, border: alpha('accentLight', 0.35) },
-  success: { bg: 'rgba(52,211,153,0.14)', fg: colors.success, border: 'rgba(52,211,153,0.30)' },
-  error: { bg: 'rgba(248,113,113,0.14)', fg: colors.error, border: 'rgba(248,113,113,0.30)' },
-  warning: { bg: 'rgba(251,191,36,0.14)', fg: colors.warning, border: 'rgba(251,191,36,0.30)' },
-  muted: { bg: 'rgba(255,255,255,0.04)', fg: colors.textSecondary, border: 'rgba(255,255,255,0.08)' },
+const chipColors: Record<ChipTone, { bg: string; fg: string }> = {
+  neutral: { bg: 'rgba(255,255,255,0.07)', fg: colors.text },
+  accent: { bg: alpha('accent', 0.20), fg: colors.accentPale },
+  success: { bg: 'rgba(52,211,153,0.14)', fg: colors.success },
+  error: { bg: 'rgba(248,113,113,0.14)', fg: colors.error },
+  warning: { bg: 'rgba(251,191,36,0.14)', fg: colors.warning },
+  muted: { bg: 'rgba(255,255,255,0.04)', fg: colors.textSecondary },
 };
 
 export function Chip({
@@ -58,8 +59,8 @@ export function Chip({
     <View
       style={[
         styles.chip,
-        { backgroundColor: selected ? alpha('accent', 0.38) : c.bg, borderColor: selected ? colors.accentLight : c.border },
-        size === 'sm' && { paddingVertical: 3, paddingHorizontal: 8 },
+        { backgroundColor: selected ? alpha('accent', 0.42) : c.bg },
+        size === 'sm' && { paddingVertical: 4, paddingHorizontal: 8 },
         !onPress && style,
       ]}
     >
@@ -115,7 +116,7 @@ export function ListRow({
   title,
   subtitle,
   icon: Icon,
-  iconColor = colors.accentLight,
+  iconColor = colors.textSecondary,
   left,
   right,
   onPress,
@@ -139,8 +140,8 @@ export function ListRow({
   const lead =
     left ??
     (Icon ? (
-      <View style={[styles.rowIcon, { backgroundColor: iconColor + '22' }]}>
-        <Icon size={18} color={destructive ? colors.error : iconColor} strokeWidth={2.2} />
+      <View style={styles.rowIcon}>
+        <Icon size={20} color={destructive ? colors.error : iconColor} strokeWidth={1.9} />
       </View>
     ) : null);
   const label = (
@@ -202,7 +203,7 @@ export function StatTile({
   value,
   hint,
   icon: Icon,
-  color = colors.accentLight,
+  color = colors.textMuted,
   style,
 }: {
   label: string;
@@ -214,17 +215,13 @@ export function StatTile({
 }) {
   return (
     <View style={[styles.stat, style]} accessible accessibilityLabel={`${label}: ${value}${hint ? `, ${hint}` : ''}`}>
-      {Icon ? (
-        <View style={[styles.statIcon, { backgroundColor: color + '22' }]}>
-          <Icon size={16} color={color} strokeWidth={2.3} />
-        </View>
-      ) : null}
-      <Text variant="h2" style={{ marginTop: Icon ? spacing.sm : 0 }} numberOfLines={1} adjustsFontSizeToFit>
-        {value}
-      </Text>
-      <Text variant="caption" tone="secondary" numberOfLines={2}>
-        {label}
-      </Text>
+      <CountUp value={value} variant="h2" numberOfLines={1} adjustsFontSizeToFit />
+      <View style={styles.statLabel}>
+        {Icon ? <Icon size={13} color={color} strokeWidth={2} /> : null}
+        <Text variant="caption" tone="secondary" numberOfLines={2} style={{ flexShrink: 1 }}>
+          {label}
+        </Text>
+      </View>
       {hint ? (
         <Text variant="micro" tone="muted" style={{ marginTop: 2 }} numberOfLines={1}>
           {hint}
@@ -238,9 +235,7 @@ export function StatTile({
 export function EmptyState({ icon: Icon, title, message, action }: { icon: LucideIcon; title: string; message?: string; action?: React.ReactNode }) {
   return (
     <View style={styles.empty}>
-      <View style={styles.emptyIcon}>
-        <Icon size={28} color={colors.accentPale} />
-      </View>
+      <Icon size={28} color={colors.textMuted} strokeWidth={1.7} style={{ marginBottom: spacing.md }} />
       <Text variant="h3" align="center">
         {title}
       </Text>
@@ -257,10 +252,11 @@ export function EmptyState({ icon: Icon, title, message, action }: { icon: Lucid
 // ── Notice (inline info / warning panel) ───────────────────────
 export function Notice({ icon: Icon, text, tone = 'accent', style }: { icon?: LucideIcon; text: string; tone?: ChipTone; style?: StyleProp<ViewStyle> }) {
   const c = chipColors[tone];
+  const loud = tone === 'warning' || tone === 'error' || tone === 'success';
   return (
-    <View style={[styles.notice, { backgroundColor: c.bg, borderColor: c.border }, style]} accessibilityRole="text">
-      {Icon ? <Icon size={16} color={c.fg} style={{ marginTop: 2 }} /> : null}
-      <Text variant="caption" color={tone === 'neutral' ? colors.textSecondary : c.fg} style={{ flex: 1 }}>
+    <View style={[styles.notice, style]} accessibilityRole="text">
+      {Icon ? <Icon size={16} color={loud ? c.fg : colors.textMuted} style={{ marginTop: 1 }} /> : null}
+      <Text variant="caption" color={loud ? c.fg : colors.textSecondary} style={{ flex: 1 }}>
         {text}
       </Text>
     </View>
@@ -276,41 +272,29 @@ export function Gap({ size = spacing.lg }: { size?: number }) {
 }
 
 const styles = StyleSheet.create({
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md, marginTop: spacing.xxl },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm, marginTop: spacing.xxl },
   sectionAction: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 32 },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingVertical: 6,
+    paddingVertical: 7,
     paddingHorizontal: 12,
     borderRadius: radius.pill,
-    borderWidth: 1,
     alignSelf: 'flex-start',
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, minHeight: 52 },
-  rowIcon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  rowIcon: { width: 24, alignItems: 'center', justifyContent: 'center' },
   stat: {
     flex: 1,
     minWidth: 140,
     padding: spacing.lg,
     borderRadius: radius.lg,
-    backgroundColor: 'rgba(255,255,255,0.045)',
+    backgroundColor: 'rgba(255,255,255,0.035)',
     borderWidth: StyleSheet.hairlineWidth * 2,
     borderColor: colors.glassBorder,
   },
-  statIcon: { width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  statLabel: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
   empty: { alignItems: 'center', paddingVertical: spacing.huge, paddingHorizontal: spacing.xl },
-  emptyIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: alpha('accent', 0.18),
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.lg,
-    borderWidth: 1,
-    borderColor: alpha('accentLight', 0.3),
-  },
-  notice: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, borderWidth: 1 },
+  notice: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.035)' },
 });

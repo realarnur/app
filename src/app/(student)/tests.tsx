@@ -75,7 +75,7 @@ export default function Tests() {
       <GlassCard padding={spacing.sm}>
         {categories.map((c, i) => (
           <View key={c.key}>
-            {i ? <Divider inset={56} /> : null}
+            {i ? <Divider inset={44} /> : null}
             <ListRow icon={c.icon} title={c.title} subtitle={c.text} onPress={c.onPress} style={{ paddingHorizontal: spacing.sm }} testID={`test-cat-${c.key}`} />
           </View>
         ))}
@@ -87,7 +87,7 @@ export default function Tests() {
           <GlassCard padding={spacing.sm}>
             {teacherTests.map((t, i) => (
               <View key={t.id}>
-                {i ? <Divider inset={56} /> : null}
+                {i ? <Divider inset={44} /> : null}
                 <ListRow icon={UserRoundPen} title={t.title} subtitle={`${t.questionIds.length} сұрақ · ${Math.round(t.timeLimitSec / 60)} мин`} onPress={() => startTest(t.id)} style={{ paddingHorizontal: spacing.sm }} />
               </View>
             ))}

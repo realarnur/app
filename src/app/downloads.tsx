@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { GlassBottomSheet, GlassButton, GlassCard, GlassIconButton } from '@/components/glass';
 import { EmptyState, ListRow, Notice, Row, SectionHeader } from '@/components/ui/primitives';
+import { MotionItem } from '@/components/ui/MotionItem';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { formatDateTime } from '@/domain/time';
@@ -66,7 +67,7 @@ export default function Downloads() {
         icon={WifiOff}
         tone="muted"
         style={{ marginTop: spacing.md }}
-        text="Сабақ мәтіндері, конспектілер және презентациялар офлайн сақталады. Бейнесабақ демо-клип болғандықтан, ол қолданбамен бірге жеткізілген."
+        text="Мәтіндер, конспектілер мен слайдтар офлайн ашылады. Демо бейнеклип қолданбаның ішінде."
       />
       {!mine.length ? (
         <EmptyState
@@ -80,15 +81,16 @@ export default function Downloads() {
           <SectionHeader title="Сақталғандар" />
           <GlassCard padding={spacing.sm}>
             {mine.map((d) => (
-              <ListRow
-                key={d.id}
-                title={d.title}
-                subtitle={`${META[d.kind].label} · ${formatBytes(d.sizeBytes)} · ${formatDateTime(d.savedAt)}`}
-                icon={META[d.kind].icon}
-                iconColor={colors.accentPale}
-                onPress={() => open(d)}
-                right={<GlassIconButton icon={Trash2} label="Жою" size={34} onPress={() => remove(d)} />}
-              />
+              <MotionItem key={d.id}>
+                <ListRow
+                  title={d.title}
+                  subtitle={`${META[d.kind].label} · ${formatBytes(d.sizeBytes)} · ${formatDateTime(d.savedAt)}`}
+                  icon={META[d.kind].icon}
+                  iconColor={colors.accentPale}
+                  onPress={() => open(d)}
+                  right={<GlassIconButton icon={Trash2} label="Жою" size={34} onPress={() => remove(d)} />}
+                />
+              </MotionItem>
             ))}
           </GlassCard>
         </>

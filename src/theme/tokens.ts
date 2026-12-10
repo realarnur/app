@@ -1,7 +1,7 @@
 /**
  * Centralised design tokens for TARIH 360.
  * Graphite palette: near-black surfaces, neutral greys and one muted steel-blue accent.
- * Dark mode only. Change the accent here (hex + `accentRgb`) and every screen follows.
+ * Minimal style: flat surfaces, hairline edges, no gradients or glows. Dark mode only. Change the accent here (hex + `accentRgb`) and every screen follows.
  */
 import { Platform } from 'react-native';
 
@@ -25,7 +25,7 @@ export const colors = {
   textMuted: '#71717A',
 
   border: '#34343A',
-  glassBorder: 'rgba(255,255,255,0.12)',
+  glassBorder: 'rgba(255,255,255,0.08)',
   glassSurface: 'rgba(255,255,255,0.06)',
   glassHighlight: 'rgba(255,255,255,0.18)',
 

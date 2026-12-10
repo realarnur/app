@@ -121,7 +121,7 @@ export default function Analytics() {
       )}
       <GlassCard padding={spacing.sm} style={{ marginTop: spacing.lg }}>
         <ListRow icon={Trophy} title="Рейтинг" onPress={() => router.push('/ranking')} style={{ paddingHorizontal: spacing.sm }} testID="analytics-ranking" />
-        <Divider inset={56} />
+        <Divider inset={44} />
         <ListRow icon={Flame} title="Оқу сериясы" subtitle={`${summary.streak} күн`} onPress={() => router.push('/streak')} style={{ paddingHorizontal: spacing.sm }} testID="analytics-streak" />
       </GlassCard>
     </Screen>

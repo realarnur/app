@@ -54,7 +54,7 @@ export interface GlassViewProps extends ViewProps {
   radius?: number;
   /** iOS native glass reacts to touches. */
   interactive?: boolean;
-  /** Specular top highlight (default true). */
+  /** Specular top highlight (default false: the minimal style keeps surfaces flat). */
   highlight?: boolean;
   /** Hairline luminous edge (default true). */
   bordered?: boolean;
@@ -68,7 +68,7 @@ export function GlassView({
   material = 'control',
   radius = 0,
   interactive = false,
-  highlight = true,
+  highlight = false,
   bordered = true,
   tint,
   style,

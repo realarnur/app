@@ -1,11 +1,10 @@
 /**
  * GlassCard — content container.
- *  • `translucent` (default): see-through surface with luminous edge, no blur (cheap in lists).
+ *  • `translucent` (default): faint flat surface with a hairline edge, no blur (cheap in lists).
  *  • `glass`: full Liquid Glass material (use sparingly: hero / floating panels).
  *  • `solid`: opaque surface for long reading text.
- *  • `accent`: violet-tinted glass for highlighted / primary content.
+ *  • `accent`: accent-tinted glass for highlighted / primary content.
  */
-import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { colors, radius as R, spacing } from '@/theme/tokens';
@@ -57,17 +56,10 @@ export function GlassCard({
       <View
         style={[
           styles.base,
-          { borderRadius: radius, padding, backgroundColor: solid ? colors.card : 'rgba(255,255,255,0.045)' },
+          { borderRadius: radius, padding, backgroundColor: solid ? colors.card : 'rgba(255,255,255,0.035)' },
           onPress ? null : style,
         ]}
       >
-        {!solid ? (
-          <LinearGradient
-            pointerEvents="none"
-            colors={['rgba(255,255,255,0.07)', 'rgba(255,255,255,0)']}
-            style={[StyleSheet.absoluteFill, { borderRadius: radius, height: 64, zIndex: -1 }]}
-          />
-        ) : null}
         {children}
       </View>
     );

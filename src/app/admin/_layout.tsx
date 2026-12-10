@@ -1,15 +1,15 @@
-import { Stack } from 'expo-router';
 import React from 'react';
+import { AppStack } from '@/components/navigation/AppStack';
 import { AdminShell, useAdminWide } from '@/components/admin/AdminShell';
 import { RoleGate } from '@/components/ui/RoleGate';
-import { colors } from '@/theme/tokens';
 
 export default function AdminLayout() {
   const wide = useAdminWide();
   return (
     <RoleGate role="admin">
       <AdminShell>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: wide ? 'none' : 'default' }} />
+        {/* On wide screens the sidebar stays put and only the page cross-fades. */}
+        <AppStack initial={wide ? 'fade' : 'push'} />
       </AdminShell>
     </RoleGate>
   );

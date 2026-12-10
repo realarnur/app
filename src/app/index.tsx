@@ -28,7 +28,7 @@ export default function Splash() {
 
   return (
     <View style={styles.root}>
-      <AmbientBackground intensity={1.4} />
+      <AmbientBackground />
       <Animated.View style={ring}>
         <LogoMark size={120} />
       </Animated.View>

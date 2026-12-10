@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { GlassCard, GlassIconButton, GlassSegmentedControl } from '@/components/glass';
 import { EmptyState, Row } from '@/components/ui/primitives';
 import { PressableScale } from '@/components/ui/PressableScale';
+import { MotionItem } from '@/components/ui/MotionItem';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { relativeTime } from '@/domain/time';
@@ -52,39 +53,41 @@ export default function Notifications() {
         {list.map((n) => {
           const Icon = ICON[n.type];
           return (
-            <GlassCard key={n.id} variant={n.read ? 'translucent' : 'glass'} padding={spacing.md}>
-              {/* Open and delete are sibling buttons: nesting buttons is invalid on web. */}
-              <Row style={{ alignItems: 'flex-start' }} gap={spacing.md}>
-                <PressableScale
-                  style={{ flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md }}
-                  onPress={() => {
-                    markNotificationRead(n.id);
-                    if (n.route) router.push(n.route as never);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${n.read ? '' : 'Оқылмаған. '}${n.title}. ${n.body}`}
-                >
-                  <View style={{ width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha('accent', 0.18) }}>
-                    <Icon size={19} color={colors.accentPale} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Row style={{ justifyContent: 'space-between' }}>
-                      <Text variant="callout" weight={n.read ? '500' : '700'} style={{ flex: 1 }}>
-                        {n.title}
+            <MotionItem key={n.id}>
+              <GlassCard variant={n.read ? 'translucent' : 'glass'} padding={spacing.md}>
+                {/* Open and delete are sibling buttons: nesting buttons is invalid on web. */}
+                <Row style={{ alignItems: 'flex-start' }} gap={spacing.md}>
+                  <PressableScale
+                    style={{ flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md }}
+                    onPress={() => {
+                      markNotificationRead(n.id);
+                      if (n.route) router.push(n.route as never);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${n.read ? '' : 'Оқылмаған. '}${n.title}. ${n.body}`}
+                  >
+                    <View style={{ width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha('accent', 0.18) }}>
+                      <Icon size={19} color={colors.accentPale} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Row style={{ justifyContent: 'space-between' }}>
+                        <Text variant="callout" weight={n.read ? '500' : '700'} style={{ flex: 1 }}>
+                          {n.title}
+                        </Text>
+                        {!n.read ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accentLight }} /> : null}
+                      </Row>
+                      <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>
+                        {n.body}
                       </Text>
-                      {!n.read ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accentLight }} /> : null}
-                    </Row>
-                    <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>
-                      {n.body}
-                    </Text>
-                    <Text variant="micro" tone="muted" style={{ marginTop: 6 }}>
-                      {relativeTime(n.createdAt, now)}
-                    </Text>
-                  </View>
-                </PressableScale>
-                <GlassIconButton icon={Trash2} label="Жою" size={32} onPress={() => deleteNotification(n.id)} />
-              </Row>
-            </GlassCard>
+                      <Text variant="micro" tone="muted" style={{ marginTop: 6 }}>
+                        {relativeTime(n.createdAt, now)}
+                      </Text>
+                    </View>
+                  </PressableScale>
+                  <GlassIconButton icon={Trash2} label="Жою" size={32} onPress={() => deleteNotification(n.id)} />
+                </Row>
+              </GlassCard>
+            </MotionItem>
           );
         })}
       </View>

@@ -19,7 +19,7 @@ Source of truth: `src/theme/tokens.ts`, `src/components/glass/*`, `src/theme/a11
 | `accent` | `#7C8DA6` | Primary accent: active tab capsule, CTAs |
 | `accentLight` | `#A9B7CC` | Icons, links, focus, chart marks |
 | `accentPale` | `#D3DBE7` | Accent text on tinted chips |
-| `accentDeep` | `#4A5870` | Deep accent (gradients) |
+| `accentDeep` | `#4A5870` | Deep accent |
 | `text` / `textSecondary` / `textMuted` | `#F5F5F7` / `#A1A1AA` / `#71717A` | Text hierarchy |
 | `border` | `#34343A` | Hairlines on solid surfaces |
 | `glassBorder` | `rgba(255,255,255,0.12)` | Luminous glass edge |
@@ -35,15 +35,21 @@ Source of truth: `src/theme/tokens.ts`, `src/components/glass/*`, `src/theme/a11
 | `panel` | `rgba(22,22,25,0.74)` | `rgba(22,22,25,0.98)` | 36 | Sheets, modals |
 | `accent` | `alpha('accent', 0.34)` | `alpha('accentFallback', 0.96)` | 22 | Active capsule, primary FAB |
 
-Translucent accent tints are never written as raw `rgba(...)` in screens: use `alpha('accent' | 'accentLight' | 'accentPale' | 'accentFallback', opacity)` from `theme/tokens`. To change the accent, edit the hex values and `accentRgb` in `tokens.ts`, plus the primary button gradient in `GlassButton.tsx`.
+Translucent accent tints are never written as raw `rgba(...)` in screens: use `alpha('accent' | 'accentLight' | 'accentPale' | 'accentFallback', opacity)` from `theme/tokens`. To change the accent, edit the hex values and `accentRgb` in `tokens.ts`, plus the flat button fills (`FILL`) in `GlassButton.tsx`.
 
-Contrast (WCAG): `accentLight` on `bg` 9.7:1, `accentPale` on `card` 12:1, white text on the primary button gradient 4.0–6.6:1.
+Contrast (WCAG): `accentLight` on `bg` 9.7:1, `accentPale` on `card` 12:1, white text on the flat button fills: primary `#56677F` 5.8:1, danger `#C23B3B` 5.3:1, success `#0F7F5D` 5.0:1.
+
+### Minimal style
+- Pages sit on a **flat** near-black backdrop (`AmbientBackground` no longer draws light pools).
+- Surfaces are flat: no specular sheen (`GlassView` `highlight` defaults to `false`), no top gradient on cards, hairline edges at 8 % white.
+- Buttons and the floating action button are **flat fills** (no gradient, glow or edge). Secondary buttons are a 7 % white pill.
+- List rows show a bare 20 pt line icon (no tinted tile); stat tiles show the number with a small icon beside the label; section headers are muted semibold labels; notices are a faint panel with the colour only on warnings, errors and successes; chips have no border; progress bars and rings are a single flat colour.
 
 ### Type, spacing, radius, motion
 - **Type scale:** hero 34/40, title 28/34, h2, h3, body 16/24, **reading 17/28** (long-form theory), callout 15/21, caption 13/18, micro 11/14. The font is the platform system font (SF Pro on iOS).
 - **Spacing:** 2, 4, 8, 12, 16, 20, 24, 32, 48.
 - **Radius:** 8, 12, 16, 22, 28, and pill.
-- **Motion:** springs `spring` (18/220), `springSoft` (22/160), `springSnappy` (16/320); durations 160 / 260 / 520 ms.
+- **Motion:** springs `spring` (18/220), `springSoft` (22/160), `springSnappy` (16/320); durations 160 / 260 / 520 ms. See **Motion** below for transitions.
 - **Touch targets:** at least 44 pt (`touch.min`).
 - **Layout:** reading width 720, wide 1180, tablet breakpoint 768, desktop breakpoint 1024, admin sidebar 260.
 
@@ -54,10 +60,10 @@ Contrast (WCAG): `accentLight` on `bg` 9.7:1, `accentPale` on `card` 12:1, white
 | Platform | Mode | Implementation |
 |---|---|---|
 | iOS 26+ (Liquid Glass API available) | `native` | `GlassView` from **expo-glass-effect** (interactive variant on touchable controls) |
-| iOS < 26 | `blur` | **expo-blur** `BlurView` (`systemChromeMaterialDark`) + material tint + specular gradient + luminous edge |
-| Web (backdrop-filter supported) | `backdrop` | CSS `backdrop-filter: blur() saturate()` + tint + highlight + edge |
+| iOS < 26 | `blur` | **expo-blur** `BlurView` (`systemChromeMaterialDark`) + material tint + edge (specular gradient only where `highlight` is set) |
+| Web (backdrop-filter supported) | `backdrop` | CSS `backdrop-filter: blur() saturate()` + tint + edge |
 | Web (no backdrop-filter) | `solid` | Opaque fallback colour |
-| Android | `layered` | Translucent tint layers + highlight + edge, **no real-time blur** (keeps scrolling smooth on mid-range devices) |
+| Android | `layered` | Translucent tint layers + edge, **no real-time blur** (keeps scrolling smooth on mid-range devices) |
 | Any platform with Reduce Transparency | `solid` | Opaque surfaces everywhere |
 
 Layering detail (web): the glass container has `zIndex: 0` and its background layers sit at `zIndex: -1`. This keeps SVG icons and text above the blur.
@@ -72,12 +78,28 @@ Layering detail (web): the glass container has `zIndex: 0` and its background la
 | `GlassIconButton` | Circular control with label (a11y), badge and active state |
 | `GlassSegmentedControl` | Sliding glass thumb; equal segments or scrollable |
 | `GlassSearchBar` | Search field with clear button |
-| `GlassTabBar` | Floating pill tab bar with a **morphing capsule**: the leading edge springs faster than the trailing edge, so the capsule stretches towards the new tab and contracts. Reduce Motion switches it to a short timing animation |
+| `GlassTabBar` (`TabBarView`) | Floating pill tab bar with a **morphing capsule**: the leading edge springs faster than the trailing edge, so the capsule stretches towards the new tab and contracts. The newly selected icon dips and springs back and lifts a point; the label brightens. Drawn once for the whole app by `GlobalTabBar`. Reduce Motion switches it to a short timing animation |
 | `GlassBottomSheet` | Drag-to-dismiss sheet (Pan gesture), backdrop, optional footer; 560 px wide from the tablet breakpoint |
 | `GlassModal` | Centred modal panel |
 | `GlassHeader` | Translucent navigation header |
-| `GlassFloatingActionButton` | Accent glass FAB; extended (icon + label) variant; can sit above the tab bar |
-| `ProgressBar` / `ProgressRing` | Progress indicators (SVG ring) |
+| `GlassFloatingActionButton` | Flat accent FAB that pops in; extended (icon + label) variant; can sit above the tab bar |
+| `ProgressBar` / `ProgressRing` | Flat progress indicators (SVG ring) that fill from zero when they appear |
+
+## Motion
+
+| Where | What moves | Code |
+|---|---|---|
+| Opening a page | The new page fades in while sliding 28 pt from the right; the page underneath dims and recedes slightly. A running test rises from the bottom instead; switching area (sign-in, role homes, onboarding) cross-fades with a slight zoom. Going back reverses it. | `components/navigation/AppStack.tsx` (native stack on iOS/Android) and `AppStack.web.tsx` (JavaScript stack on the web, where the native stack has no transitions) |
+| Switching tabs | The old tab fades out drifting 14 pt away, then the new one fades in from its side of the bar | `components/navigation/tabTransitions.ts` |
+| Bottom menu | One bar above every student and teacher page, so pages move underneath it while it stays still; the capsule glides to the new tab; on a running test, chat or edit form the bar slides down out of the way | `components/navigation/GlobalTabBar.tsx` |
+| Page content | Blocks rise in one after another (25 pt, 35 ms apart, at most 6 steps) the first time a page opens; content that appears later fades in | `Screen` + `components/ui/enter.ts` |
+| Numbers | Stat tiles count up to their value (whole numbers only) | `components/ui/CountUp.tsx` |
+| Lists you edit | Removed notifications, saved items, downloads and mistakes fade out and the rest glide up | `components/ui/MotionItem.tsx` |
+| Test questions | The next question slides in from the right, the previous one from the left; a picked answer letter pops | `app/quiz/index.tsx`, `QuestionView` |
+| Touch and pointer | Every tappable surface squishes slightly while pressed and dims a little under a mouse pointer; on the web colour changes on buttons, tabs, checkboxes and fields ease over 180 ms | `PressableScale`, `theme/webMotion.ts` |
+| Sheets, dialogs, toasts | Sheets spring up and can be dragged down; toasts drop in from the top | existing glass components |
+
+Cards on the web are transparent: if a page takes a moment to render, the previous page stays visible (dimmed) instead of a blank screen; every page draws its own opaque backdrop.
 
 ## Readability rules
 
@@ -87,7 +109,7 @@ Layering detail (web): the glass container has `zIndex: 0` and its background la
 
 ## Accessibility
 
-- **Reduce Motion** (system or in-app override in Баптаулар → Қолжетімділік): springs become short timings, the tab-bar stretch and decorative loops are disabled, and layout animations are skipped.
+- **Reduce Motion** (system or in-app override in Баптаулар → Қолжетімділік): page and tab transitions become a 120 ms cross-fade, springs become short timings, the tab-bar stretch, icon pop, content stagger, count-up and list animations are skipped, and web colour transitions are off.
 - **Reduce Transparency** (system or override): every glass surface becomes solid.
 - Every icon-only control has an `accessibilityLabel`. Toggles, tabs and segmented controls expose roles and states. Status always shows an icon and text.
 - Lesson reading text can be resized from the theory view (Мәтін өлшемі −/+).

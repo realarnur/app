@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { GlassButton, GlassCard, GlassSegmentedControl } from '@/components/glass';
 import { QuestionView } from '@/components/quiz/QuestionView';
 import { Chip, EmptyState, Notice } from '@/components/ui/primitives';
+import { MotionItem } from '@/components/ui/MotionItem';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { relativeTime } from '@/domain/time';
@@ -69,17 +70,19 @@ export default function Mistakes() {
           if (!q) return null;
           const att = attempts.find((a) => a.id === m.attemptId);
           return (
-            <GlassCard key={m.id} variant="solid" padding={spacing.xl}>
-              <View style={{ flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md, flexWrap: 'wrap' }}>
-                <Chip label={`${m.timesWrong} рет қате`} tone="error" size="sm" />
-                <Chip label={relativeTime(m.createdAt, now)} tone="muted" size="sm" />
-                {m.resolved ? <Chip label="Түзетілді" tone="success" size="sm" /> : null}
-              </View>
-              <QuestionView question={q} order={att?.optionOrder[q.id]} response={att?.responses[q.id]} review />
-              <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md, flexWrap: 'wrap' }}>
-                {!m.resolved ? <GlassButton title="Түсіндім" icon={CheckCheck} variant="ghost" size="sm" onPress={() => resolve(m.id)} /> : null}
-              </View>
-            </GlassCard>
+            <MotionItem key={m.id}>
+              <GlassCard variant="solid" padding={spacing.xl}>
+                <View style={{ flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md, flexWrap: 'wrap' }}>
+                  <Chip label={`${m.timesWrong} рет қате`} tone="error" size="sm" />
+                  <Chip label={relativeTime(m.createdAt, now)} tone="muted" size="sm" />
+                  {m.resolved ? <Chip label="Түзетілді" tone="success" size="sm" /> : null}
+                </View>
+                <QuestionView question={q} order={att?.optionOrder[q.id]} response={att?.responses[q.id]} review />
+                <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md, flexWrap: 'wrap' }}>
+                  {!m.resolved ? <GlassButton title="Түсіндім" icon={CheckCheck} variant="ghost" size="sm" onPress={() => resolve(m.id)} /> : null}
+                </View>
+              </GlassCard>
+            </MotionItem>
           );
         })}
       </View>

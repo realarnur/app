@@ -1,9 +1,10 @@
-import { Crown, Info, Medal, Users } from 'lucide-react-native';
+import { Info, Users } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { GlassBottomSheet, GlassCard, GlassIconButton, GlassSegmentedControl, ProgressBar } from '@/components/glass';
 import { Avatar, Chip, Notice, Row, SectionHeader } from '@/components/ui/primitives';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { normaliseWeights, type RankingPeriod } from '@/domain/ranking';
@@ -11,10 +12,8 @@ import { useNow } from '@/hooks/useNow';
 import { useLeaderboard } from '@/hooks/useStudent';
 import { useCommunity, useCurrentUserId, useSettings, useStudentProfile } from '@/store';
 import { useReduceMotion } from '@/theme/a11y';
-import { alpha, colors, radius, spacing } from '@/theme/tokens';
+import { alpha, radius, spacing } from '@/theme/tokens';
 import type { LeaderboardEntry } from '@/types/models';
-
-const MEDAL = ['#FCD34D', '#D4D4D8', '#D6A26B'];
 
 export default function Ranking() {
   const userId = useCurrentUserId();
@@ -38,7 +37,6 @@ export default function Ranking() {
   const me = list.find((e) => e.userId === userId);
   const w = normaliseWeights(weights);
   const pct = (n: number) => `${Math.round(n * 100)}%`;
-  const podium = list.slice(0, 3);
 
   return (
     <Screen title="Рейтинг" headerRight={<GlassIconButton icon={Info} label="Рейтинг формуласы" onPress={() => setInfo(true)} />}>
@@ -70,48 +68,8 @@ export default function Ranking() {
                 {list.length} оқушының ішінде · {me.total} ұпай
               </Text>
             </View>
-            <Medal size={28} color={colors.accentPale} />
           </Row>
         </GlassCard>
-      ) : null}
-
-      {podium.length === 3 ? (
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, marginTop: spacing.xl }}>
-          {[podium[1], podium[0], podium[2]].map((e, i) => {
-            const place = e.rank;
-            const h = [96, 128, 80][i];
-            return (
-              <View key={e.userId} style={{ flex: 1, alignItems: 'center' }}>
-                {place === 1 ? <Crown size={22} color={MEDAL[0]} style={{ marginBottom: 4 }} /> : null}
-                <Avatar name={e.displayName} color={e.avatarColor} size={place === 1 ? 60 : 50} ring={e.userId === userId} />
-                <Text variant="caption" weight="700" numberOfLines={1} style={{ marginTop: 6 }}>
-                  {e.displayName}
-                </Text>
-                <Text variant="micro" tone="secondary">
-                  {e.total}
-                </Text>
-                <View
-                  style={{
-                    height: h,
-                    alignSelf: 'stretch',
-                    marginTop: spacing.sm,
-                    borderTopLeftRadius: radius.md,
-                    borderTopRightRadius: radius.md,
-                    backgroundColor: MEDAL[Math.min(place, 3) - 1] + '22',
-                    borderWidth: 1,
-                    borderColor: MEDAL[Math.min(place, 3) - 1] + '55',
-                    alignItems: 'center',
-                    paddingTop: spacing.sm,
-                  }}
-                >
-                  <Text variant="h2" color={MEDAL[Math.min(place, 3) - 1]}>
-                    {place}
-                  </Text>
-                </View>
-              </View>
-            );
-          })}
-        </View>
       ) : null}
 
       <SectionHeader title="Толық тізім" />
@@ -120,31 +78,25 @@ export default function Ranking() {
           const mine = e.userId === userId;
           return (
             <Animated.View key={e.userId} entering={reduceMotion ? undefined : FadeInDown.delay(Math.min(i, 10) * 25).duration(220)}>
-              <GlassCard
-                variant={mine ? 'accent' : 'translucent'}
-                padding={spacing.sm}
-                radius={radius.md}
-                style={{ marginBottom: 4, borderWidth: 0 }}
+              <PressableScale
                 onPress={() => setDetail(e)}
+                pressedScale={0.985}
+                accessibilityRole="button"
                 accessibilityLabel={`${e.rank}-орын, ${e.displayName}, ${e.total} ұпай`}
+                style={[styles.rankRow, mine && styles.mine]}
               >
-                <Row gap={spacing.md}>
-                  <Text variant="callout" weight="700" tone={e.rank <= 3 ? 'warning' : 'secondary'} style={{ width: 28, textAlign: 'center' }}>
-                    {e.rank}
-                  </Text>
-                  <Avatar name={e.displayName} color={e.avatarColor} size={34} />
-                  <View style={{ flex: 1 }}>
-                    <Text variant="callout" weight={mine ? '700' : '500'}>
-                      {e.displayName}
-                      {mine ? ' (сіз)' : ''}
-                    </Text>
-                    <ProgressBar value={e.total / 1000} height={4} style={{ marginTop: 5 }} />
-                  </View>
-                  <Text variant="callout" weight="700">
-                    {e.total}
-                  </Text>
-                </Row>
-              </GlassCard>
+                <Text variant="callout" weight={mine ? '700' : '600'} tone="secondary" style={{ width: 28, textAlign: 'center' }}>
+                  {e.rank}
+                </Text>
+                <Avatar name={e.displayName} color={e.avatarColor} size={32} />
+                <Text variant="callout" weight={mine ? '700' : '500'} numberOfLines={1} style={{ flex: 1 }}>
+                  {e.displayName}
+                  {mine ? ' (сіз)' : ''}
+                </Text>
+                <Text variant="callout" weight="600" tone={mine ? 'primary' : 'secondary'}>
+                  {e.total}
+                </Text>
+              </PressableScale>
             </Animated.View>
           );
         })}
@@ -216,3 +168,8 @@ function ComponentBar({ label, value, weight }: { label: string; value: number; 
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  rankRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.xs, borderRadius: radius.md },
+  mine: { backgroundColor: alpha('accent', 0.18) },
+});
