@@ -1,0 +1,30 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import React from 'react';
+import { QuestionEditor } from '@/components/editors/QuestionEditor';
+import { Notice } from '@/components/ui/primitives';
+import { Screen } from '@/components/ui/Screen';
+import { haptic } from '@/services/haptics';
+import { useContent } from '@/store';
+import { toast } from '@/store/ui';
+import { spacing } from '@/theme/tokens';
+
+export default function TeacherQuestionEdit() {
+  const { id, module } = useLocalSearchParams<{ id?: string; module?: string }>();
+  const question = useContent((s) => (id ? s.questions[id] : undefined));
+  return (
+    <Screen title={question ? 'Сұрақты өңдеу' : 'Жаңа сұрақ'} largeTitle={false}>
+      <Notice tone="muted" style={{ marginBottom: spacing.lg }} text="Сұрақ ортақ сұрақтар банкіне қосылады және тест құрастырушыда қолжетімді болады." />
+      <QuestionEditor
+        question={question}
+        defaultModuleId={module}
+        saveLabel={question ? 'Сақтау' : 'Банкке қосу'}
+        onSave={(q) => {
+          useContent.getState().upsertQuestion(q);
+          haptic.success();
+          toast(question ? 'Сұрақ жаңартылды' : 'Сұрақ банкке қосылды', 'success');
+          router.back();
+        }}
+      />
+    </Screen>
+  );
+}
