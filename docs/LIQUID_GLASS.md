@@ -90,7 +90,7 @@ Layering detail (web): the glass container has `zIndex: 0` and its background la
 | Where | What moves | Code |
 |---|---|---|
 | Opening a page | The new page fades in while sliding 28 pt from the right; the page underneath dims and recedes slightly. A running test rises from the bottom instead; switching area (sign-in, role homes, onboarding) cross-fades with a slight zoom. Going back reverses it. | `components/navigation/AppStack.tsx` (native stack on iOS/Android) and `AppStack.web.tsx` (JavaScript stack on the web, where the native stack has no transitions) |
-| Switching tabs | The old tab fades out drifting 14 pt away, then the new one fades in from its side of the bar | `components/navigation/tabTransitions.ts` |
+| Switching tabs | The old tab fades out drifting 14 pt away, then the new one fades in from its side of the bar. The other tabs are rendered in the background, one at a time, shortly after the first screen appears, so a switch never waits for a page to be built | `components/navigation/tabTransitions.ts`, `usePreloadTabs.ts` |
 | Bottom menu | One bar above every student and teacher page, so pages move underneath it while it stays still; the capsule glides to the new tab; on a running test, chat or edit form the bar slides down out of the way | `components/navigation/GlobalTabBar.tsx` |
 | Page content | Blocks rise in one after another (25 pt, 35 ms apart, at most 6 steps) the first time a page opens; content that appears later fades in | `Screen` + `components/ui/enter.ts` |
 | Numbers | Stat tiles count up to their value (whole numbers only) | `components/ui/CountUp.tsx` |
