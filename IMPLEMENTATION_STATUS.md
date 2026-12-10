@@ -71,7 +71,7 @@ Legend:
 | ҰБТ demo test (20 questions) | Done | Repeatedly labelled as a demo, not official |
 | AI assistant | Done · simulated | Deterministic local engine behind `AIService`; no network, no keys |
 | Flashcards with Leitner SRS | Done | 6 boxes: 10 min, 1, 3, 7, 14, 30 days |
-| 6 SVG maps + «Картадан тап» drill | Done | Pinch/pan/zoom, legend, marker sheet |
+| SVG map viewer + «Картадан тап» drill (no maps shipped) | Done | Pinch/pan/zoom, legend, marker sheet |
 | Timeline & encyclopedia | Done | Period filter, bookmarks |
 | Schedule (Asia/Almaty) + waiting room | Done | Waiting room opens 15 minutes before start; join opens `meetingUrl` or a demo notice |
 | Homework | Done | Submit (demo attachment name), late confirmation, teacher grading, reminders |

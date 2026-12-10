@@ -57,7 +57,7 @@ See [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md) for walkthroughs.
 - Test engine: 7 question types, timer, flags, question map, autosave and resume, review and a mistakes notebook.
 - Daily, topic, module, mixed and mistakes tests, plus the 20-question ҰБТ demo.
 - Flashcards with Leitner spaced repetition (the real card set is loaded from the owner's material).
-- Interactive schematic atlas: 6 maps with a «find on the map» drill.
+- Interactive schematic atlas with a «find on the map» drill (no maps ship; they are loaded from the owner's material).
 - Timeline, encyclopedia (people, events, states, terms) and unified search.
 - AI assistant (simulated, runs locally): level analysis, mistake explanations, an exercise generator and Q&A with sources.
 - Live-lesson schedule in Asia/Almaty time with a waiting room.
