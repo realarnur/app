@@ -94,7 +94,7 @@ export default function TestBuilder() {
   };
 
   return (
-    <Screen title={existing ? 'Тестті өңдеу' : 'Тест құрастыру'} largeTitle={false} width="wide" headerRight={existing ? <GlassIconButton icon={Trash2} label="Тестті жою" onPress={remove} /> : undefined}>
+    <Screen title={existing ? 'Тестті өңдеу' : 'Тест құрастыру'} largeTitle={false} width="wide" nav={false} headerRight={existing ? <GlassIconButton icon={Trash2} label="Тестті жою" onPress={remove} /> : undefined}>
       <Controller control={control} name="title" render={({ field }) => <TextField label="Тест атауы" value={field.value} onChangeText={field.onChange} error={formState.errors.title?.message} placeholder="Мысалы, тақырып атауы" testID="tb-title" />} />
       <SectionHeader title="Баптаулар" />
       <GlassCard>

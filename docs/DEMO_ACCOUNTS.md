@@ -14,7 +14,7 @@ The seed also has 2 more teachers (Б тобы, Интенсив · кешкі �
 
 ### Ways to sign in
 1. **Demo cards** on the welcome screen: one tap per role.
-2. **Phone:** enter a Kazakh mobile number in the form +7 (7XX) XXX-XX-XX. Valid operator codes are 700–708, 747, 771 and 775–778. The verification code is generated on the device and **shown on screen**, labelled as a demo. A known number signs in to that account. A new number creates a student, who then goes through profile → goal → placement test.
+2. **Phone:** enter a Kazakh mobile number in the form +7 (7XX) XXX-XX-XX. Valid operator codes are 700–708, 747, 771 and 775–778. The verification code is generated on the device and **shown on screen**, labelled as a demo. A known number signs in to that account. A new number creates a student, who fills in a short profile and lands on the home screen.
 3. **Google (simulated):** a mock account picker that is clearly labelled. No network request is made.
 
 ## Demo control panel (`/demo`)
@@ -31,15 +31,13 @@ Open it from Профиль → «Демо мәзірі», Баптаулар �
 ## Suggested walkthroughs
 
 **Student: lesson unlocking**
-1. Course → the in-progress module → the current lesson → «Міндетті тест». Answer, submit, and see the result.
+1. Курс → the current lesson (lessons are listed under each module) → «Міндетті тест». Answer, submit, and see the result.
 2. Below 80%, the next lesson shows «Келесі сабақтың ашылуы үшін алдыңғы сабақты аяқтап, тесттен кемінде 80% жинаңыз.»
 3. Retake and pass, and the next lesson opens. If the teacher scheduled it, it stays «Жақында ашылады» until the release time. Use the demo panel's «ашылу уақытына өту» to get there.
 
 **Student: practice tools**
 - Тест → ҰБТ сынақ тесті (20 questions, 30 min, labelled as a demo, not official).
-- Flashcards: flip, then swipe or use «Білемін» / «Қайталау қажет» (Leitner boxes).
 - Atlas: pick a map, tap a marker, try «Картадан тап».
-- ЖИ көмекші: Деңгей, Қателер, Генератор and Сұрақ (answers cite the course materials they came from).
 
 **Student: live lesson**
 - Demo panel → «Келесі тікелей сабаққа 5 мин қалғанға өту» → Кесте → the lesson: the waiting room shows a countdown, checklist and «Қосылу».

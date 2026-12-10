@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { BookOpen, Flame, FlaskConical, Layers, Target, Trophy } from 'lucide-react-native';
+import { BookOpen, Flame, FlaskConical, Target, Trophy } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { GlassCard, ProgressRing } from '@/components/glass';
@@ -32,7 +32,7 @@ export default function StreakScreen() {
   const todayMin = summary.todayMinutes;
 
   return (
-    <Screen title="Оқу сериясы" subtitle="Күн сайын оқып, серияны үзбеңіз">
+    <Screen title="Оқу сериясы">
       <GlassCard variant="accent">
         <Row gap={spacing.lg}>
           <View style={{ width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(251,191,36,0.15)' }}>
@@ -132,7 +132,6 @@ export default function StreakScreen() {
       <GlassCard padding={spacing.sm}>
         {summary.next ? <ListRow title={`Сабақты жалғастыру: ${summary.next.title}`} icon={BookOpen} chevron onPress={() => router.push(`/lesson/${summary.next!.id}`)} /> : null}
         <ListRow title="Күнделікті тест" icon={FlaskConical} chevron onPress={() => router.push('/tests?start=daily')} />
-        <ListRow title="Флеш-карталарды қайталау" icon={Layers} chevron onPress={() => router.push('/flashcards')} />
       </GlassCard>
     </Screen>
   );

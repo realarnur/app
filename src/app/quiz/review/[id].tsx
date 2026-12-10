@@ -1,16 +1,14 @@
 import { useLocalSearchParams } from 'expo-router';
-import { ListChecks, Sparkles } from 'lucide-react-native';
+import { ListChecks } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { AIExplainSheet } from '@/components/ai/AIExplainSheet';
-import { GlassButton, GlassCard, GlassSegmentedControl } from '@/components/glass';
+import { GlassCard, GlassSegmentedControl } from '@/components/glass';
 import { QuestionView } from '@/components/quiz/QuestionView';
 import { Chip, EmptyState } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { useContent, useLearning } from '@/store';
 import { spacing } from '@/theme/tokens';
-import type { Question } from '@/types/models';
 
 type Filter = 'all' | 'wrong' | 'right';
 
@@ -19,7 +17,6 @@ export default function ReviewScreen() {
   const attempt = useLearning((s) => s.attempts.find((a) => a.id === id));
   const questions = useContent((s) => s.questions);
   const [filter, setFilter] = useState<Filter>('all');
-  const [explain, setExplain] = useState<Question | null>(null);
 
   const rows = useMemo(() => {
     if (!attempt) return [];
@@ -59,12 +56,10 @@ export default function ReviewScreen() {
               <Chip label={r?.correct ? 'Дұрыс' : r?.answered ? 'Қате' : 'Жауапсыз'} tone={r?.correct ? 'success' : r?.answered ? 'error' : 'muted'} size="sm" />
             </View>
             <QuestionView question={q} order={attempt.optionOrder[q.id]} response={attempt.responses[q.id]} review />
-            {!r?.correct ? <GlassButton title="ЖИ түсіндірмесі" icon={Sparkles} variant="secondary" size="sm" style={{ marginTop: spacing.md }} onPress={() => setExplain(q)} /> : null}
           </GlassCard>
         ))}
       </View>
       {!rows.length ? <EmptyState icon={ListChecks} title="Бұл сүзгі бойынша сұрақ жоқ" /> : null}
-      <AIExplainSheet question={explain} response={explain ? attempt.responses[explain.id] : undefined} onClose={() => setExplain(null)} />
     </Screen>
   );
 }

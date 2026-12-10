@@ -26,7 +26,7 @@ export default function TeacherSchedule() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen title="Сабақ кестесі" subtitle={`${upcoming.length} алдағы тікелей сабақ`} back={false} tabBarSpace width="wide">
+      <Screen title="Сабақ кестесі" back={false} tabBarSpace width="wide">
         <Notice icon={Globe2} tone="muted" text="Уақыт Алматы бойынша (UTC+5). Сабақ құрылғанда топ оқушыларына хабарландыру жіберіледі." />
         <GlassSegmentedControl
           segments={[

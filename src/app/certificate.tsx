@@ -60,7 +60,7 @@ export default function CertificateScreen() {
   };
 
   return (
-    <Screen title="Сертификат" subtitle="Курсты аяқтағаны туралы демо сертификат">
+    <Screen title="Сертификат">
       {cert ? (
         <>
           <View style={{ borderRadius: radius.xl, padding: 3, backgroundColor: 'rgba(167,139,250,0.35)' }}>

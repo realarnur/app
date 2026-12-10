@@ -53,7 +53,7 @@ export default function Announce() {
   });
 
   return (
-    <Screen title="Хабарландыру" subtitle="Топ оқушыларына жіберу">
+    <Screen title="Хабарландыру" nav={false}>
       <View style={{ gap: spacing.lg }}>
         <View>
           <Text variant="caption" tone="secondary" weight="600" style={{ marginBottom: spacing.sm }}>

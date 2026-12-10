@@ -43,7 +43,7 @@ export default function Messages() {
   };
 
   return (
-    <Screen title="Хабарламалар" subtitle="Мұғаліммен және топпен байланыс">
+    <Screen title="Хабарламалар">
       <Notice tone="muted" text="Прототип: хабарламалар тек осы құрылғыда сақталады, нақты уақыт режиміндегі сервер қосылмаған." />
       {user?.role === 'student' && teacherId ? (
         <GlassButton title="Мұғалімге жазу" icon={MessageCirclePlus} variant="secondary" full style={{ marginTop: spacing.md }} onPress={writeTeacher} />

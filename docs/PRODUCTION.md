@@ -11,18 +11,12 @@ The list below is ordered roughly by risk.
 - **Google sign-in:** use the native Google Sign-In / OAuth flow. Verify the ID token on the server and issue your own session (short-lived access token + refresh token in `expo-secure-store`, not AsyncStorage).
 - **Authorisation:** enforce roles **on the server**, with row-level security or an API policy layer. The client-side `RoleGate` and `Stack.Protected` stay as UX only.
 - **Scoring:** test answers and correct keys must not ship in the client bundle. Grade attempts on the server, and treat client timers as advisory.
-- **Sync:** model progress, attempts and flashcard boxes as server records, with offline queues and conflict rules (for example, last-writer-wins for preferences, append-only for attempts).
+- **Sync:** model progress and attempts as server records, with offline queues and conflict rules (for example, last-writer-wins for preferences, append-only for attempts).
 
-## 2. Secrets and the AI assistant
+## 2. Secrets
 
 - **Never put API keys in the app**, including in `app.json` or `EXPO_PUBLIC_*` variables. Bundled values are readable by anyone.
-- Route AI requests through a **backend proxy**, which:
-  - holds the model API key;
-  - authenticates the user and applies quotas and moderation;
-  - grounds answers in your verified course content (retrieval over lessons, persons and events, as the local mock already does);
-  - returns sources.
-- Keep the `AIService` interface; implement it as an HTTP client to that proxy.
-- Label AI output as AI-generated, and add a short reminder to check answers against the lesson sources. Today the UI labels it «Симуляция».
+- Any future server-side feature that needs a key (for example an AI helper, which was removed from this prototype on request) must go through a **backend proxy** that holds the key, authenticates the user and applies quotas.
 
 ## 3. Content quality and exam alignment
 

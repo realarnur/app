@@ -8,7 +8,7 @@ Run on 2026-12-10 in a Linux container with Node 22.
 |---|---|---|
 | TypeScript | `npx tsc --noEmit` | ✅ 0 errors |
 | Lint | `npx expo lint` (eslint-config-expo, includes the React Compiler rules) | ✅ 0 errors, 0 warnings |
-| Unit + integration tests | `npx jest` | ✅ 42/42 tests, 6 suites |
+| Unit + integration tests | `npx jest` | ✅ 39/39 tests, 6 suites |
 | Web export | `npx expo export -p web` | ✅ builds (async route chunks) |
 | Browser QA | Playwright + Chromium against the static export **and** the `npx expo start --web` dev server | ✅ 0 console errors and 0 warnings across all flows below |
 | Fresh clone | `git clone` → `npm ci` → tsc, lint, jest | ✅ same results as the working copy |
@@ -19,11 +19,11 @@ Run on 2026-12-10 in a Linux container with Node 22.
 
 | Suite | Tests | Covers |
 |---|---|---|
-| `src/data/__tests__/seed.test.ts` | 3 | Minimal test content (1 module, 2 lessons, 6 questions, 2 flashcards), no persons/events/states/maps, demo users and groups, unique ids, referential integrity |
+| `src/data/__tests__/seed.test.ts` | 4 | Minimal test content (1 module, 2 lessons, 6 questions), no persons/events/states/maps, demo users and groups, unique ids, referential integrity |
 | `src/domain/__tests__/scoring.test.ts` | 9 | All question types, matching partial credit, exact-set multiple choice, ordering, topic breakdown, deterministic shuffling, ordering never pre-solved, passing score, deadline-capped duration, ҰБТ projection |
 | `src/domain/__tests__/unlocking.test.ts` | 9 | Course order, first lesson open, **exact locked message**, < 80% stays locked, unlock after passing, teacher release date (scheduled → available), per-lesson threshold, relaxed rules, unpublished lessons, module completion / lock |
-| `src/domain/__tests__/learning.test.ts` | 13 | Asia/Almaty conversions and day maths, streak (current, kept alive yesterday, longest, week flags), Leitner SRS (promotion, demotion, due, decks), ranking 50/30/20 with normalisation and tied ranks, KZ phone format/validation/E.164/masking, certificate eligibility and number, homework state, live-lesson phases (waiting room at −15 min) |
-| `src/domain/__tests__/search.test.ts` | 5 | Normalisation, Kazakh search across categories, category filter, relevance order, valid routes, local AI Q&A with sources and "not confident" fallback |
+| `src/domain/__tests__/learning.test.ts` | 11 | Asia/Almaty conversions and day maths, streak (current, kept alive yesterday, longest, week flags), ranking 50/30/20 with normalisation and tied ranks, KZ phone format/validation/E.164/masking, certificate eligibility and number, homework state, live-lesson phases (waiting room at −15 min) |
+| `src/domain/__tests__/search.test.ts` | 4 | Normalisation, Kazakh search across categories, category filter, relevance order, valid routes |
 | `src/store/__tests__/flow.test.ts` | 2 | Real stores + scoring + unlocking: a 60% attempt keeps lesson 2 locked and records mistakes; passing unlocks it; reset clears progress |
 
 ## Browser QA (headless Chromium)
@@ -32,16 +32,15 @@ The QA scripts sign in through the real UI (onboarding → welcome → demo card
 
 | Flow | Viewport | Screens |
 |---|---|---|
-| Student | 390×844 | home, course, module, lesson (video, theory), locked lesson, tests hub, analytics, profile, atlas, flashcards + study, timeline, encyclopedia, schedule, live waiting room, homework, ranking, streak, certificate, AI, search, messages, chat, notifications, settings, demo panel, history, downloads, favourites (30 screens) |
-| Student | 768×1024 and 1440×900 | home, course, lesson, analytics, atlas, ranking, AI, chat |
-| Teacher | 390×844 and 1440×900 | dashboard, groups, group, work, schedule, more, homework grading, homework editor, live-lesson editor, test builder, lessons, announce, question editor, student profile |
-| Admin | 1440×900 and 390×844 | dashboard, users, user editor, groups, course, lesson editor, question bank, question editor, tests, content, schedule, broadcast, analytics, settings |
+| Student | 390×844 and 1280×900 | home, course, module, lesson (open and locked), homework list and item, schedule, live waiting room, settings, streak, ranking, history, mistakes, notifications, messages, chat, encyclopedia, atlas, timeline, favourites, downloads, certificate, search, demo panel, profile editor, tests hub, analytics, profile, missing result/review (31 screens) |
+| Teacher | 390×844 and 1280×900 | dashboard, groups, group, work, schedule, more, homework grading, homework editor, live-lesson editor, test builder, lessons, announce, question editor, student profile |
+| Admin | 1280×900 and 390×844 | dashboard, users, user editor, groups, course, lesson editor, question bank, question editor, tests, content, schedule, broadcast, analytics, settings |
 | End-to-end lesson test | 390×844 | open in-progress lesson → «Тестті бастау» → answer → unanswered warning → submit → result (score, 80% threshold, «Қатемен жұмыс»); attempt persisted |
-| Interactions (Reduce Motion emulated) | 390×844 | flashcard flip + «Білемін», atlas marker sheet, AI Q&A with sources, homework submission persisted |
-| Student actions | 390×844 | real lesson test → result; demo «complete next lesson» unlocks lesson 2; «complete course + ҰБТ» → certificate issued → PDF; daily, ҰБТ, mixed, topic and mistakes tests with the 6-question bank; answer review; flashcard progress saved; homework submit; AI answer; search; chat; profile edit; +1 day time shift; demo reset |
+| Student actions | 390×844 | real lesson test → result; demo «complete next lesson» unlocks lesson 2; «complete course + ҰБТ» → certificate issued → PDF; daily, ҰБТ, mixed, topic and mistakes tests with the 6-question bank; answer review; homework submit; search; chat; profile edit; +1 day time shift; demo reset |
 | Teacher actions | 390×844 | create homework (and validation error), grade a submission, create a live lesson, build and save a test, announcement, new question, remove and re-add a group student, `/admin` blocked |
 | Admin actions | 1280×900 | create and delete a user (self-delete refused), edit a question (correct answer kept), create a matching question, delete a question, create and delete a lesson, create and delete a group, change the default pass mark, broadcast, demo reset restores content |
-| Phone sign-up | 390×844 | phone → demo code → profile → goal → assessment → home; new student saved |
+| Phone sign-up | 390×844 | phone → demo code → profile → home; new student saved |
+| Bottom menu | 390×844 and 1280×900 | the menu shows on inner pages with the parent tab highlighted (lesson → Курс, settings → Профиль, streak → Талдау, teacher group → Топтар); a tab opens from a lesson, from settings, from a two-page-deep homework item and after a deep link (`/streak`, `/ranking`); a running test has no menu; teacher group → «Басты бет», teacher settings → «Кесте» |
 | Auth and role gating | 390×844 | signed-out deep links `/history`, `/admin/users`, `/lesson/l01a` → onboarding/welcome; student → `/admin/users` redirected to `/home`; demo-panel role switch → `/teacher`, `/admin`; sign-out → `/welcome` |
 
 ### Problems the QA found and fixed
@@ -69,6 +68,11 @@ The QA scripts sign in through the real UI (onboarding → welcome → demo card
   - The admin tests list showed a blank area for an empty category.
   - «Энциклопедия» broke as «Энциклопеди / я» on phones.
   - Expo 58 rewrites `tsconfig.json` on first start; the rewritten file is committed so a fresh clone stays clean.
+- Restructure (December 10, on request):
+  - Removed goal selection, the placement test, flashcards and the AI assistant (screens, stores, data, services and their tests). Sign-up now goes profile → home. Stored sessions from older builds are migrated (session store version 2).
+  - Every student and teacher inner page shows the role's bottom menu, so «Басты бет» is one tap away.
+  - The course tab lists lessons directly under each module (one tap to a lesson instead of two); atlas, timeline and encyclopedia moved under «Материалдар» there.
+  - Minimal screens: home keeps only the next lesson, streak and today's minutes, the next live lesson and open homework; tests and profile are single lists; analytics keeps three charts and links to ranking and streak; page subtitles and duplicate buttons were removed; the teacher dashboard lost its two charts (they remain on the group page).
 - Lint fixes (React Compiler rules):
   - setState is no longer called synchronously inside effects.
   - Reanimated shared values use `get()`/`set()`.
@@ -79,7 +83,7 @@ The QA scripts sign in through the real UI (onboarding → welcome → demo card
 
 - **No iOS or Android simulators, emulators or devices.** The build environment is a Linux container with no Xcode (which needs macOS) and no Android SDK or emulator. So:
   - native Liquid Glass (`expo-glass-effect`), BlurView, haptics, local notifications, file-system downloads, expo-print and the native video player were **not run**;
-  - gesture feel (sheet drag, flashcard swipe, map pinch) was checked only with mouse input on web.
+  - gesture feel (sheet drag, map pinch) was checked only with mouse input on web.
 
   [PLATFORM_COMPATIBILITY.md](PLATFORM_COMPATIBILITY.md) has a device checklist.
 - **Expo documentation was unreachable** because of the network policy, so API usage was checked against the installed SDK 58 type declarations.

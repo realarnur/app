@@ -1,7 +1,6 @@
-import { CheckCheck, PlayCircle, RefreshCcw, Sparkles } from 'lucide-react-native';
+import { CheckCheck, PlayCircle, RefreshCcw } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { AIExplainSheet } from '@/components/ai/AIExplainSheet';
 import { GlassButton, GlassCard, GlassSegmentedControl } from '@/components/glass';
 import { QuestionView } from '@/components/quiz/QuestionView';
 import { Chip, EmptyState, Notice } from '@/components/ui/primitives';
@@ -12,7 +11,6 @@ import { useNow } from '@/hooks/useNow';
 import { startMistakes } from '@/services/testing';
 import { useContent, useCurrentUserId, useLearning } from '@/store';
 import { spacing } from '@/theme/tokens';
-import type { Question } from '@/types/models';
 
 export default function Mistakes() {
   const userId = useCurrentUserId();
@@ -24,7 +22,6 @@ export default function Mistakes() {
   const modules = useContent((s) => s.modules);
   const [tab, setTab] = useState<'open' | 'resolved'>('open');
   const [moduleFilter, setModuleFilter] = useState<string | null>(null);
-  const [explain, setExplain] = useState<Question | null>(null);
 
   const mine = useMemo(() => mistakes.filter((m) => m.userId === userId), [mistakes, userId]);
   const list = mine
@@ -35,7 +32,7 @@ export default function Mistakes() {
   const moduleIds = [...new Set(mine.filter((m) => !m.resolved).map((m) => questions[m.questionId]?.moduleId).filter(Boolean))] as string[];
 
   return (
-    <Screen title="Қатемен жұмыс" subtitle="Қате жауап берілген сұрақтар автоматты түрде осында жиналады">
+    <Screen title="Қатемен жұмыс">
       <GlassCard variant="glass" style={{ marginBottom: spacing.lg }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
           <RefreshCcw size={24} color="#C4B5FD" />
@@ -80,7 +77,6 @@ export default function Mistakes() {
               </View>
               <QuestionView question={q} order={att?.optionOrder[q.id]} response={att?.responses[q.id]} review />
               <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md, flexWrap: 'wrap' }}>
-                <GlassButton title="ЖИ түсіндірмесі" icon={Sparkles} variant="secondary" size="sm" onPress={() => setExplain(q)} />
                 {!m.resolved ? <GlassButton title="Түсіндім" icon={CheckCheck} variant="ghost" size="sm" onPress={() => resolve(m.id)} /> : null}
               </View>
             </GlassCard>
@@ -94,11 +90,6 @@ export default function Mistakes() {
           <Notice text="Әзірге түзетілген қате жоқ." />
         )
       ) : null}
-      <AIExplainSheet
-        question={explain}
-        response={explain ? attempts.find((a) => a.id === mine.find((m) => m.questionId === explain.id)?.attemptId)?.responses[explain.id] : undefined}
-        onClose={() => setExplain(null)}
-      />
     </Screen>
   );
 }

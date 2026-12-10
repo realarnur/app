@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Award, BookOpenCheck, ChevronRight, CirclePlay, History, Lock, RefreshCcw, Shuffle, Timer, Trophy, UserRoundPen } from 'lucide-react-native';
+import { Award, BookOpenCheck, ChevronRight, CirclePlay, Lock, RefreshCcw, Shuffle, Timer, Trophy, UserRoundPen } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { GlassBottomSheet, GlassButton, GlassCard } from '@/components/glass';
+import { GlassBottomSheet, GlassCard } from '@/components/glass';
 import { Chip, Divider, ListRow, Notice, SectionHeader } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -38,11 +38,11 @@ export default function Tests() {
 
   const openMistakes = mistakes.filter((m) => m.userId === userId && !m.resolved).length;
   const teacherTests = useMemo(() => Object.values(tests).filter((t) => t.kind === 'topic' && t.published), [tests]);
-  const recent = attempts.slice(-4).reverse();
+  const recent = attempts.slice(-3).reverse();
   const dailyDone = attempts.some((a) => a.kind === 'daily' && a.testId.endsWith(new Date(now).toISOString().slice(0, 10)));
 
   const categories = [
-    { key: 'daily', title: 'Күнделікті тест', text: `${Math.min(10, pool)} сұрақ · 10 мин${dailyDone ? ' · бүгін тапсырылды' : ''}`, icon: Timer, onPress: startDaily, accent: !dailyDone },
+    { key: 'daily', title: 'Күнделікті тест', text: `${Math.min(10, pool)} сұрақ · 10 мин${dailyDone ? ' · бүгін тапсырылды' : ''}`, icon: Timer, onPress: startDaily },
     { key: 'unt', title: 'ҰБТ сынақ тесті', text: `${Math.min(untConfig.questionCount, pool)} сұрақ · ${untConfig.timeLimitMin} мин · демо формат`, icon: Trophy, onPress: startUnt },
     { key: 'topic', title: 'Тақырыптық тест', text: 'Модуль бойынша барлық сұрақтар', icon: BookOpenCheck, onPress: () => setSheet('topic') },
     { key: 'exam', title: 'Модульдік емтихан', text: 'Модуль аяқталғаннан кейін ашылады', icon: Award, onPress: () => setSheet('exam') },
@@ -51,7 +51,7 @@ export default function Tests() {
   ];
 
   return (
-    <Screen title="Тест" subtitle="Білімді тексер, қателермен жұмыс жаса" back={false} tabBarSpace>
+    <Screen title="Тест" back={false} tabBarSpace>
       {session ? (
         <GlassCard variant="accent" onPress={resumeActive} style={{ marginBottom: spacing.lg }} accessibilityLabel={`Аяқталмаған тестті жалғастыру: ${session.title}`}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
@@ -72,30 +72,14 @@ export default function Tests() {
         </GlassCard>
       ) : null}
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
-        {categories.map((c) => {
-          const Icon = c.icon;
-          return (
-            <GlassCard key={c.key} variant={c.accent ? 'glass' : 'translucent'} onPress={c.onPress} style={{ flexGrow: 1, flexBasis: 280 }} accessibilityLabel={`${c.title}. ${c.text}`} testID={`test-cat-${c.key}`}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-                <View style={{ width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(121,85,233,0.2)' }}>
-                  <Icon size={22} color={colors.lavender} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text variant="callout" weight="700">
-                    {c.title}
-                  </Text>
-                  <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>
-                    {c.text}
-                  </Text>
-                </View>
-                <ChevronRight size={18} color={colors.textMuted} />
-              </View>
-            </GlassCard>
-          );
-        })}
-      </View>
-      <Notice style={{ marginTop: spacing.md }} tone="neutral" text="ҰБТ сынақ тесті — дайындыққа арналған демо формат. Ресми ҰБТ құрылымы мен бағалау ережелері ретінде ұсынылмайды." />
+      <GlassCard padding={spacing.sm}>
+        {categories.map((c, i) => (
+          <View key={c.key}>
+            {i ? <Divider inset={56} /> : null}
+            <ListRow icon={c.icon} title={c.title} subtitle={c.text} onPress={c.onPress} style={{ paddingHorizontal: spacing.sm }} testID={`test-cat-${c.key}`} />
+          </View>
+        ))}
+      </GlassCard>
 
       {teacherTests.length ? (
         <>
@@ -111,7 +95,7 @@ export default function Tests() {
         </>
       ) : null}
 
-      <SectionHeader title="Соңғы нәтижелер" action="Тест тарихы" onAction={() => router.push('/history')} />
+      <SectionHeader title="Соңғы нәтижелер" action="Тарих" onAction={() => router.push('/history')} />
       {recent.length ? (
         <GlassCard padding={spacing.sm}>
           {recent.map((a, i) => (
@@ -130,7 +114,6 @@ export default function Tests() {
       ) : (
         <Notice text="Әзірге тест тапсырылмаған. Күнделікті тесттен бастаңыз!" />
       )}
-      <GlassButton title="Толық тест тарихы" icon={History} variant="secondary" full style={{ marginTop: spacing.lg }} onPress={() => router.push('/history')} />
 
       <GlassBottomSheet visible={sheet === 'topic'} onClose={() => setSheet(null)} title="Тақырыптық тест" subtitle="Модульді таңдаңыз">
         {modules.map((m, i) => (

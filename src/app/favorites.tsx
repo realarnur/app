@@ -59,7 +59,7 @@ export default function Favorites() {
   const kinds = (Object.keys(META) as BookmarkKind[]).map((k) => ({ kind: k, items: mine.filter((b) => b.kind === k) })).filter((g) => g.items.length);
 
   return (
-    <Screen title="Таңдаулылар" subtitle={`${mine.length} сақталған материал`}>
+    <Screen title="Таңдаулылар">
       <GlassCard onPress={() => router.push('/timeline')} padding={spacing.sm}>
         <ListRow title="Хронологиядағы белгіленген даталар" subtitle={`${timeline.length} оқиға`} icon={CalendarClock} chevron />
       </GlassCard>

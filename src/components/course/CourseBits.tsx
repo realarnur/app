@@ -6,10 +6,7 @@ import { toast } from '@/store/ui';
 import { formatDateTime } from '@/domain/time';
 import type { LessonAccess } from '@/domain/unlocking';
 import { colors, radius, spacing } from '@/theme/tokens';
-import type { Lesson, LessonProgress, LessonStatus, Module } from '@/types/models';
-import { GlassCard } from '../glass/GlassCard';
-import { ProgressBar } from '../glass/GlassProgressIndicator';
-import { ModuleCover } from '../illustrations/ModuleCover';
+import type { Lesson, LessonProgress, LessonStatus } from '@/types/models';
 import { Chip, type ChipTone } from '../ui/primitives';
 import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
@@ -97,40 +94,6 @@ export function LessonRow({
   );
 }
 
-export function ModuleCard({ module, completion, locked, onPress, lessonCount }: { module: Module; completion: number; locked: boolean; onPress: () => void; lessonCount: number }) {
-  return (
-    <GlassCard onPress={onPress} padding={0} accessibilityLabel={`${module.order}-модуль. ${module.title}. ${completion}% аяқталды${locked ? '. Құлыпталған' : ''}`} testID={`module-${module.id}`}>
-      <View style={{ height: 92, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, overflow: 'hidden' }}>
-        <ModuleCover theme={module.cover} style={StyleSheet.absoluteFill} />
-        <View style={styles.moduleBadge}>
-          <Text variant="micro" color="#fff">
-            {String(module.order).padStart(2, '0')}
-          </Text>
-        </View>
-        {locked ? (
-          <View style={styles.lockBadge}>
-            <Lock size={14} color="#fff" />
-          </View>
-        ) : null}
-      </View>
-      <View style={{ padding: spacing.lg }}>
-        <Text variant="callout" weight="700" numberOfLines={2}>
-          {module.title}
-        </Text>
-        <Text variant="caption" tone="muted" style={{ marginTop: 2 }}>
-          {module.period} · {lessonCount} сабақ
-        </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md }}>
-          <ProgressBar value={completion / 100} height={6} style={{ flex: 1 }} />
-          <Text variant="micro" tone="secondary">
-            {completion}%
-          </Text>
-        </View>
-      </View>
-    </GlassCard>
-  );
-}
-
 const styles = StyleSheet.create({
   lessonRow: {
     flexDirection: 'row',
@@ -142,26 +105,4 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.09)',
   },
   lessonIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  moduleBadge: {
-    position: 'absolute',
-    left: spacing.md,
-    top: spacing.md,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: radius.pill,
-    backgroundColor: 'rgba(0,0,0,0.38)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
-  },
-  lockBadge: {
-    position: 'absolute',
-    right: spacing.md,
-    top: spacing.md,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.45)',
-  },
 });

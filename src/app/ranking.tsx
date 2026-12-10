@@ -41,7 +41,7 @@ export default function Ranking() {
   const podium = list.slice(0, 3);
 
   return (
-    <Screen title="Рейтинг" subtitle="Оқушылар көшбасшылары" headerRight={<GlassIconButton icon={Info} label="Рейтинг формуласы" onPress={() => setInfo(true)} />}>
+    <Screen title="Рейтинг" headerRight={<GlassIconButton icon={Info} label="Рейтинг формуласы" onPress={() => setInfo(true)} />}>
       <GlassSegmentedControl<RankingPeriod>
         segments={[
           { key: 'week', label: 'Апта' },

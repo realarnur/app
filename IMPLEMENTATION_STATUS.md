@@ -15,10 +15,10 @@ Legend:
 | 1 | Project setup, architecture, typed data models, design tokens | Done |
 | 2 | Liquid Glass design system, floating morphing tab bar, a11y modes | Done (web verified; native glass not device-verified) |
 | 3 | Kazakh demo datasets and seed builder | Done |
-| 4 | Splash, onboarding, auth (phone/SMS, Google), profile, goal, placement test | Done · simulated |
+| 4 | Splash, onboarding, auth (phone/SMS, Google), profile | Done · simulated |
 | 5 | Student home, course, modules, lessons (5 sections), unlocking, time simulation | Done |
 | 6 | Test engine (7 types), test modes, ҰБТ demo, results, review, mistakes | Done |
-| 7 | Flashcards (SRS), atlas, timeline, encyclopedia, search, AI assistant | Done (AI simulated) |
+| 7 | Atlas, timeline, encyclopedia, search | Done |
 | 8 | Schedule & waiting room, homework, ranking, streak, certificate, offline, favourites, messages, notifications, analytics, profile, settings | Done (messaging/notifications local) |
 | 9 | Teacher and admin roles | Done |
 | 10 | Tests, lint, web export, browser QA at several widths | Done (web only) |
@@ -32,7 +32,7 @@ Legend:
 | Expo SDK 58, React Native 0.88, TypeScript (strict), Expo Router | Done | Routes in `src/app` |
 | Zustand + AsyncStorage persistence | Done | 5 stores, versioned seed, migration = reseed |
 | React Hook Form + Zod | Done | All create/edit forms (profile, homework, live lesson, question editor, users, content, broadcast, …) |
-| Reanimated + Gesture Handler | Done | Tab capsule morph, sheets, flashcard flip/swipe, map pinch/pan, pressable scale |
+| Reanimated + Gesture Handler | Done | Tab capsule morph, sheets, map pinch/pan, pressable scale |
 | Lucide icons | Done | |
 | expo-glass-effect / expo-blur | Done · not device-verified | See [docs/LIQUID_GLASS.md](docs/LIQUID_GLASS.md) |
 | Skia | Not used | Not needed: charts and maps are SVG |
@@ -51,7 +51,6 @@ Legend:
 | Modules | 1 («Тас дәуірі», test topic) |
 | Lessons | 2 short test lessons (`testContent.ts`), each with 5 sections |
 | Questions / lesson tests | 6 questions (single, multiple, ordering, matching) in 2 lesson tests + 1 module test |
-| Flashcards | 2 |
 | Persons, events, states, maps | 0 (screens show empty states) |
 | Demo video | Kept: one placeholder clip |
 | Users, groups, live lessons, homework, messages | Kept as demo data; history-specific wording replaced with neutral «демо» texts (30 students, 3 teachers, 3 groups, 5 live lessons, 10 homework) |
@@ -61,16 +60,16 @@ Legend:
 |---|---|---|
 | Kazakh-only UI, dark mode only | Done | `userInterfaceStyle: dark`, `lang="kk"` on web |
 | Floating pill tab bar with morphing capsule | Done | Capsule edges spring at different rates (stretch effect); reduce-motion uses timing |
+| Bottom menu on every inner page | Done | Student and teacher pages outside the tabs show the role's menu with the parent tab highlighted; a tap closes the pages above and opens the tab. Hidden during a running test, in a chat thread and on edit forms |
+| Removed on request | Done | Goal selection, placement test, flashcards and the AI assistant |
 | Reduce Motion / Reduce Transparency | Done | System setting + in-app override; transparency off → solid surfaces |
 | 3 roles, demo accounts, role switcher (labelled prototype-only) | Done · simulated | Client-side gates only (`RoleGate`, `Stack.Protected`) |
-| Splash, onboarding, welcome, KZ phone login + simulated SMS, simulated Google, profile, goal, placement test | Done · simulated | Code shown on screen, labelled as demo |
+| Splash, onboarding, welcome, KZ phone login + simulated SMS, simulated Google, short profile | Done · simulated | Code shown on screen, labelled as demo |
 | Course structure, lessons with 5 sections | Done (structure) | Verified with the 2 test lessons and fixture lessons in unit tests |
 | Unlock rule: previous complete + test ≥ 80% + release date passed | Done | Locked text is exactly «Келесі сабақтың ашылуы үшін алдыңғы сабақты аяқтап, тесттен кемінде 80% жинаңыз.» (the number follows the lesson's threshold); unit- and browser-tested |
 | Time simulation tool | Done | `/demo`; everything time-based reads `nowMs()` |
 | Test engine: 7 question types | Done | single, multiple, context, image, map, matching, ordering |
 | ҰБТ demo test (20 questions) | Done | Repeatedly labelled as a demo, not official |
-| AI assistant | Done · simulated | Deterministic local engine behind `AIService`; no network, no keys |
-| Flashcards with Leitner SRS | Done | 6 boxes: 10 min, 1, 3, 7, 14, 30 days |
 | SVG map viewer + «Картадан тап» drill (no maps shipped) | Done | Pinch/pan/zoom, legend, marker sheet |
 | Timeline & encyclopedia | Done | Period filter, bookmarks |
 | Schedule (Asia/Almaty) + waiting room | Done | Waiting room opens 15 minutes before start; join opens `meetingUrl` or a demo notice |
@@ -111,5 +110,5 @@ Ties share a rank (1, 2, 2, 4).
 3. The lesson video is one placeholder clip; real lessons need hosted video (see [docs/PRODUCTION.md](docs/PRODUCTION.md)).
 4. Maps are **schematic**, not cartographically accurate. This is stated on the atlas screen.
 5. Historical content was written for the demo and has not been reviewed by a subject expert.
-6. Sign-in, roles, messaging, notifications and the AI assistant are simulated. Nothing is real-time or multi-device: all data lives on one device or browser.
+6. Sign-in, roles, messaging and notifications are simulated. Nothing is real-time or multi-device: all data lives on one device or browser.
 7. React Compiler lint rules: one deliberate exception (`player.playbackRate` assignment in `LessonVideo`, the expo-video API) is annotated inline.

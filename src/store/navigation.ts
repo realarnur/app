@@ -4,8 +4,6 @@ import { useSession } from './session';
 const stageRoute: Record<string, string> = {
   verify: '/verify',
   profile: '/profile-setup',
-  goal: '/goal',
-  assessment: '/assessment',
 };
 
 /** Where the app should land given onboarding / auth progress and role. */

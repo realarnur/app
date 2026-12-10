@@ -9,13 +9,11 @@ import {
   Contrast,
   Flame,
   Info,
-  Layers,
   LogOut,
   Megaphone,
   MessageCircle,
   RotateCcw,
   Search,
-  Sparkles,
   Timer,
   Video,
   Wand2,
@@ -170,16 +168,6 @@ export default function SettingsScreen() {
         {user?.role === 'student' ? (
           <>
             <ListRow
-              title="Флеш-карта прогресін тазалау"
-              icon={Layers}
-              onPress={async () => {
-                if (await confirm({ title: 'Флеш-карталар', message: 'Барлық карта бастапқы қорапқа оралады.', confirmLabel: 'Тазалау', destructive: true })) {
-                  useLearning.getState().resetCards(user.id);
-                  toast('Флеш-карта прогресі тазаланды', 'info');
-                }
-              }}
-            />
-            <ListRow
               title="Іздеу тарихын тазалау"
               icon={Search}
               onPress={() => {
@@ -207,7 +195,6 @@ export default function SettingsScreen() {
       <SectionHeader title="Қолданба туралы" />
       <GlassCard padding={spacing.sm}>
         <ListRow title="Демо басқару панелі" subtitle="Рөл ауыстыру, уақыт симуляциясы" icon={Wand2} chevron onPress={() => router.push('/demo')} />
-        {user?.role === 'student' ? <ListRow title="ЖИ көмекші (симуляция)" icon={Sparkles} chevron onPress={() => router.push('/ai')} /> : null}
         <ListRow title="TARIH 360 · прототип 1.0" subtitle={`Платформа: ${Platform.OS} · барлық деректер құрылғыда сақталады`} icon={Info} />
       </GlassCard>
       <GlassButton title="Шығу" icon={LogOut} variant="danger" full style={{ marginTop: spacing.xl }} onPress={signOutFlow} />

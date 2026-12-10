@@ -31,7 +31,7 @@ export default function Schedule() {
   const past = day ? [] : mine.filter((l) => !visible.includes(l)).reverse();
 
   return (
-    <Screen title="Сабақ кестесі" subtitle="Тікелей онлайн сабақтар">
+    <Screen title="Сабақ кестесі">
       <Notice icon={Globe2} tone="muted" text="Барлық уақыт Алматы уақытымен (UTC+5) көрсетілген." />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingVertical: spacing.lg }}>
         <PressableScale onPress={() => setDay(null)} accessibilityLabel="Барлық күндер" accessibilityRole="button">

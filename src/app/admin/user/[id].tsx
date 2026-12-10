@@ -73,7 +73,7 @@ export default function AdminUserEdit() {
     };
     c.upsertUser(next);
     if (next.role === 'student') {
-      if (!c.students.some((p) => p.userId === next.id)) c.upsertStudentProfile({ userId: next.id, groupId: null, targetScore: 15, goal: 'improve', city: '', school: '', initialLevel: null });
+      if (!c.students.some((p) => p.userId === next.id)) c.upsertStudentProfile({ userId: next.id, groupId: null, city: '', school: '' });
       c.moveStudent(next.id, v.groupId);
     } else if (next.role === 'teacher' && !c.teachers.some((t) => t.userId === next.id)) {
       c.upsertTeacherProfile({ userId: next.id, subject: 'Қазақстан тарихы', bio: '', experienceYears: 1 });

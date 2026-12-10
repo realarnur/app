@@ -43,7 +43,7 @@ export default function LessonPublishing() {
   };
 
   return (
-    <Screen title="Сабақтарды басқару" subtitle="Жариялау, ашылу уақыты және өту шегі" width="wide">
+    <Screen title="Сабақтарды басқару" width="wide">
       <Notice
         tone="violet"
         text={`Келесі сабақ ашылуы үшін: алдыңғы сабақ аяқталуы, міндетті тесттен кемінде ${rules.defaultPassingScore}% жиналуы және мұғалім белгілеген ашылу уақыты келуі керек.`}

@@ -52,7 +52,7 @@ export default function DemoPanel() {
   };
 
   return (
-    <Screen title="Демо басқару" subtitle="Прототипті көрсетуге арналған құралдар" headerRight={<DemoBadge label="Тек прототип" />}>
+    <Screen title="Демо басқару" headerRight={<DemoBadge label="Тек прототип" />}>
       <Notice icon={ShieldAlert} tone="warning" text="Бұл бет тек демонстрацияға арналған. Рөл ауыстыру — нақты қауіпсіздік механизмі емес; өндірістік нұсқада рөлдер серверде тексеріледі." />
 
       <SectionHeader title="Рөлді ауыстыру" />

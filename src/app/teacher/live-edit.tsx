@@ -99,7 +99,7 @@ export default function LiveEdit() {
   };
 
   return (
-    <Screen title={existing ? 'Тікелей сабақты өңдеу' : 'Жаңа тікелей сабақ'} largeTitle={false} headerRight={existing ? <GlassIconButton icon={Trash2} label="Жою" onPress={remove} /> : undefined}>
+    <Screen title={existing ? 'Тікелей сабақты өңдеу' : 'Жаңа тікелей сабақ'} largeTitle={false} nav={false} headerRight={existing ? <GlassIconButton icon={Trash2} label="Жою" onPress={remove} /> : undefined}>
       {existing && phase ? (
         <Row style={{ marginBottom: spacing.lg }}>
           <Chip label={phaseMeta[phase].label} tone={phaseMeta[phase].tone} />

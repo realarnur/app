@@ -13,7 +13,7 @@ export default function TeacherQuestionEdit() {
   const { id, module } = useLocalSearchParams<{ id?: string; module?: string }>();
   const question = useContent((s) => (id ? s.questions[id] : undefined));
   return (
-    <Screen title={question ? 'Сұрақты өңдеу' : 'Жаңа сұрақ'} largeTitle={false}>
+    <Screen title={question ? 'Сұрақты өңдеу' : 'Жаңа сұрақ'} largeTitle={false} nav={false}>
       <Notice tone="muted" style={{ marginBottom: spacing.lg }} text="Сұрақ ортақ сұрақтар банкіне қосылады және тест құрастырушыда қолжетімді болады." />
       <QuestionEditor
         question={question}

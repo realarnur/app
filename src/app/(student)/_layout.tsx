@@ -1,17 +1,11 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { BookOpen, ChartColumn, CircleUserRound, House, ListChecks } from 'lucide-react-native';
 import React from 'react';
 import { GlassTabBar, type TabMeta } from '@/components/glass';
+import { STUDENT_TABS } from '@/components/navigation/roleTabs';
 import { RoleGate } from '@/components/ui/RoleGate';
 import { colors } from '@/theme/tokens';
 
-const META: Record<string, TabMeta> = {
-  home: { label: 'Басты бет', icon: House },
-  course: { label: 'Курс', icon: BookOpen },
-  tests: { label: 'Тест', icon: ListChecks },
-  analytics: { label: 'Талдау', icon: ChartColumn },
-  profile: { label: 'Профиль', icon: CircleUserRound },
-};
+const META: Record<string, TabMeta> = Object.fromEntries(STUDENT_TABS.map((t) => [t.name, { label: t.label, icon: t.icon }]));
 
 export default function StudentTabs() {
   return (
@@ -20,11 +14,9 @@ export default function StudentTabs() {
         tabBar={(props) => <GlassTabBar {...props} meta={META} />}
         screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg }, animation: 'fade' }}
       >
-        <Tabs.Screen name="home" options={{ title: 'Басты бет' }} />
-        <Tabs.Screen name="course" options={{ title: 'Курс' }} />
-        <Tabs.Screen name="tests" options={{ title: 'Тест' }} />
-        <Tabs.Screen name="analytics" options={{ title: 'Талдау' }} />
-        <Tabs.Screen name="profile" options={{ title: 'Профиль' }} />
+        {STUDENT_TABS.map((t) => (
+          <Tabs.Screen key={t.name} name={t.name} options={{ title: t.label }} />
+        ))}
       </Tabs>
     </RoleGate>
   );

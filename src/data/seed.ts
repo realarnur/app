@@ -6,7 +6,6 @@ import type {
   ActivityEntry,
   AppNotification,
   Conversation,
-  FlashcardProgress,
   Test,
   Homework,
   HomeworkSubmission,
@@ -21,7 +20,6 @@ import { addDays, dayKey, dayKeyToDate, fromAlmaty, toAlmaty } from '@/domain/ti
 import { DEFAULT_UNLOCK_RULES } from '@/domain/unlocking';
 import type { CommunityData, ContentData, LearningData, SettingsData } from '@/store/types';
 import { seedEvents, seedStates } from './events';
-import { seedFlashcards } from './flashcards';
 import { testLessons, testQuestions } from './testContent';
 import { seedMaps } from './maps';
 import { seedCourse, seedModules } from './modules';
@@ -75,7 +73,6 @@ export function buildContent(): ContentData {
     lessons,
     questions,
     tests,
-    flashcards: seedFlashcards,
     persons: seedPersons,
     events: seedEvents,
     states: seedStates,
@@ -89,13 +86,9 @@ function buildLearning(_content: ContentData, now: number): LearningData {
   const today = dayKey(now);
   const rng = createRng(hashString('learning-seed'));
   const uid = DEMO_STUDENT_ID;
-  const at = (daysAgo: number, hour: number, minute = 0) => {
-    const p = toAlmaty(dayKeyToDate(addDays(today, -daysAgo)));
-    return fromAlmaty(p.year, p.month, p.day, hour, minute).getTime();
-  };
 
   // No lesson progress, attempts or mistakes: they would reference lessons and questions that
-  // do not exist yet. Only content-independent history (activity, flashcards, bookmarks) is seeded.
+  // do not exist yet. Only content-independent history (activity, bookmarks) is seeded.
   const activeDaysAgo = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 15, 18, 21];
   const activity: ActivityEntry[] = activeDaysAgo
     .map((d) => ({
@@ -107,24 +100,11 @@ function buildLearning(_content: ContentData, now: number): LearningData {
     }))
     .sort((a, b) => a.day.localeCompare(b.day));
 
-  const cards: Record<string, FlashcardProgress> = {};
-  ['f01', 'f02'].forEach((id, i) => {
-    cards[id] = {
-      cardId: id,
-      box: i % 3 === 0 ? 0 : 2,
-      dueAt: new Date(now + (i % 3 === 0 ? -3600_000 : 2 * 86_400_000)).toISOString(),
-      lastReviewedAt: new Date(at(2, 21, 30)).toISOString(),
-      known: i % 3 === 0 ? 0 : 2,
-      again: i % 3 === 0 ? 2 : 0,
-    };
-  });
-
   return {
     progress: {},
     attempts: [],
     sessions: {},
     mistakes: [],
-    cards: { [uid]: cards },
     bookmarks: [
     ],
     downloads: [],
@@ -230,7 +210,7 @@ function buildCommunity(now: number): CommunityData {
   const ago = (min: number) => new Date(now - min * 60_000).toISOString();
   const messages: Message[] = [
     { id: 'msg-1', conversationId: 'c-1', senderId: DEMO_STUDENT_ID, text: 'Сәлеметсіз бе, Ғалия Нұрланқызы! Бұл тақырыпты қалай оңай есте сақтауға болады?', sentAt: ago(60 * 26), readBy: [DEMO_STUDENT_ID, DEMO_TEACHER_ID] },
-    { id: 'msg-2', conversationId: 'c-1', senderId: DEMO_TEACHER_ID, text: 'Сәлем, Аружан! Флеш-карталарды қолданып көр, көмектеседі.', sentAt: ago(60 * 25), readBy: [DEMO_STUDENT_ID, DEMO_TEACHER_ID] },
+    { id: 'msg-2', conversationId: 'c-1', senderId: DEMO_TEACHER_ID, text: 'Сәлем, Аружан! Сабақтың конспектісін қайталап шық, көмектеседі.', sentAt: ago(60 * 25), readBy: [DEMO_STUDENT_ID, DEMO_TEACHER_ID] },
     { id: 'msg-3', conversationId: 'c-1', senderId: DEMO_STUDENT_ID, text: 'Рақмет! Тапсырманы бүгін жібердім.', sentAt: ago(60 * 3), readBy: [DEMO_STUDENT_ID, DEMO_TEACHER_ID] },
     { id: 'msg-4', conversationId: 'c-1', senderId: DEMO_TEACHER_ID, text: 'Жақсы, ертең тексеремін. Бүгінгі тікелей эфирге қосылуды ұмытпа 🙂', sentAt: ago(40), readBy: [DEMO_TEACHER_ID] },
     { id: 'msg-5', conversationId: 'c-2', senderId: DEMO_TEACHER_ID, text: 'Құрметті оқушылар! Осы аптада тікелей сабақ өтеді. Кестені тексеріңіздер.', sentAt: ago(60 * 30), readBy: [DEMO_TEACHER_ID, DEMO_STUDENT_ID] },

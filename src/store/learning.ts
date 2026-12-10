@@ -1,13 +1,12 @@
 /**
  * Per-user learning state: lesson progress, active test sessions, attempts, mistakes,
- * flashcard progress, bookmarks, downloads, activity log and certificates.
+ * bookmarks, downloads, activity log and certificates.
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { buildSeed, SEED_VERSION } from '@/data/seed';
 import { uid } from '@/domain/random';
 import { buildSessionOrder, finalizeAttempt } from '@/domain/scoring';
-import { newProgress, review } from '@/domain/srs';
 import { dayKey } from '@/domain/time';
 import type {
   ActiveTestSession,
@@ -58,8 +57,6 @@ interface LearningActions {
   submitSession: (userId: ID, questions: Question[], autoSubmitted: boolean, lessonId?: ID) => TestAttempt | null;
   resolveMistake: (id: ID) => void;
   logActivity: (userId: ID, patch: Partial<Omit<ActivityEntry, 'day'>>) => void;
-  reviewCard: (userId: ID, cardId: ID, knew: boolean) => void;
-  resetCards: (userId: ID) => void;
   toggleBookmark: (userId: ID, kind: BookmarkKind, refId: ID) => boolean;
   toggleTimelineBookmark: (userId: ID, eventId: ID) => void;
   addDownload: (d: Omit<Download, 'id' | 'savedAt'>) => Download;
@@ -248,19 +245,6 @@ export const useLearning = create<LearningData & LearningActions>()(
         resolveMistake: (id) => set((s) => ({ mistakes: s.mistakes.map((m) => (m.id === id ? { ...m, resolved: true } : m)) })),
         logActivity,
 
-        reviewCard: (userId, cardId, knew) => {
-          const now = nowMs();
-          set((s) => {
-            const mine = s.cards[userId] ?? {};
-            const next = review(mine[cardId] ?? newProgress(cardId, now), knew, now);
-            return { cards: { ...s.cards, [userId]: { ...mine, [cardId]: next } } };
-          });
-          const log = get().activity[userId] ?? [];
-          const today = log.find((e) => e.day === dayKey(now));
-          // Count one "review session" per day, plus a minute per 4 cards.
-          logActivity(userId, { reviews: today?.reviews ? 0 : 1 });
-        },
-        resetCards: (userId) => set((s) => ({ cards: { ...s.cards, [userId]: {} } })),
 
         toggleBookmark: (userId, kind, refId) => {
           const exists = get().bookmarks.find((b) => b.userId === userId && b.kind === kind && b.refId === refId);

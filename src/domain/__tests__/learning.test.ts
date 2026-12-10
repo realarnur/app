@@ -3,10 +3,9 @@ import { homeworkState } from '@/domain/homework';
 import { livePhase } from '@/domain/live';
 import { formatKzPhone, isValidKzMobile, maskPhone, phoneDigits, toE164 } from '@/domain/phone';
 import { computeLeaderboard, DEFAULT_WEIGHTS, normaliseWeights } from '@/domain/ranking';
-import { buildDeck, isDue, isDifficult, MAX_BOX, newProgress, review } from '@/domain/srs';
 import { currentStreak, longestStreak, weekFlags } from '@/domain/streak';
 import { addDays, dayKey, diffDays, formatTime, fromAlmaty, toAlmaty } from '@/domain/time';
-import type { Flashcard, Homework, LiveLesson } from '@/types/models';
+import type { Homework, LiveLesson } from '@/types/models';
 import { attempt, progress } from './fixtures';
 
 describe('Asia/Almaty time', () => {
@@ -32,30 +31,6 @@ describe('streak', () => {
   });
   it('builds Monday-first week flags', () => {
     expect(weekFlags(days, '2026-12-07')).toEqual([true, true, true, false, false, false, false]);
-  });
-});
-
-describe('Leitner SRS', () => {
-  const t0 = Date.parse('2026-12-10T06:00:00.000Z');
-  it('moves cards up on success and back to box 0 on failure', () => {
-    let p = newProgress('c1', t0);
-    expect(isDue(p, t0)).toBe(true);
-    p = review(p, true, t0);
-    expect(p.box).toBe(1);
-    expect(isDue(p, t0 + 23 * 3600_000)).toBe(false);
-    expect(isDue(p, t0 + 24 * 3600_000)).toBe(true);
-    for (let i = 0; i < 10; i++) p = review(p, true, t0);
-    expect(p.box).toBe(MAX_BOX);
-    p = review(p, false, t0);
-    expect(p.box).toBe(0);
-    expect(isDifficult(p)).toBe(true);
-  });
-  it('builds due and difficult decks', () => {
-    const cards = ['c1', 'c2', 'c3'].map((id) => ({ id, category: 'dates', front: id, back: id, moduleId: 'm1' }) as Flashcard);
-    const prog = { c1: review(newProgress('c1', t0), true, t0), c2: review(newProgress('c2', t0), false, t0) };
-    expect(buildDeck(cards, prog, 'due', t0).map((c) => c.id)).toEqual(['c3']);
-    expect(buildDeck(cards, prog, 'difficult', t0).map((c) => c.id)).toEqual(['c2']);
-    expect(buildDeck(cards, prog, 'random', t0, () => 0)).toHaveLength(3);
   });
 });
 

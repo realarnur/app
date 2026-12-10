@@ -1,19 +1,18 @@
 import { router } from 'expo-router';
-import { AlertTriangle, Bell, BookOpenCheck, ClipboardCheck, ClipboardPlus, ListChecks, Megaphone, MessageCircle, Users, Video } from 'lucide-react-native';
+import { AlertTriangle, Bell, ClipboardCheck, ClipboardPlus, ListChecks, Megaphone, Users, Video } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
-import { BarList, ChartCard, ColumnChart } from '@/components/charts/charts';
 import { GlassCard, GlassIconButton } from '@/components/glass';
 import { LiveCard } from '@/components/live/LiveCard';
 import { Grid } from '@/components/ui/Grid';
 import { Avatar, ListRow, Row, SectionHeader, StatTile } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { formatDate, greetingFor, relativeTime } from '@/domain/time';
+import { greetingFor, relativeTime } from '@/domain/time';
 import { livePhase } from '@/hooks/useLive';
 import { useNow } from '@/hooks/useNow';
-import { moduleAverages, useStudentRows, useTeacherGroups } from '@/hooks/useTeacher';
-import { useCommunity, useContent, useCurrentUser, useUserMap } from '@/store';
+import { useStudentRows, useTeacherGroups } from '@/hooks/useTeacher';
+import { useCommunity, useCurrentUser, useUserMap } from '@/store';
 import { colors, spacing } from '@/theme/tokens';
 
 export default function TeacherHome() {
@@ -27,7 +26,6 @@ export default function TeacherHome() {
   const submissions = useCommunity((s) => s.submissions);
   const lives = useCommunity((s) => s.liveLessons);
   const notifications = useCommunity((s) => s.notifications);
-  const modules = useContent((s) => s.modules);
   const users = useUserMap();
 
   const myHw = homework.filter((h) => h.teacherId === teacherId);
@@ -41,21 +39,17 @@ export default function TeacherHome() {
   const avgAll = rows.filter((r) => r.avgPercent !== null);
   const groupAvg = avgAll.length ? Math.round(avgAll.reduce((s, r) => s + (r.avgPercent ?? 0), 0) / avgAll.length) : null;
   const unread = notifications.filter((n) => n.userId === teacherId && !n.read).length;
-  const modAvg = moduleAverages(rows, modules.slice(0, 10).map((m) => m.id)).filter((m) => m.percent !== null);
 
   const actions = [
     { title: 'Үй жұмысы', icon: ClipboardPlus, route: '/teacher/homework-edit' },
     { title: 'Тікелей сабақ', icon: Video, route: '/teacher/live-edit' },
     { title: 'Тест құрастыру', icon: ListChecks, route: '/teacher/test-builder' },
     { title: 'Хабарландыру', icon: Megaphone, route: '/teacher/announce' },
-    { title: 'Сабақтарды басқару', icon: BookOpenCheck, route: '/teacher/lessons' },
-    { title: 'Хабарламалар', icon: MessageCircle, route: '/messages' },
   ];
 
   return (
     <Screen
       title={`${greetingFor(now)}, ${user?.displayName ?? ''}`}
-      subtitle={`${formatDate(now, true)} · Мұғалім кабинеті`}
       back={false}
       tabBarSpace
       width="wide"
@@ -146,41 +140,8 @@ export default function TeacherHome() {
             )}
           </GlassCard>
         </View>
-        <View>
-          <SectionHeader title="Топтар бойынша нәтиже" />
-          <ChartCard
-            title="Топтың орташа тест нәтижесі"
-            caption="Барлық тапсырылған тест, %"
-            table={groups.map((g) => {
-              const list = rows.filter((r) => r.groupId === g.id && r.avgPercent !== null);
-              return [g.name, list.length ? `${Math.round(list.reduce((s, r) => s + (r.avgPercent ?? 0), 0) / list.length)}%` : '—'];
-            })}
-          >
-            <ColumnChart
-              accessibilityLabel="Топтардың орташа нәтижесі"
-              max={100}
-              format={(v) => `${Math.round(v)}%`}
-              data={groups.map((g) => {
-                const list = rows.filter((r) => r.groupId === g.id && r.avgPercent !== null);
-                return { key: g.id, label: g.name.replace('ҰБТ-2027 · ', ''), value: list.length ? list.reduce((s, r) => s + (r.avgPercent ?? 0), 0) / list.length : 0 };
-              })}
-            />
-          </ChartCard>
-        </View>
       </Grid>
 
-      {modAvg.length ? (
-        <>
-          <SectionHeader title="Тақырыптар бойынша (менің топтарым)" />
-          <ChartCard title="Модульдер бойынша орташа нәтиже" caption="Әлсіз тақырыптар жоғарыда" table={modAvg.map((m) => [modules.find((x) => x.id === m.moduleId)?.title ?? m.moduleId, `${m.percent}% (${m.n} тест)`])}>
-            <BarList
-              rows={modAvg
-                .sort((a, b) => (a.percent ?? 0) - (b.percent ?? 0))
-                .map((m) => ({ key: m.moduleId, label: modules.find((x) => x.id === m.moduleId)?.title ?? m.moduleId, value: m.percent ?? 0, note: `${m.n} тест` }))}
-            />
-          </ChartCard>
-        </>
-      ) : null}
       <Row style={{ height: spacing.xl }} />
     </Screen>
   );

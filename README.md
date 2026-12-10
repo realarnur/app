@@ -5,7 +5,7 @@
 - The interface is in **Kazakh only** and uses **dark mode only**.
 - The design is an Apple iOS 26-style **Liquid Glass** system on a graphite and violet palette. Each platform gets its own fallback (see [docs/LIQUID_GLASS.md](docs/LIQUID_GLASS.md)).
 - There are three roles: **student**, **teacher** and **admin**. Each has a demo account and its own navigation.
-- Everything runs locally. **No backend, no paid APIs, no API keys.** Sign-in, SMS, Google, the AI assistant, messaging and push notifications are **simulated**, and the UI labels them as simulated.
+- Everything runs locally. **No backend, no paid APIs, no API keys.** Sign-in, SMS, Google, messaging and push notifications are **simulated**, and the UI labels them as simulated.
 
 > **Prototype notice.** This is a demonstration build. Sign-in is not real, and role restrictions are enforced only in the client, so they are not security. All people, phone numbers and results are fictional. The 20-question ҰБТ demo test is a practice simulator, **not** an official ҰБТ test.
 
@@ -39,7 +39,7 @@ On the welcome screen («Кіру»), tap one of the demo cards. You can also si
 | Мұғалім (teacher) | Ғалия Нұрланқызы Әбенова, 1 group, 10 students | +7 705 000 00 00 | `/teacher` |
 | Әкімші (admin) | Марат Төлеуұлы Жанибеков | +7 707 000 00 01 | `/admin` |
 
-Any other valid Kazakh mobile number creates a new student account. That account goes through profile setup, goal selection and the placement test.
+Any other valid Kazakh mobile number creates a new student account. That account fills in a short profile and goes straight to the home screen.
 
 The **Демо басқару** panel (`/demo`, reachable from Profile and from the admin sidebar) has these tools:
 - A role switcher.
@@ -52,20 +52,20 @@ See [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md) for walkthroughs.
 ## What is in the app
 
 **Student**
-- Home dashboard and the course. **Only a tiny test course ships** (1 topic, 2 lessons, 6 questions, 2 flashcards) so every screen can be exercised. All real history content (lessons, questions, flashcards, persons, events, states, maps) is intentionally absent and will be loaded from the owner's own material, see [docs/CONTENT_IMPORT.md](docs/CONTENT_IMPORT.md).
+- A minimal layout: five tabs (Басты бет, Курс, Тест, Талдау, Профиль). The bottom menu stays visible on every inner page, so any tab, including the home screen, is one tap away. It is hidden only while a test runs, in a chat thread and on edit forms, where a stray tap would lose work.
+- The course tab lists every module with its lessons, so a lesson opens in one tap. Atlas, timeline and encyclopedia are under «Материалдар» on the same tab.
+- Home shows only what to do next: continue the lesson, streak and today's minutes, the next live lesson and open homework. **Only a tiny test course ships** (1 topic, 2 lessons, 6 questions) so every screen can be exercised. All real history content (lessons, questions, persons, events, states, maps) is intentionally absent and will be loaded from the owner's own material, see [docs/CONTENT_IMPORT.md](docs/CONTENT_IMPORT.md).
 - Each lesson has 5 sections: video, full theory, short summary, slides and a mandatory test. Lesson unlocking is configurable.
 - Test engine: 7 question types, timer, flags, question map, autosave and resume, review and a mistakes notebook.
 - Daily, topic, module, mixed and mistakes tests, plus the 20-question ҰБТ demo.
-- Flashcards with Leitner spaced repetition (the real card set is loaded from the owner's material).
 - Interactive schematic atlas with a «find on the map» drill (no maps ship; they are loaded from the owner's material).
 - Timeline, encyclopedia (people, events, states, terms) and unified search.
-- AI assistant (simulated, runs locally): level analysis, mistake explanations, an exercise generator and Q&A with sources.
 - Live-lesson schedule in Asia/Almaty time with a waiting room.
 - Homework, ranking (50/30/20 formula), streak, demo PDF certificate.
 - Offline downloads, favourites, messages (local, not real-time), notifications, analytics, profile and settings.
 
 **Teacher** (responsive: phone tabs, wider layouts on tablet and desktop)
-- Dashboard and group management: students, risk flags, module averages.
+- Dashboard (key numbers, quick actions, upcoming lessons, work to grade, students at risk) and group management with module averages.
 - Student profiles, homework grading, live-lesson scheduling, test builder, question editor.
 - Lesson release dates and passing scores, announcements.
 
@@ -91,14 +91,14 @@ See [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md) for walkthroughs.
 ```
 src/
   app/          Expo Router routes (every file is a screen; _layout.tsx files are navigators)
-    (auth)/     welcome, phone, verify, google (simulated), profile setup, goal, assessment
+    (auth)/     welcome, phone, verify, google (simulated), profile setup
     (student)/  floating-tab-bar screens: home, course, tests, analytics, profile
     teacher/    teacher stack + (tabs)
     admin/      admin stack inside AdminShell (sidebar on wide screens)
-    …           shared screens: lesson/[id], quiz/*, flashcards/*, atlas, encyclopedia/*, …
-  components/   glass/ (Liquid Glass system), ui/, charts/, quiz/, lesson/, map/, editors/, …
-  domain/       pure logic: scoring, unlocking, srs, ranking, streak, time (Asia/Almaty), search, …
-  services/     side effects behind interfaces: auth, ai, notifications, offline, pdf, haptics, testing
+    …           shared screens: lesson/[id], quiz/*, atlas, encyclopedia/*, …
+  components/   glass/ (Liquid Glass system), navigation/ (role tab menus), ui/, charts/, quiz/, lesson/, map/, editors/, …
+  domain/       pure logic: scoring, unlocking, ranking, streak, time (Asia/Almaty), search, …
+  services/     side effects behind interfaces: auth, notifications, offline, pdf, haptics, testing
   store/        Zustand stores persisted to AsyncStorage (session, content, learning, community, settings)
   data/         typed demo datasets and the seed builder
   hooks/ theme/ types/ utils/

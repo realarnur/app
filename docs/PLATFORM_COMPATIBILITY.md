@@ -9,7 +9,7 @@ Target: Expo SDK 58 (React Native 0.88, React 19.3), on iOS, Android and the web
 | Liquid Glass surfaces | Native `expo-glass-effect` on iOS 26+, `BlurView` below | Layered translucency, no blur | CSS `backdrop-filter`, solid if unsupported | Web |
 | Floating tab bar + morphing capsule | Reanimated springs | Same | Same | Web |
 | Reduce Motion / Transparency | `AccessibilityInfo` + in-app override | Same (Reduce Transparency is iOS-only at system level; in-app override works everywhere) | `prefers-reduced-motion` / `prefers-reduced-transparency` + override | Web (reduced motion emulated) |
-| Gestures (sheet drag, flashcard swipe, map pinch/pan) | Gesture Handler | Same | Pointer events (mouse drag, wheel not mapped to pinch; zoom buttons provided) | Web (tap/flip/buttons) |
+| Gestures (sheet drag, map pinch/pan) | Gesture Handler | Same | Pointer events (mouse drag, wheel not mapped to pinch; zoom buttons provided) | Web (tap/buttons) |
 | Lesson video | expo-video native player, fullscreen | Same | HTML5 `<video>` | Web (playback controls rendered; clip fills frame) |
 | Haptics | expo-haptics | Same | No-op | — |
 | Local notifications (reminders) | expo-notifications, permission prompt | Same + `reminders` channel | **Not available**: in-app notification centre only (`notifications.web.ts`) | Web fallback |

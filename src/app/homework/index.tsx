@@ -38,7 +38,7 @@ export default function HomeworkList() {
   const activeCount = rows.filter((r) => isActive(r.state)).length;
 
   return (
-    <Screen title="Үй жұмыстары" subtitle={profile?.groupId ? `${activeCount} белсенді тапсырма` : 'Сіз әлі топқа қосылмағансыз'}>
+    <Screen title="Үй жұмыстары" subtitle={profile?.groupId ? undefined : 'Сіз әлі топқа қосылмағансыз'}>
       <GlassSegmentedControl<Filter>
         segments={[
           { key: 'active', label: `Белсенді · ${activeCount}` },

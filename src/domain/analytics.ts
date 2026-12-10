@@ -117,7 +117,7 @@ export function consistency(activeDays: DayKey[], today: DayKey, window = 14): n
   return hit / window;
 }
 
-export function untTargetProgress(avgPercent: number | null, targetPoints: number, maxPoints = 20): { projected: number; ratio: number } {
-  const projected = avgPercent === null ? 0 : Math.round((avgPercent / 100) * maxPoints);
-  return { projected, ratio: targetPoints ? Math.min(1, projected / targetPoints) : 0 };
+/** Demo ҰБТ projection: the average test percentage scaled to the subject's maximum points. */
+export function projectedUntPoints(avgPercent: number | null, maxPoints = 20): number {
+  return avgPercent === null ? 0 : Math.round((avgPercent / 100) * maxPoints);
 }

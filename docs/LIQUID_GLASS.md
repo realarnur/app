@@ -31,7 +31,7 @@ Source of truth: `src/theme/tokens.ts`, `src/components/glass/*`, `src/theme/a11
 |---|---|---|---|---|
 | `chrome` | `rgba(28,28,38,0.52)` | `rgba(24,24,33,0.94)` | 28 | Tab bar, headers, toolbars |
 | `control` | `rgba(255,255,255,0.07)` | `rgba(38,38,50,0.96)` | 20 | Buttons, segmented controls, search |
-| `panel` | `rgba(22,22,30,0.74)` | `rgba(22,22,30,0.98)` | 36 | Sheets, modals, AI panels |
+| `panel` | `rgba(22,22,30,0.74)` | `rgba(22,22,30,0.98)` | 36 | Sheets, modals |
 | `accent` | `rgba(121,85,233,0.34)` | `rgba(92,64,190,0.96)` | 22 | Active capsule, primary FAB |
 
 ### Type, spacing, radius, motion
@@ -76,7 +76,7 @@ Layering detail (web): the glass container has `zIndex: 0` and its background la
 
 ## Readability rules
 
-- **Long text never sits directly on glass.** Theory, summaries, AI explanations, chat bubbles and editors use `GlassCard variant="solid"` or the `panel` material.
+- **Long text never sits directly on glass.** Theory, summaries, chat bubbles and editors use `GlassCard variant="solid"` or the `panel` material.
 - Text uses only the text tokens. Accent and status colours are used for marks and icons, not for paragraphs.
 - Charts (`components/charts`): thin columns and 2 px lines, recessive grids, one axis, direct labels only where useful. Each chart has a **table view** (`ChartCard table={…}`) and an `accessibilityLabel`.
 

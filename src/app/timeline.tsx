@@ -37,7 +37,7 @@ export default function Timeline() {
   }, [events, period, marked, q]);
 
   return (
-    <Screen title="Хронология" subtitle={`${events.length} маңызды оқиға · ежелгі дәуірден бүгінге дейін`}>
+    <Screen title="Хронология">
       <GlassSearchBar value={q} onChangeText={setQ} placeholder="Оқиға немесе жыл бойынша іздеу" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingVertical: spacing.md }}>
         <Chip label="Барлығы" selected={period === 'all'} tone={period === 'all' ? 'violet' : 'neutral'} onPress={() => setPeriod('all')} />

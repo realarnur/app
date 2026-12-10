@@ -8,9 +8,6 @@ import type {
   Conversation,
   Course,
   Download,
-  Flashcard,
-  FlashcardProgress,
-  GoalId,
   Group,
   HistoricalEvent,
   HistoricalMap,
@@ -38,7 +35,7 @@ import type { CertificateRules } from '@/domain/certificate';
 import type { RatingWeights } from '@/domain/ranking';
 import type { UnlockRules } from '@/domain/unlocking';
 
-export type AuthStage = 'signed_out' | 'verify' | 'profile' | 'goal' | 'assessment' | 'done';
+export type AuthStage = 'signed_out' | 'verify' | 'profile' | 'done';
 
 export interface SessionData {
   onboardingDone: boolean;
@@ -50,8 +47,6 @@ export interface SessionData {
   currentUserId: ID | null;
   role: Role | null;
   draftName: string;
-  draftGoal: GoalId | null;
-  draftTarget: number;
 }
 
 export interface ContentData {
@@ -60,7 +55,6 @@ export interface ContentData {
   lessons: Record<ID, Lesson>;
   questions: Record<ID, Question>;
   tests: Record<ID, Test>;
-  flashcards: Flashcard[];
   persons: HistoricalPerson[];
   events: HistoricalEvent[];
   states: HistoricalState[];
@@ -72,7 +66,6 @@ export interface LearningData {
   attempts: TestAttempt[];
   sessions: Record<ID, ActiveTestSession | null>;
   mistakes: Mistake[];
-  cards: Record<ID, Record<ID, FlashcardProgress>>;
   bookmarks: Bookmark[];
   downloads: Download[];
   activity: Record<ID, ActivityEntry[]>;

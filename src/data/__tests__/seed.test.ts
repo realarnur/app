@@ -9,7 +9,6 @@ describe('demo seed integrity', () => {
     expect(content.modules).toHaveLength(1);
     expect(Object.keys(content.lessons)).toEqual(['l01a', 'l01b']);
     expect(Object.keys(content.questions)).toHaveLength(6);
-    expect(content.flashcards).toHaveLength(2);
     expect(content.persons).toHaveLength(0);
     expect(content.events).toHaveLength(0);
     expect(content.states).toHaveLength(0);
@@ -28,7 +27,6 @@ describe('demo seed integrity', () => {
     const lists: { id: string }[][] = [
       content.modules,
       Object.values(content.questions),
-      content.flashcards,
       content.persons,
       content.events,
       content.states,
@@ -80,7 +78,6 @@ describe('demo seed integrity', () => {
       expect(moduleIds.has(e.moduleId)).toBe(true);
       for (const pid of e.personIds) expect(personIds.has(pid)).toBe(true);
     }
-    for (const c of content.flashcards) expect(moduleIds.has(c.moduleId)).toBe(true);
     const userIds = new Set(community.users.map((u) => u.id));
     for (const g of community.groups) {
       expect(userIds.has(g.teacherId)).toBe(true);

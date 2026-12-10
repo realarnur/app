@@ -8,7 +8,6 @@ import { Grid } from '@/components/ui/Grid';
 import { Avatar, Chip, EmptyState, ListRow, Notice, Row, SectionHeader, StatTile } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { goalTitle } from '@/data/goals';
 import { homeworkState, homeworkStateMeta } from '@/domain/homework';
 import { formatDate } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
@@ -50,7 +49,6 @@ export default function StudentDetail() {
               {row.profile?.school ? ` · ${row.profile.school}` : ''}
             </Text>
             <Row style={{ marginTop: spacing.sm }} wrap>
-              {row.profile ? <Chip label={`${goalTitle(row.profile.goal)} · мақсат ${row.profile.targetScore}/20`} size="sm" /> : null}
               {row.atRisk ? <Chip label={row.riskReason ?? ''} icon={AlertTriangle} tone="warning" size="sm" /> : null}
               {!row.live ? <Chip label="Демо статистика" tone="muted" size="sm" /> : null}
             </Row>

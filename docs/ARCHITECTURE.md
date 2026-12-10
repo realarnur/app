@@ -10,7 +10,7 @@ TARIH 360 is a single Expo / React Native codebase. Expo Router provides file-ba
                 │         usePlatformStats, useNow, useLiveReminder, …)
 ┌───────────────▼──────────────┐   ┌────────▼─────────────────────────────────┐
 │ components/                   │   │ services/ (side effects behind interfaces)│
-│  glass/  ui/  charts/  quiz/  │   │  auth (simulated)  ai (local mock)        │
+│  glass/  ui/  charts/  quiz/  │   │  auth (simulated)                         │
 │  lesson/ map/ editors/ admin/ │   │  notifications (local)  offline  pdf      │
 └───────────────┬──────────────┘   │  haptics  testing  demo  session  accounts │
                 │                   └────────┬─────────────────────────────────┘
@@ -20,7 +20,7 @@ TARIH 360 is a single Expo / React Native codebase. Expo Router provides file-ba
 └───────────────┬───────────────────────────────────────────────────────────────┘
 ┌───────────────▼──────────────┐   ┌──────────────────────────────────────────┐
 │ domain/  pure, unit-tested    │   │ data/  typed datasets + buildSeed(now)    │
-│  scoring unlocking srs ranking│   │  modules, lessons, questions, flashcards, │
+│  scoring unlocking ranking    │   │  modules, lessons, questions, tests,      │
 │  streak time search analytics │   │  persons, events, maps, people, …         │
 │  certificate homework live    │   └──────────────────────────────────────────┘
 │  phone random                 │
@@ -29,15 +29,15 @@ TARIH 360 is a single Expo / React Native codebase. Expo Router provides file-ba
 
 ## Layers
 
-- **`src/domain`** holds pure functions with no React, storage or platform code. Every rule that matters lives here and is unit-tested: scoring, lesson unlocking, Leitner SRS, ranking, streak, Asia/Almaty time, search, certificate eligibility, homework state and live-lesson phase.
+- **`src/domain`** holds pure functions with no React, storage or platform code. Every rule that matters lives here and is unit-tested: scoring, lesson unlocking, ranking, streak, Asia/Almaty time, search, certificate eligibility, homework state and live-lesson phase.
 - **`src/store`** has five persisted stores and one transient UI store:
   - `session`: onboarding flag, auth stage, current user and role, sign-up drafts.
-  - `content`: course, modules, lessons, questions, tests, flashcards, persons, events, states, maps. This is what admins and teachers edit.
-  - `learning`: per-user lesson progress, attempts, the active test session (resumable), mistakes, flashcard boxes, bookmarks, downloads, activity log, certificates.
+  - `content`: course, modules, lessons, questions, tests, persons, events, states, maps. This is what admins and teachers edit.
+  - `learning`: per-user lesson progress, attempts, the active test session (resumable), mistakes, bookmarks, downloads, activity log, certificates.
   - `community`: users, profiles, groups, synthetic stats, live lessons, homework and submissions, conversations and messages, notifications.
   - `settings`: seed timestamp, **time offset**, unlock rules, rating weights, ҰБТ demo config, certificate rules, notification preferences, accessibility overrides.
   - `ui` (not persisted): toasts and confirm dialogs (`confirm()` returns a Promise).
-- **`src/services`** isolates everything that would talk to a server or the OS behind small interfaces. `AuthService` and `AIService` are explicit interfaces with `simulated` flags. A production build replaces their implementations; it does not rewrite screens.
+- **`src/services`** isolates everything that would talk to a server or the OS behind small interfaces. `AuthService` is an explicit interface with a `simulated` flag. A production build replaces its implementation; it does not rewrite screens.
 - **`src/hooks`** derive view models from stores plus domain functions, for example `useStudentSummary(userId, now)` (access map, completion, streak, averages) and `useStudentRows(groups, now)` (teacher tables with risk flags).
 - **`src/app`** holds only the screens, which compose components and hooks.
 
@@ -72,7 +72,8 @@ A lesson is **completed** when its mandatory test is passed; the reading and wat
 - **`app/index.tsx`** is the splash screen. It then calls `nextRouteForSession()`, which picks onboarding, an auth step, or the role's home.
 - **`RoleGate`** wraps the `(student)`, `teacher` and `admin` layouts. Users with the wrong role are redirected to their own home. This is a **demonstration of role separation only**: everything runs client-side.
 - On a role switch or sign-out, `resetTo(href)` dismisses the stack before replacing the route, so the back stack never leaks into the other role.
-- Student tabs and teacher tabs use `expo-router/js-tabs` with the custom `GlassTabBar`. The admin area uses `AdminShell`: a sidebar at ≥ 1024 px, and a plain stack with a navigation grid on smaller screens.
+- Student tabs and teacher tabs use `expo-router/js-tabs` with the custom `GlassTabBar`. Both read their tabs from `components/navigation/roleTabs.ts`.
+- Pages outside the tabs (lesson, homework, settings, teacher group pages, …) keep the same menu: `Screen` renders `RoleTabBar` for a signed-in student or teacher. `parentTab()` maps the page's path to the tab to highlight, and a tap calls `router.dismissTo(tab)`, which pops the pages above the tabs (or replaces the page after a deep link). Screens pass `nav={false}` where a stray tap would lose work: the running test, a chat thread and edit forms. The admin area uses `AdminShell`: a sidebar at ≥ 1024 px, and a plain stack with a navigation grid on smaller screens.
 
 ## Platform-specific code
 

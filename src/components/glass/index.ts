@@ -2,7 +2,7 @@ export { GlassView, platformGlassMode, type GlassMode, type GlassViewProps } fro
 export { GlassCard, type GlassCardProps, type GlassCardVariant } from './GlassCard';
 export { GlassButton, type GlassButtonProps } from './GlassButton';
 export { GlassIconButton } from './GlassIconButton';
-export { GlassTabBar, type TabMeta } from './GlassTabBar';
+export { GlassTabBar, TabBarView, type TabBarItem, type TabMeta } from './GlassTabBar';
 export { GlassHeader, HEADER_HEIGHT } from './GlassHeader';
 export { GlassSearchBar } from './GlassSearchBar';
 export { GlassModal } from './GlassModal';

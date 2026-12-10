@@ -28,7 +28,7 @@ export default function HistoryScreen() {
     .map((a) => ({ key: a.id, label: formatDate(a.finishedAt).split(' ')[0], value: a.percent, detail: `${a.title} · ${formatDate(a.finishedAt)}` }));
 
   return (
-    <Screen title="Тест тарихы" subtitle={`${attempts.length} талпыныс`}>
+    <Screen title="Тест тарихы">
       <GlassSegmentedControl<Filter>
         segments={[
           { key: 'all', label: 'Барлығы' },

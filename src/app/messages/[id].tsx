@@ -43,7 +43,7 @@ export default function Chat() {
   };
 
   return (
-    <Screen title={title} largeTitle={false} scroll={false} width="reading">
+    <Screen title={title} largeTitle={false} scroll={false} width="reading" nav={false}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 56}>
         <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: spacing.lg, gap: 6 }} keyboardDismissMode="interactive">
           <Text variant="caption" tone="muted" align="center" style={{ marginBottom: spacing.md }}>

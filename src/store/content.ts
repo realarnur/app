@@ -6,7 +6,6 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { buildContent, SEED_VERSION } from '@/data/seed';
 import type {
-  Flashcard,
   HistoricalEvent,
   HistoricalMap,
   HistoricalPerson,
@@ -37,8 +36,6 @@ interface ContentActions {
   deleteEvent: (id: ID) => void;
   upsertState: (s: HistoricalState) => void;
   deleteState: (id: ID) => void;
-  upsertFlashcard: (f: Flashcard) => void;
-  deleteFlashcard: (id: ID) => void;
   upsertMap: (m: HistoricalMap) => void;
   upsertMarker: (mapId: ID, marker: MapMarker) => void;
   deleteMarker: (mapId: ID, markerId: ID) => void;
@@ -139,8 +136,6 @@ export const useContent = create<ContentData & ContentActions>()(
       deleteEvent: (id) => set((s) => ({ events: s.events.filter((e) => e.id !== id) })),
       upsertState: (st) => set((s) => ({ states: upsertIn(s.states, st) })),
       deleteState: (id) => set((s) => ({ states: s.states.filter((x) => x.id !== id) })),
-      upsertFlashcard: (f) => set((s) => ({ flashcards: upsertIn(s.flashcards, f) })),
-      deleteFlashcard: (id) => set((s) => ({ flashcards: s.flashcards.filter((f) => f.id !== id) })),
       upsertMap: (m) => set((s) => ({ maps: upsertIn(s.maps, m) })),
       upsertMarker: (mapId, marker) =>
         set((s) => ({ maps: s.maps.map((m) => (m.id === mapId ? { ...m, markers: upsertIn(m.markers, marker) } : m)) })),

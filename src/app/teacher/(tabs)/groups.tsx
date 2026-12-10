@@ -38,7 +38,7 @@ export default function TeacherGroups() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen title="Топтар" subtitle={`${groups.length} топ · ${rows.length} оқушы`} back={false} tabBarSpace width="wide">
+      <Screen title="Топтар" back={false} tabBarSpace width="wide">
         {!groups.length ? <EmptyState icon={Users} title="Топ жоқ" message="Жаңа топ құрып, оқушыларды қосыңыз." /> : null}
         <Grid>
           {groups.map((g) => {

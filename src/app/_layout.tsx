@@ -46,7 +46,6 @@ export default function RootLayout() {
             <Stack.Screen name="(student)" options={{ animation: 'fade' }} />
             <Stack.Screen name="teacher" options={{ animation: 'fade' }} />
             <Stack.Screen name="admin" options={{ animation: 'fade' }} />
-            <Stack.Screen name="ai" />
             <Stack.Screen name="atlas/index" />
             <Stack.Screen name="certificate" />
             <Stack.Screen name="demo" />
@@ -57,8 +56,6 @@ export default function RootLayout() {
             <Stack.Screen name="encyclopedia/state/[id]" />
             <Stack.Screen name="encyclopedia/term/[id]" />
             <Stack.Screen name="favorites" />
-            <Stack.Screen name="flashcards/index" />
-            <Stack.Screen name="flashcards/study" />
             <Stack.Screen name="history" />
             <Stack.Screen name="homework/[id]" />
             <Stack.Screen name="homework/index" />

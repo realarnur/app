@@ -169,6 +169,4 @@ export const testKindLabel: Record<TestKind, string> = {
   mistakes: 'Қатемен жұмыс',
   mixed: 'Аралас тест',
   topic: 'Тақырыптық тест',
-  ai: 'ЖИ жаттығуы',
-  diagnostic: 'Диагностика',
 };

@@ -45,7 +45,7 @@ export default function Encyclopedia() {
   const kinds = useMemo(() => [...new Set(persons.map((p) => p.kind))], [persons]);
 
   return (
-    <Screen title="Энциклопедия" subtitle="Тұлғалар, оқиғалар, мемлекеттер және терминдер">
+    <Screen title="Энциклопедия">
       <GlassSegmentedControl<Tab>
         segments={[
           { key: 'persons', label: 'Тұлғалар', icon: Users },

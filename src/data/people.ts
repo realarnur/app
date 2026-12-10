@@ -40,11 +40,8 @@ export function buildPeople(createdAt: string) {
     students.push({
       userId: id,
       groupId,
-      targetScore: i === 0 ? 17 : 12 + (i % 8),
-      goal: i === 0 ? 'grant' : (['grant', 'improve', 'scratch', 'repeat'] as const)[i % 4],
       city: cities[i % cities.length],
       school: `№${(i * 13) % 90 + 5} мектеп-гимназия`,
-      initialLevel: i === 0 ? 55 : null,
     });
   });
 

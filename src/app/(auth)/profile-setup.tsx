@@ -38,12 +38,12 @@ export default function ProfileSetup() {
   const submit = handleSubmit((v) => {
     if (!user) return;
     updateStudentBasics(user.id, { fullName: v.fullName, city: v.city, school: v.school ?? '', groupId: v.groupId });
-    setStage('goal');
-    router.replace('/goal');
+    setStage('done');
+    router.replace('/home');
   });
 
   return (
-    <Screen title="Профиль жасау" subtitle="1/3 · Өзіңіз туралы қысқаша" back={false}>
+    <Screen title="Профиль жасау" subtitle="Өзіңіз туралы қысқаша" back={false}>
       <View style={{ gap: spacing.lg }}>
         <Controller
           control={control}

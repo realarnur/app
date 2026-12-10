@@ -1,5 +1,4 @@
 import { search, normalize, type SearchCorpus } from '@/domain/search';
-import { askLocal } from '@/services/ai';
 import type { HistoricalPerson } from '@/types/models';
 import { lesson } from './fixtures';
 
@@ -29,13 +28,5 @@ describe('unified search', () => {
   });
   it('returns nothing for an empty corpus', () => {
     expect(search({ lessons: [], persons: [], events: [], states: [], terms: [] }, 'абылай')).toEqual([]);
-  });
-});
-
-describe('AI mock (local retrieval, no network)', () => {
-  it('answers from local sources and admits uncertainty', async () => {
-    const a = await askLocal('Абылай хан кім?', corpus);
-    expect(a.sources.length).toBeGreaterThan(0);
-    expect((await askLocal('кванттық физика формуласы', corpus)).confident).toBe(false);
   });
 });

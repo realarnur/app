@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { BookOpen, Download as DownloadIcon, FileText, HardDrive, Layers, Presentation, Trash2, WifiOff } from 'lucide-react-native';
+import { BookOpen, Download as DownloadIcon, FileText, HardDrive, Presentation, Trash2, WifiOff } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { GlassBottomSheet, GlassButton, GlassCard, GlassIconButton } from '@/components/glass';
@@ -11,13 +11,12 @@ import { formatBytes, readOffline, removeOffline } from '@/services/offline';
 import { useCurrentUserId, useLearning } from '@/store';
 import { confirm, toast } from '@/store/ui';
 import { colors, spacing } from '@/theme/tokens';
-import type { Download, DownloadKind, Flashcard, Lesson } from '@/types/models';
+import type { Download, DownloadKind, Lesson } from '@/types/models';
 
 const META: Record<DownloadKind, { label: string; icon: typeof BookOpen }> = {
   lesson: { label: 'Толық сабақ', icon: BookOpen },
   summary: { label: 'Конспект', icon: FileText },
   slides: { label: 'Презентация', icon: Presentation },
-  flashcards: { label: 'Флеш-карталар', icon: Layers },
   pdf: { label: 'PDF', icon: FileText },
 };
 
@@ -50,7 +49,7 @@ export default function Downloads() {
   };
 
   return (
-    <Screen title="Жүктеулер" subtitle="Интернетсіз қолжетімді материалдар">
+    <Screen title="Жүктеулер">
       <GlassCard variant="glass">
         <Row gap={spacing.md}>
           <HardDrive size={28} color={colors.lavender} />
@@ -67,7 +66,7 @@ export default function Downloads() {
         icon={WifiOff}
         tone="muted"
         style={{ marginTop: spacing.md }}
-        text="Сабақ мәтіндері, конспектілер, презентациялар мен флеш-карталар офлайн сақталады. Бейнесабақ демо-клип болғандықтан, ол қолданбамен бірге жеткізілген."
+        text="Сабақ мәтіндері, конспектілер және презентациялар офлайн сақталады. Бейнесабақ демо-клип болғандықтан, ол қолданбамен бірге жеткізілген."
       />
       {!mine.length ? (
         <EmptyState
@@ -103,26 +102,6 @@ export default function Downloads() {
 }
 
 function OfflinePreview({ kind, data, refId, onClose }: { kind: DownloadKind; data: unknown; refId: string; onClose: () => void }) {
-  if (kind === 'flashcards') {
-    const cards = data as Flashcard[];
-    return (
-      <View style={{ gap: spacing.sm }}>
-        {cards.slice(0, 20).map((c) => (
-          <GlassCard key={c.id} variant="solid" padding={spacing.md}>
-            <Text variant="callout" weight="700">
-              {c.front}
-            </Text>
-            <Text variant="caption" tone="secondary">
-              {c.back}
-            </Text>
-          </GlassCard>
-        ))}
-        <Text variant="caption" tone="muted">
-          {cards.length} карта сақталған
-        </Text>
-      </View>
-    );
-  }
   const lesson = data as Lesson;
   return (
     <View style={{ gap: spacing.md }}>

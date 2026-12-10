@@ -109,6 +109,7 @@ export default function QuizSession() {
     <Screen
       title={session.title}
       largeTitle={false}
+      nav={false}
       onBack={exit}
       headerRight={<GlassIconButton icon={Grid3x3} label="Сұрақтар картасы" onPress={() => setNavOpen(true)} testID="quiz-nav" />}
       footer={

@@ -37,7 +37,7 @@ export default function Atlas() {
   const map = sorted.find((m) => m.id === mapId) ?? sorted[0];
   if (!map)
     return (
-      <Screen title="Атлас" subtitle="Интерактивті схемалық карталар">
+      <Screen title="Атлас">
         <EmptyState icon={MapIcon} title="Карталар әлі жүктелмеген" message="Тарихи карталар курс материалы қосылғанда осы жерде көрінеді." />
       </Screen>
     );
@@ -145,7 +145,7 @@ export default function Atlas() {
   );
 
   return (
-    <Screen title="Тарихи атлас" subtitle="6 интерактивті схемалық карта" width={wide ? 'wide' : 'reading'}>
+    <Screen title="Тарихи атлас" width={wide ? 'wide' : 'reading'}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingBottom: spacing.md }}>
         {sorted.map((m) => (
           <Chip

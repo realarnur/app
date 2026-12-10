@@ -26,16 +26,11 @@ export interface User {
   demo: true;
 }
 
-export type GoalId = 'grant' | 'improve' | 'scratch' | 'repeat';
-
 export interface StudentProfile {
   userId: ID;
   groupId: ID | null;
-  targetScore: number;
-  goal: GoalId;
   city: string;
   school: string;
-  initialLevel: number | null;
 }
 
 export interface TeacherProfile {
@@ -244,7 +239,7 @@ export interface Question {
   points: number;
 }
 
-export type TestKind = 'lesson' | 'module' | 'daily' | 'unt' | 'mistakes' | 'mixed' | 'topic' | 'ai' | 'diagnostic';
+export type TestKind = 'lesson' | 'module' | 'daily' | 'unt' | 'mistakes' | 'mixed' | 'topic';
 
 export interface Test {
   id: ID;
@@ -334,26 +329,6 @@ export interface Mistake {
   createdAt: ISODate;
   resolved: boolean;
   timesWrong: number;
-}
-
-export type FlashcardCategory = 'dates' | 'persons' | 'states' | 'terms' | 'events';
-
-export interface Flashcard {
-  id: ID;
-  category: FlashcardCategory;
-  front: string;
-  back: string;
-  moduleId: ID;
-}
-
-export interface FlashcardProgress {
-  cardId: ID;
-  /** Leitner box 0..5 */
-  box: number;
-  dueAt: ISODate;
-  lastReviewedAt: ISODate | null;
-  known: number;
-  again: number;
 }
 
 export type PersonKind = 'khan' | 'batyr' | 'biy' | 'political' | 'scientist' | 'poet' | 'ruler' | 'hero';
@@ -521,7 +496,7 @@ export interface Bookmark {
   createdAt: ISODate;
 }
 
-export type DownloadKind = 'lesson' | 'summary' | 'slides' | 'flashcards' | 'pdf';
+export type DownloadKind = 'lesson' | 'summary' | 'slides' | 'pdf';
 
 export interface Download {
   id: ID;

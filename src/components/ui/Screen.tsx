@@ -8,6 +8,7 @@ import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { layout, spacing, tabBar } from '@/theme/tokens';
 import { GlassHeader, HEADER_HEIGHT } from '../glass/GlassHeader';
+import { RoleTabBar, useSubScreenTabs } from '../navigation/RoleTabBar';
 import { AmbientBackground } from './AmbientBackground';
 import { Text } from './Text';
 
@@ -23,8 +24,13 @@ export interface ScreenProps {
   /** Hide the header entirely (e.g. tab roots with their own top bar). */
   noHeader?: boolean;
   scroll?: boolean;
-  /** Reserve space for the floating tab bar. */
+  /** Reserve space for the floating tab bar (tab roots: the navigator draws the bar). */
   tabBarSpace?: boolean;
+  /**
+   * Show the role's bottom menu on this sub-screen (default true). Turn it off on full-screen
+   * flows where a stray tap would lose work: a running test, a chat thread, edit forms.
+   */
+  nav?: boolean;
   /** Max content width: 'reading' (720) | 'wide' (1180) | 'full'. */
   width?: 'reading' | 'wide' | 'full';
   contentStyle?: StyleProp<ViewStyle>;
@@ -47,6 +53,7 @@ export function Screen({
   noHeader,
   scroll = true,
   tabBarSpace,
+  nav = true,
   width = 'reading',
   contentStyle,
   footer,
@@ -62,10 +69,12 @@ export function Screen({
     scrollY.value = e.contentOffset.y;
   });
   const showLarge = largeTitle ?? !!title;
+  const navTabs = useSubScreenTabs(nav && !tabBarSpace);
+  const barSpace = tabBarSpace || !!navTabs;
   const maxW = width === 'reading' ? layout.maxContentWidth : width === 'wide' ? 1180 : undefined;
   const hPad = winW >= layout.tabletBreakpoint ? spacing.xxl : spacing.lg;
   const top = noHeader ? insets.top + spacing.md : insets.top + HEADER_HEIGHT + (showLarge ? 0 : spacing.sm);
-  const bottom = (tabBarSpace ? tabBar.height + tabBar.bottomGap + spacing.xl : spacing.xxl) + insets.bottom + (footer ? 72 : 0);
+  const bottom = (barSpace ? tabBar.height + tabBar.bottomGap + spacing.xl : spacing.xxl) + insets.bottom + (footer ? 72 : 0);
 
   const inner = (
     <View style={[{ width: '100%', maxWidth: maxW, alignSelf: 'center', paddingHorizontal: hPad }, !scroll && { flex: 1 }, contentStyle]}>
@@ -116,11 +125,12 @@ export function Screen({
       {footer ? (
         <View
           pointerEvents="box-none"
-          style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.md) + (tabBarSpace ? tabBar.height + tabBar.bottomGap : 0) }]}
+          style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.md) + (barSpace ? tabBar.height + tabBar.bottomGap : 0) }]}
         >
           <View style={{ width: '100%', maxWidth: maxW, alignSelf: 'center', paddingHorizontal: hPad }}>{footer}</View>
         </View>
       ) : null}
+      {navTabs ? <RoleTabBar tabs={navTabs} /> : null}
     </View>
   );
 }

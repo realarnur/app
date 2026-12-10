@@ -22,39 +22,60 @@ export interface TabMeta {
   badge?: number;
 }
 
+export interface TabBarItem extends TabMeta {
+  key: string;
+  accessibilityLabel?: string;
+  testID?: string;
+}
+
 const PAD = 6;
 const MAX_WIDTH = 540;
 
-export function GlassTabBar({ state, descriptors, emitter, navigateToTab, insets, meta }: BottomTabBarProps & { meta: Record<string, TabMeta> }) {
+/**
+ * The bar itself, without navigator wiring. `activeIndex` -1 hides the capsule.
+ * `onSelect` fires for every press, including the highlighted item.
+ */
+export function TabBarView({
+  items,
+  activeIndex,
+  onSelect,
+  onLongPress,
+  bottomInset,
+}: {
+  items: TabBarItem[];
+  activeIndex: number;
+  onSelect: (index: number) => void;
+  onLongPress?: (index: number) => void;
+  bottomInset: number;
+}) {
   const reduceMotion = useReduceMotion();
   const { width: screenW } = useWindowDimensions();
-  const routes = state.routes.filter((r) => meta[r.name]);
-  const activeName = state.routes[state.index]?.name;
-  const activeIdx = Math.max(0, routes.findIndex((r) => r.name === activeName));
+  const shown = activeIndex >= 0;
+  const idx = Math.max(0, activeIndex);
   const [barW, setBarW] = useState(Math.min(MAX_WIDTH, screenW - tabBar.horizontal * 2));
-  const itemW = (barW - PAD * 2) / Math.max(1, routes.length);
+  const itemW = (barW - PAD * 2) / Math.max(1, items.length);
 
-  const left = useSharedValue(PAD + activeIdx * itemW);
-  const right = useSharedValue(PAD + (activeIdx + 1) * itemW);
-  const prevIdx = useRef(activeIdx);
+  const left = useSharedValue(PAD + idx * itemW);
+  const right = useSharedValue(PAD + (idx + 1) * itemW);
+  const prevIdx = useRef(idx);
 
   useEffect(() => {
-    const l = PAD + activeIdx * itemW;
+    const l = PAD + idx * itemW;
     const r = l + itemW;
     if (reduceMotion) {
       left.set(withTiming(l, { duration: 120 }));
       right.set(withTiming(r, { duration: 120 }));
     } else {
-      const movingRight = activeIdx >= prevIdx.current;
+      const movingRight = idx >= prevIdx.current;
       left.set(withSpring(l, movingRight ? motion.springSoft : motion.springSnappy));
       right.set(withSpring(r, movingRight ? motion.springSnappy : motion.springSoft));
     }
-    prevIdx.current = activeIdx;
+    prevIdx.current = idx;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeIdx, itemW, reduceMotion]);
+  }, [idx, itemW, reduceMotion]);
 
   const capsule = useAnimatedStyle(() => ({ left: left.value, width: Math.max(24, right.value - left.value) }));
-  const bottom = Math.max(insets.bottom, 8) + tabBar.bottomGap - (insets.bottom > 0 ? 8 : 0);
+  const bottom = Math.max(bottomInset, 8) + tabBar.bottomGap - (bottomInset > 0 ? 8 : 0);
 
   return (
     <View pointerEvents="box-none" style={[styles.host, { bottom }]}>
@@ -65,38 +86,32 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, insets
         onLayout={(e) => setBarW(e.nativeEvent.layout.width)}
         accessibilityRole="tablist"
       >
-        <Animated.View pointerEvents="none" style={[styles.capsuleWrap, capsule]}>
-          <GlassView material="accent" radius={radius.pill} style={StyleSheet.absoluteFill} />
-        </Animated.View>
-        {routes.map((route, i) => {
-          const focused = i === activeIdx;
-          const m = meta[route.name];
-          const Icon = m.icon;
-          const opts = descriptors[route.key]?.options;
-          const onPress = () => {
-            const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-            if (!focused && !event.defaultPrevented) {
-              haptic.selection();
-              navigateToTab(route.key);
-            }
-          };
+        {shown ? (
+          <Animated.View pointerEvents="none" style={[styles.capsuleWrap, capsule]}>
+            <GlassView material="accent" radius={radius.pill} style={StyleSheet.absoluteFill} />
+          </Animated.View>
+        ) : null}
+        {items.map((item, i) => {
+          const focused = shown && i === activeIndex;
+          const Icon = item.icon;
           return (
             <Pressable
-              key={route.key}
-              onPress={onPress}
-              onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
+              key={item.key}
+              onPress={() => onSelect(i)}
+              onLongPress={onLongPress ? () => onLongPress(i) : undefined}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
-              accessibilityLabel={opts?.tabBarAccessibilityLabel ?? m.label}
-              testID={`tab-${route.name}`}
+              aria-selected={focused}
+              accessibilityLabel={item.accessibilityLabel ?? item.label}
+              testID={item.testID}
               style={styles.item}
             >
               <View>
                 <Icon size={22} color={focused ? '#FFFFFF' : colors.textSecondary} strokeWidth={focused ? 2.4 : 2} />
-                {m.badge ? (
+                {item.badge ? (
                   <View style={styles.badge}>
                     <Text variant="micro" color="#fff" style={{ fontSize: 9, lineHeight: 12 }}>
-                      {m.badge > 9 ? '9+' : m.badge}
+                      {item.badge > 9 ? '9+' : item.badge}
                     </Text>
                   </View>
                 ) : null}
@@ -107,13 +122,42 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, insets
                 color={focused ? '#FFFFFF' : colors.textSecondary}
                 style={{ marginTop: 3, fontSize: 10.5, letterSpacing: 0.1 }}
               >
-                {m.label}
+                {item.label}
               </Text>
             </Pressable>
           );
         })}
       </GlassView>
     </View>
+  );
+}
+
+/** Tab bar for an expo-router Tabs navigator. */
+export function GlassTabBar({ state, descriptors, emitter, navigateToTab, insets, meta }: BottomTabBarProps & { meta: Record<string, TabMeta> }) {
+  const routes = state.routes.filter((r) => meta[r.name]);
+  const activeName = state.routes[state.index]?.name;
+  const activeIdx = Math.max(0, routes.findIndex((r) => r.name === activeName));
+  const items: TabBarItem[] = routes.map((r) => ({
+    key: r.key,
+    ...meta[r.name],
+    accessibilityLabel: descriptors[r.key]?.options?.tabBarAccessibilityLabel,
+    testID: `tab-${r.name}`,
+  }));
+  return (
+    <TabBarView
+      items={items}
+      activeIndex={activeIdx}
+      bottomInset={insets.bottom}
+      onSelect={(i) => {
+        const route = routes[i];
+        const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+        if (i !== activeIdx && !event.defaultPrevented) {
+          haptic.selection();
+          navigateToTab(route.key);
+        }
+      }}
+      onLongPress={(i) => emitter.emit({ type: 'tabLongPress', target: routes[i].key })}
+    />
   );
 }
 
@@ -126,7 +170,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: PAD,
     boxShadow: '0px 12px 32px rgba(0,0,0,0.45)',
   },
-  capsuleWrap: { position: 'absolute', top: PAD, bottom: PAD },
+  capsuleWrap: { position: 'absolute', top: PAD, bottom: PAD, borderRadius: radius.pill, overflow: 'hidden' },
   item: { flex: 1, height: '100%', alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute',

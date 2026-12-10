@@ -28,7 +28,7 @@ export default function TeacherWork() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen title="Тапсырмалар" subtitle="Үй жұмыстары мен тесттер" back={false} tabBarSpace width="wide">
+      <Screen title="Тапсырмалар" back={false} tabBarSpace width="wide">
         <GlassSegmentedControl<Tab>
           segments={[
             { key: 'homework', label: `Үй жұмыстары · ${mine.length}`, icon: ClipboardList },
