@@ -15,11 +15,32 @@ export { useCommunity, useContent, useLearning, useSession, useSettings, nowMs }
 
 const stores = [useSession, useContent, useLearning, useCommunity, useSettings] as const;
 
+let initialPersisted = false;
+/**
+ * zustand/persist only writes on the first change. The demo seed is built relative to the launch
+ * time, so it is saved right after the first hydration; otherwise every reload would rebuild it and
+ * time-relative data (release dates, history) would keep shifting forward.
+ */
+async function persistInitialSeed(): Promise<void> {
+  if (initialPersisted) return;
+  initialPersisted = true;
+  for (const store of stores) {
+    const { name, storage } = store.persist.getOptions();
+    if (!name || !storage) continue;
+    const existing = await storage.getItem(name);
+    // A no-op update makes the persist middleware write the current (seeded) state.
+    if (existing == null) (store.setState as (partial: object) => void)({});
+  }
+}
+
 /** True once every persisted store has been read back from storage. */
 export function useHydrated(): boolean {
   const [ready, setReady] = useState(() => stores.every((s) => s.persist.hasHydrated()));
   useEffect(() => {
-    if (ready) return;
+    if (ready) {
+      void persistInitialSeed();
+      return;
+    }
     const check = () => {
       if (stores.every((s) => s.persist.hasHydrated())) setReady(true);
     };

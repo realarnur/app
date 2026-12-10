@@ -32,7 +32,7 @@ export default function HistoryScreen() {
       <GlassSegmentedControl<Filter>
         segments={[
           { key: 'all', label: 'Барлығы' },
-          { key: 'lesson', label: 'Сабақ/модуль' },
+          { key: 'lesson', label: 'Сабақтар' },
           { key: 'unt', label: 'ҰБТ' },
           { key: 'other', label: 'Басқа' },
         ]}

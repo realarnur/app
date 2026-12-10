@@ -83,7 +83,12 @@ export default function LessonScreen() {
           action={
             <View style={{ gap: spacing.sm, alignItems: 'center' }}>
               {access?.status === 'locked' && prev ? (
-                <GlassButton title={`Алдыңғы сабақ: ${prev.title}`} icon={ChevronLeft} onPress={() => openLesson(prev, summary.access[prev.id])} />
+                <>
+                  <Text variant="caption" tone="secondary" align="center">
+                    Алдыңғы сабақ: «{prev.title}»
+                  </Text>
+                  <GlassButton title="Алдыңғы сабаққа өту" icon={ChevronLeft} onPress={() => openLesson(prev, summary.access[prev.id])} />
+                </>
               ) : null}
               <GlassButton title="Курсқа оралу" variant="ghost" onPress={() => router.back()} />
             </View>

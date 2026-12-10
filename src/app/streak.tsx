@@ -6,7 +6,7 @@ import { GlassCard, ProgressRing } from '@/components/glass';
 import { ListRow, Row, SectionHeader, StatTile } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { addDays, dayKey, dayKeyToDate, MONTHS_KK, startOfWeek, toAlmaty, WEEKDAYS_SHORT_KK } from '@/domain/time';
+import { addDays, dayKey, dayKeyToDate, MONTHS_SHORT_KK, startOfWeek, toAlmaty, WEEKDAYS_SHORT_KK } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
 import { useActivity, useStudentSummary } from '@/hooks/useStudent';
 import { useCurrentUserId, useSettings } from '@/store';
@@ -30,7 +30,6 @@ export default function StreakScreen() {
   const doneToday = active.has(today);
   const nextMilestone = MILESTONES.find((m) => m > summary.streak) ?? summary.streak + 10;
   const todayMin = summary.todayMinutes;
-  const monthLabel = MONTHS_KK[toAlmaty(now).month];
 
   return (
     <Screen title="Оқу сериясы" subtitle="Күн сайын оқып, серияны үзбеңіз">
@@ -67,7 +66,7 @@ export default function StreakScreen() {
         </Row>
       </GlassCard>
 
-      <SectionHeader title={`Белсенділік күнтізбесі · ${monthLabel}`} />
+      <SectionHeader title="Белсенділік · соңғы 6 апта" />
       <GlassCard variant="solid" accessibilityLabel={`Соңғы 6 аптада ${weeks.flat().filter((d) => active.has(d)).length} белсенді күн`}>
         <View style={{ flexDirection: 'row', marginBottom: spacing.sm }}>
           {WEEKDAYS_SHORT_KK.map((d) => (
@@ -97,8 +96,8 @@ export default function StreakScreen() {
                     borderColor: colors.lavender,
                   }}
                 >
-                  <Text variant="micro" tone={future ? 'muted' : on ? 'primary' : 'secondary'}>
-                    {toAlmaty(dayKeyToDate(d)).day}
+                  <Text variant="micro" tone={future ? 'muted' : on ? 'primary' : 'secondary'} align="center">
+                    {dayLabel(d)}
                   </Text>
                 </View>
               );
@@ -148,4 +147,10 @@ function Legend({ color, label }: { color: string; label: string }) {
       </Text>
     </Row>
   );
+}
+
+/** Day number, with the month name on the 1st so month boundaries are visible in the 6-week grid. */
+function dayLabel(d: string): string {
+  const p = toAlmaty(dayKeyToDate(d));
+  return p.day === 1 ? `1\n${MONTHS_SHORT_KK[p.month]}` : String(p.day);
 }

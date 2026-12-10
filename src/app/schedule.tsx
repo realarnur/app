@@ -37,7 +37,7 @@ export default function Schedule() {
         <PressableScale onPress={() => setDay(null)} accessibilityLabel="Барлық күндер" accessibilityRole="button">
           <View style={[dayStyle, !day && activeDay]}>
             <Text variant="micro" tone={!day ? 'primary' : 'muted'}>
-              БАРЛЫҒЫ
+              БӘРІ
             </Text>
             <Text variant="h3">∞</Text>
           </View>

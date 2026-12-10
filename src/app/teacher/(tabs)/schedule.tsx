@@ -38,7 +38,7 @@ export default function TeacherSchedule() {
           style={{ marginVertical: spacing.lg }}
         />
         {!list.length ? <EmptyState icon={CalendarX} title="Сабақ жоқ" /> : null}
-        <Grid columns={undefined}>
+        <Grid>
           {list.map((l) => (
             <LiveCard key={l.id} live={l} now={now} userId={teacherId} groupName={groups.find((g) => g.id === l.groupId)?.name} onPress={() => router.push(`/teacher/live-edit?id=${l.id}`)} />
           ))}

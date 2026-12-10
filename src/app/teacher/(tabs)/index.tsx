@@ -61,7 +61,7 @@ export default function TeacherHome() {
       width="wide"
       headerRight={<GlassIconButton icon={Bell} label="Хабарландырулар" badge={unread} onPress={() => router.push('/notifications')} />}
     >
-      <Grid columns={undefined}>
+      <Grid>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
           <StatTile label="Топтар" value={`${groups.length}`} hint={`${rows.length} оқушы`} icon={Users} />
           <StatTile label="Тексеруді күтуде" value={`${pending.length}`} hint="үй жұмысы" icon={ClipboardCheck} color={pending.length ? colors.warning : undefined} />
@@ -71,7 +71,7 @@ export default function TeacherHome() {
       </Grid>
 
       <SectionHeader title="Жылдам әрекеттер" />
-      <Grid columns={undefined}>
+      <Grid>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           {actions.map((a) => (
             <GlassCard key={a.title} padding={spacing.md} style={{ flexGrow: 1, flexBasis: 150 }} onPress={() => router.push(a.route as never)} accessibilityLabel={a.title}>

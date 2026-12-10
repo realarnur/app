@@ -139,7 +139,7 @@ export default function Study() {
         </GestureDetector>
       </View>
       <View style={{ flexDirection: 'row', gap: spacing.md, marginTop: spacing.xl, marginBottom: spacing.xxl }}>
-        <GlassButton title="Қайталау қажет" icon={X} variant="secondary" style={{ flex: 1 }} full onPress={() => answer(false)} testID="fc-again" />
+        <GlassButton title="Қайталау қажет" icon={X} variant="secondary" style={{ flex: 1.4 }} full onPress={() => answer(false)} testID="fc-again" />
         <GlassButton title="Білемін" icon={Check} variant="success" style={{ flex: 1 }} full onPress={() => answer(true)} testID="fc-know" />
       </View>
     </Screen>

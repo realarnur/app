@@ -78,8 +78,8 @@ export default function DemoPanel() {
 
       <SectionHeader title="Уақыт симуляциясы" />
       <GlassCard variant="glass">
-        <Row style={{ justifyContent: 'space-between' }}>
-          <View>
+        <Row wrap style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <View style={{ flexShrink: 1 }}>
             <Text variant="micro" tone="muted">
               СИМУЛЯЦИЯЛАНҒАН УАҚЫТ (АЛМАТЫ)
             </Text>

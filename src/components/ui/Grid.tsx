@@ -12,8 +12,9 @@ export function useColumns(desktop = 3): number {
 
 export function Grid({ children, columns, gap = spacing.md, style }: { children: React.ReactNode; columns?: number; gap?: number; style?: StyleProp<ViewStyle> }) {
   const auto = useColumns();
-  const cols = columns ?? auto;
   const items = React.Children.toArray(children).filter(Boolean);
+  // Automatic layouts never leave empty columns: 1 item → full width, 2 items → halves.
+  const cols = columns ?? Math.max(1, Math.min(auto, items.length));
   if (cols <= 1) return <View style={[{ gap }, style]}>{items}</View>;
   const rows: React.ReactNode[][] = [];
   items.forEach((c, i) => {

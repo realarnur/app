@@ -121,7 +121,7 @@ export default function Analytics() {
         segments={[
           { key: 'week', label: 'Апта' },
           { key: 'month', label: 'Ай' },
-          { key: 'all', label: 'Барлық уақыт' },
+          { key: 'all', label: 'Барлығы' },
         ]}
         value={period}
         onChange={setPeriod}
@@ -135,7 +135,13 @@ export default function Analytics() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
             <StatTile icon={Target} label="Орташа нәтиже" value={avg == null ? '—' : `${avg}%`} hint={trend ? `${trend > 0 ? '+' : ''}${trend} п.п./тест` : 'тұрақты'} />
             <StatTile icon={ListChecks} label="Тапсырылған тест" value={String(attempts.length)} hint={`${attempts.filter((a) => a.passed).length} өтті`} color={colors.success} />
-            <StatTile icon={Clock3} label="Оқу уақыты" value={`${Math.floor(minutes / 60)} сағ ${minutes % 60} мин`} hint="кезең ішінде" color="#7DD3FC" />
+            <StatTile
+              icon={Clock3}
+              label="Оқу уақыты"
+              value={minutes >= 60 ? `${(minutes / 60).toFixed(1).replace('.', ',')} сағ` : `${minutes} мин`}
+              hint={`кезең ішінде · ${minutes} мин`}
+              color="#7DD3FC"
+            />
             <StatTile icon={BookCheck} label="Аяқталған сабақ" value={`${summary.completed}`} hint={`${summary.totalLessons} ішінен`} color={colors.lavender} />
             <StatTile icon={Flame} label="Тұрақтылық" value={`${cons}%`} hint="соңғы 14 күн" color={colors.warning} />
           </View>

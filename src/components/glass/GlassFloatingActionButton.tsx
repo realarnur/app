@@ -37,7 +37,7 @@ export function GlassFloatingActionButton({ icon: Icon, label, extended, onPress
           <GlassView material="accent" radius={radius.pill} interactive style={[styles.fab, extended && styles.extended]}>
             <Icon size={24} color="#fff" strokeWidth={2.4} />
             {extended ? (
-              <Text variant="callout" weight="700" color="#fff">
+              <Text variant="callout" weight="700" color="#fff" numberOfLines={1}>
                 {label}
               </Text>
             ) : null}
@@ -52,5 +52,5 @@ const styles = StyleSheet.create({
   host: { position: 'absolute', right: spacing.xl },
   shadow: { borderRadius: radius.pill, boxShadow: '0px 10px 28px rgba(121,85,233,0.45)' },
   fab: { width: 58, height: 58, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: spacing.sm },
-  extended: { width: undefined, paddingHorizontal: spacing.xl },
+  extended: { width: 'auto', minWidth: 58, paddingHorizontal: spacing.xl },
 });

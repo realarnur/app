@@ -80,8 +80,9 @@ export default function AdminCourse() {
                     <Text variant="caption" tone="secondary">
                       {m.period} · {m.lessonIds.length} сабақ
                     </Text>
+                    {!wide ? <PublishedChip published={m.published} style={{ alignSelf: 'flex-start', marginTop: 6 }} /> : null}
                   </View>
-                  <Chip label={m.published ? 'Жарияланған' : 'Жасырын'} icon={m.published ? Eye : EyeOff} tone={m.published ? 'success' : 'muted'} size="sm" />
+                  {wide ? <PublishedChip published={m.published} /> : null}
                   {wide ? (
                     <>
                       <GlassIconButton icon={ArrowUp} label="Жоғары" size={32} disabled={i === 0} onPress={() => move(m, -1)} />
@@ -131,4 +132,8 @@ export default function AdminCourse() {
       </GlassBottomSheet>
     </Screen>
   );
+}
+
+function PublishedChip({ published, style }: { published: boolean; style?: object }) {
+  return <Chip label={published ? 'Жарияланған' : 'Жасырын'} icon={published ? Eye : EyeOff} tone={published ? 'success' : 'muted'} size="sm" style={style} />;
 }

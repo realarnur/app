@@ -46,7 +46,7 @@ export default function Ranking() {
         segments={[
           { key: 'week', label: 'Апта' },
           { key: 'month', label: 'Ай' },
-          { key: 'all', label: 'Барлық уақыт' },
+          { key: 'all', label: 'Барлығы' },
         ]}
         value={period}
         onChange={setPeriod}

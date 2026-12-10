@@ -42,7 +42,7 @@ export default function HomeworkList() {
       <GlassSegmentedControl<Filter>
         segments={[
           { key: 'active', label: `Белсенді · ${activeCount}` },
-          { key: 'done', label: 'Тапсырылған' },
+          { key: 'done', label: 'Тапсырылды' },
           { key: 'all', label: 'Барлығы' },
         ]}
         value={filter}

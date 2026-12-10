@@ -70,7 +70,7 @@ export function LessonVideo({ startAt, durationLabel, watched, onProgress, onWat
   return (
     <View>
       <View style={styles.frame}>
-        <VideoView ref={ref} player={player} style={StyleSheet.absoluteFill} contentFit="contain" nativeControls={false} fullscreenOptions={{ enable: true }} />
+        <VideoView ref={ref} player={player} style={styles.video} contentFit="contain" nativeControls={false} fullscreenOptions={{ enable: true }} />
       </View>
       <GlassView material="control" radius={radius.lg} style={styles.controls}>
         <View style={styles.row}>
@@ -118,6 +118,8 @@ export function LessonVideo({ startAt, durationLabel, watched, onProgress, onWat
 }
 
 const styles = StyleSheet.create({
+  // Explicit size: on web a <video> with only inset:0 keeps its intrinsic 960×540 size.
+  video: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   frame: { aspectRatio: 16 / 9, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#000', borderWidth: 1, borderColor: colors.border },
   controls: { marginTop: spacing.md, padding: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
