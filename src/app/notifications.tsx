@@ -10,7 +10,7 @@ import { Text } from '@/components/ui/Text';
 import { relativeTime } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
 import { useCommunity, useCurrentUserId } from '@/store';
-import { colors, spacing } from '@/theme/tokens';
+import { alpha, colors, spacing } from '@/theme/tokens';
 import type { NotificationType } from '@/types/models';
 
 const ICON: Record<NotificationType, typeof Bell> = {
@@ -64,15 +64,15 @@ export default function Notifications() {
                   accessibilityRole="button"
                   accessibilityLabel={`${n.read ? '' : 'Оқылмаған. '}${n.title}. ${n.body}`}
                 >
-                  <View style={{ width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(121,85,233,0.18)' }}>
-                    <Icon size={19} color={colors.lavender} />
+                  <View style={{ width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha('accent', 0.18) }}>
+                    <Icon size={19} color={colors.accentPale} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Row style={{ justifyContent: 'space-between' }}>
                       <Text variant="callout" weight={n.read ? '500' : '700'} style={{ flex: 1 }}>
                         {n.title}
                       </Text>
-                      {!n.read ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.violetLiquid }} /> : null}
+                      {!n.read ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accentLight }} /> : null}
                     </Row>
                     <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>
                       {n.body}

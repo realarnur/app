@@ -34,7 +34,7 @@ export default function AdminUsers() {
       <GlassSearchBar value={q} onChangeText={setQ} placeholder="Аты немесе телефон бойынша іздеу" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingVertical: spacing.md }}>
         {(['all', 'student', 'teacher', 'admin'] as const).map((r) => (
-          <Chip key={r} label={`${r === 'all' ? 'Барлығы' : roleLabel[r]} · ${counts[r]}`} selected={role === r} tone={role === r ? 'violet' : 'neutral'} onPress={() => setRole(r)} />
+          <Chip key={r} label={`${r === 'all' ? 'Барлығы' : roleLabel[r]} · ${counts[r]}`} selected={role === r} tone={role === r ? 'accent' : 'neutral'} onPress={() => setRole(r)} />
         ))}
       </ScrollView>
       {!list.length ? <EmptyState icon={Users} title="Ешкім табылмады" /> : null}
@@ -47,7 +47,7 @@ export default function AdminUsers() {
               title={u.fullName}
               subtitle={[roleLabel[u.role], g?.name, u.phone ? maskPhone(u.phone) : null].filter(Boolean).join(' · ')}
               left={<Avatar name={u.fullName} color={u.avatarColor} size={36} />}
-              right={<View><Chip label={roleLabel[u.role]} size="sm" tone={u.role === 'admin' ? 'warning' : u.role === 'teacher' ? 'violet' : 'neutral'} /></View>}
+              right={<View><Chip label={roleLabel[u.role]} size="sm" tone={u.role === 'admin' ? 'warning' : u.role === 'teacher' ? 'accent' : 'neutral'} /></View>}
               onPress={() => router.push(`/admin/user/${u.id}`)}
             />
           );

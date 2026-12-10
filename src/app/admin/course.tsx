@@ -70,7 +70,7 @@ export default function AdminCourse() {
             <View key={m.id}>
               <GlassCard padding={spacing.md}>
                 <Row>
-                  <Text variant="h3" tone="lavender" style={{ width: 34 }}>
+                  <Text variant="h3" tone="accentPale" style={{ width: 34 }}>
                     {m.order}
                   </Text>
                   <View style={{ flex: 1 }}>

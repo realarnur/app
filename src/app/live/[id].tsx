@@ -58,7 +58,7 @@ export default function LiveRoom() {
           value={ringValue}
           size={200}
           stroke={12}
-          color={phase === 'live' ? colors.success : colors.violetLiquid}
+          color={phase === 'live' ? colors.success : colors.accentLight}
           label={phase === 'upcoming' || phase === 'waiting' ? (untilStart < 3_600_000 ? formatClock(untilStart / 1000) : formatCountdown(untilStart)) : phase === 'live' ? 'ЭФИРДЕ' : '—'}
           sublabel={phase === 'upcoming' || phase === 'waiting' ? 'басталуына' : phase === 'live' ? `${formatClock((end - now) / 1000)} қалды` : meta.label}
         />

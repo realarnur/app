@@ -1,6 +1,6 @@
 # Liquid Glass design system
 
-TARIH 360 follows the visual language of Apple's iOS 26 Liquid Glass: translucent, light-bending controls that float above content. It is applied to a **graphite and violet, dark-only** palette.
+TARIH 360 follows the visual language of Apple's iOS 26 Liquid Glass: translucent, light-bending controls that float above content. It is applied to a **Graphite, dark-only** palette: near-black surfaces, neutral greys and one muted steel-blue accent (chosen by the owner on 2026-12-10 over the earlier violet, sky-blue, copper and gold options).
 
 This is an *interpretation* of that language. It does not copy Apple assets, and on platforms without native glass it degrades gracefully.
 
@@ -11,16 +11,17 @@ Source of truth: `src/theme/tokens.ts`, `src/components/glass/*`, `src/theme/a11
 ### Colour
 | Token | Value | Use |
 |---|---|---|
-| `bg` | `#08080C` | App background |
-| `bgSecondary` | `#101014` | Secondary background, navigation chrome |
-| `surface` (graphite) | `#15151D` | Grouped surfaces |
-| `card` | `#1D1D25` | Solid cards |
-| `elevated` | `#20202B` | Raised solid surfaces |
-| `violet` | `#7955E9` | Primary accent, CTAs |
-| `violetLiquid` | `#A78BFA` | Liquid accent, focus, charts |
-| `lavender` | `#C4B5FD` | Accent text and icons |
+| `bg` | `#0A0A0B` | App background |
+| `bgSecondary` | `#111113` | Secondary background, navigation chrome |
+| `surface` | `#17171A` | Grouped surfaces |
+| `card` | `#1D1D21` | Solid cards |
+| `elevated` | `#232328` | Raised solid surfaces |
+| `accent` | `#7C8DA6` | Primary accent: active tab capsule, CTAs |
+| `accentLight` | `#A9B7CC` | Icons, links, focus, chart marks |
+| `accentPale` | `#D3DBE7` | Accent text on tinted chips |
+| `accentDeep` | `#4A5870` | Deep accent (gradients) |
 | `text` / `textSecondary` / `textMuted` | `#F5F5F7` / `#A1A1AA` / `#71717A` | Text hierarchy |
-| `border` | `#30303A` | Hairlines on solid surfaces |
+| `border` | `#34343A` | Hairlines on solid surfaces |
 | `glassBorder` | `rgba(255,255,255,0.12)` | Luminous glass edge |
 | `glassSurface` | `rgba(255,255,255,0.06)` | Glass fill |
 | `glassHighlight` | `rgba(255,255,255,0.18)` | Specular top highlight |
@@ -29,10 +30,14 @@ Source of truth: `src/theme/tokens.ts`, `src/components/glass/*`, `src/theme/a11
 ### Glass materials (`glass` in tokens)
 | Material | Tint | Fallback (opaque) | Blur | Used for |
 |---|---|---|---|---|
-| `chrome` | `rgba(28,28,38,0.52)` | `rgba(24,24,33,0.94)` | 28 | Tab bar, headers, toolbars |
-| `control` | `rgba(255,255,255,0.07)` | `rgba(38,38,50,0.96)` | 20 | Buttons, segmented controls, search |
-| `panel` | `rgba(22,22,30,0.74)` | `rgba(22,22,30,0.98)` | 36 | Sheets, modals |
-| `accent` | `rgba(121,85,233,0.34)` | `rgba(92,64,190,0.96)` | 22 | Active capsule, primary FAB |
+| `chrome` | `rgba(28,28,31,0.52)` | `rgba(24,24,27,0.94)` | 28 | Tab bar, headers, toolbars |
+| `control` | `rgba(255,255,255,0.07)` | `rgba(38,38,43,0.96)` | 20 | Buttons, segmented controls, search |
+| `panel` | `rgba(22,22,25,0.74)` | `rgba(22,22,25,0.98)` | 36 | Sheets, modals |
+| `accent` | `alpha('accent', 0.34)` | `alpha('accentFallback', 0.96)` | 22 | Active capsule, primary FAB |
+
+Translucent accent tints are never written as raw `rgba(...)` in screens: use `alpha('accent' | 'accentLight' | 'accentPale' | 'accentFallback', opacity)` from `theme/tokens`. To change the accent, edit the hex values and `accentRgb` in `tokens.ts`, plus the primary button gradient in `GlassButton.tsx`.
+
+Contrast (WCAG): `accentLight` on `bg` 9.7:1, `accentPale` on `card` 12:1, white text on the primary button gradient 4.0–6.6:1.
 
 ### Type, spacing, radius, motion
 - **Type scale:** hero 34/40, title 28/34, h2, h3, body 16/24, **reading 17/28** (long-form theory), callout 15/21, caption 13/18, micro 11/14. The font is the platform system font (SF Pro on iOS).

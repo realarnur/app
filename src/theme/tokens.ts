@@ -1,26 +1,30 @@
 /**
  * Centralised design tokens for TARIH 360.
- * Graphite · black · violet · soft lavender — dark mode only.
+ * Graphite palette: near-black surfaces, neutral greys and one muted steel-blue accent.
+ * Dark mode only. Change the accent here (hex + `accentRgb`) and every screen follows.
  */
 import { Platform } from 'react-native';
 
 export const colors = {
-  bg: '#08080C',
-  bgSecondary: '#101014',
-  surface: '#15151D',
-  card: '#1D1D25',
-  elevated: '#20202B',
+  bg: '#0A0A0B',
+  bgSecondary: '#111113',
+  surface: '#17171A',
+  card: '#1D1D21',
+  elevated: '#232328',
 
-  violet: '#7955E9',
-  violetLiquid: '#A78BFA',
-  lavender: '#C4B5FD',
-  violetDeep: '#4C2FB8',
+  /** Accent: selected tab capsule, primary actions, focus. */
+  accent: '#7C8DA6',
+  /** Lighter accent for icons, links and chart marks on dark surfaces. */
+  accentLight: '#A9B7CC',
+  /** Palest accent for text on tinted chips. */
+  accentPale: '#D3DBE7',
+  accentDeep: '#4A5870',
 
   text: '#F5F5F7',
   textSecondary: '#A1A1AA',
   textMuted: '#71717A',
 
-  border: '#30303A',
+  border: '#34343A',
   glassBorder: 'rgba(255,255,255,0.12)',
   glassSurface: 'rgba(255,255,255,0.06)',
   glassHighlight: 'rgba(255,255,255,0.18)',
@@ -33,19 +37,33 @@ export const colors = {
   silver: '#C9CED6',
   bronze: '#D49A6A',
 
-  overlay: 'rgba(4,4,8,0.62)',
+  overlay: 'rgba(4,4,5,0.62)',
 } as const;
+
+/** RGB triplets of the accent colours, for translucent tints. */
+const accentRgb = {
+  accent: '124,141,166',
+  accentLight: '169,183,204',
+  accentPale: '211,219,231',
+  /** Darker accent for solid fallbacks behind glass. */
+  accentFallback: '97,110,129',
+} as const;
+
+/** Translucent accent colour, e.g. `alpha('accent', 0.2)` → `rgba(124,141,166,0.2)`. */
+export function alpha(key: keyof typeof accentRgb, opacity: number): string {
+  return `rgba(${accentRgb[key]},${opacity})`;
+}
 
 /** Adaptive glass tints: different materials use different opacities on purpose. */
 export const glass = {
   /** Floating chrome (tab bar, toolbars): most translucent. */
-  chrome: { tint: 'rgba(28,28,38,0.52)', fallback: 'rgba(24,24,33,0.94)', blur: 28 },
+  chrome: { tint: 'rgba(28,28,31,0.52)', fallback: 'rgba(24,24,27,0.94)', blur: 28 },
   /** Interactive controls (buttons, segmented). */
-  control: { tint: 'rgba(255,255,255,0.07)', fallback: 'rgba(38,38,50,0.96)', blur: 20 },
-  /** Panels (sheets, modals, AI panels): denser for readability. */
-  panel: { tint: 'rgba(22,22,30,0.74)', fallback: 'rgba(22,22,30,0.98)', blur: 36 },
-  /** Accent glass: violet-tinted, used for the active capsule / primary CTA. */
-  accent: { tint: 'rgba(121,85,233,0.34)', fallback: 'rgba(92,64,190,0.96)', blur: 22 },
+  control: { tint: 'rgba(255,255,255,0.07)', fallback: 'rgba(38,38,43,0.96)', blur: 20 },
+  /** Panels (sheets, modals): denser for readability. */
+  panel: { tint: 'rgba(22,22,25,0.74)', fallback: 'rgba(22,22,25,0.98)', blur: 36 },
+  /** Accent glass: accent-tinted, used for the active capsule / primary CTA. */
+  accent: { tint: alpha('accent', 0.34), fallback: alpha('accentFallback', 0.96), blur: 22 },
 } as const;
 
 export type GlassMaterial = keyof typeof glass;
@@ -119,7 +137,7 @@ export const layout = {
 export const periodColors: Record<string, string> = {
   ancient: '#C4A574',
   turkic: '#7DD3FC',
-  medieval: '#A78BFA',
+  medieval: '#A9B7CC',
   khanate: '#F0ABFC',
   empire: '#FCA5A5',
   soviet: '#FDBA74',

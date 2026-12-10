@@ -77,7 +77,7 @@ export default function Profile() {
           {profile?.city ? ` · ${profile.city}` : ''}
         </Text>
         <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md, flexWrap: 'wrap', justifyContent: 'center' }}>
-          {group ? <Chip label={group.name} tone="violet" size="sm" /> : <Chip label="Топсыз" tone="muted" size="sm" />}
+          {group ? <Chip label={group.name} tone="accent" size="sm" /> : <Chip label="Топсыз" tone="muted" size="sm" />}
           <DemoBadge label="Демо профиль" />
         </View>
       </GlassCard>

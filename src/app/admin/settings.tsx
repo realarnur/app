@@ -26,14 +26,14 @@ export default function AdminSettings() {
       <SectionHeader title="Сабақтарды ашу ережелері" style={{ marginTop: 0 }} />
       <GlassCard>
         <Row gap={spacing.sm}>
-          <Lock size={18} color="#C4B5FD" />
+          <Lock size={18} color="#D3DBE7" />
           <Text variant="callout" weight="600">
             Әдепкі өту шегі (міндетті тест)
           </Text>
         </Row>
         <Row wrap style={{ marginTop: spacing.sm }}>
           {[60, 70, 75, 80, 85, 90].map((v) => (
-            <Chip key={v} size="sm" label={`${v}%`} selected={s.unlockRules.defaultPassingScore === v} tone={s.unlockRules.defaultPassingScore === v ? 'violet' : 'neutral'} onPress={() => s.setUnlockRules({ defaultPassingScore: v })} />
+            <Chip key={v} size="sm" label={`${v}%`} selected={s.unlockRules.defaultPassingScore === v} tone={s.unlockRules.defaultPassingScore === v ? 'accent' : 'neutral'} onPress={() => s.setUnlockRules({ defaultPassingScore: v })} />
           ))}
         </Row>
         <ToggleRow title="Алдыңғы сабақты аяқтау міндетті" value={s.unlockRules.requirePrevious} onChange={(v) => s.setUnlockRules({ requirePrevious: v })} />
@@ -44,7 +44,7 @@ export default function AdminSettings() {
       <SectionHeader title="Рейтинг формуласы" />
       <GlassCard>
         <Row gap={spacing.sm}>
-          <Scale size={18} color="#C4B5FD" />
+          <Scale size={18} color="#D3DBE7" />
           <Text variant="callout" weight="600">
             Салмақтар (автоматты түрде 100%-ға келтіріледі)
           </Text>
@@ -62,7 +62,7 @@ export default function AdminSettings() {
             </Text>
             <Row wrap style={{ marginTop: spacing.xs }}>
               {STEPS.map((v) => (
-                <Chip key={v} size="sm" label={`${Math.round(v * 100)}`} selected={Math.abs(w[key] - v) < 0.001} tone={Math.abs(w[key] - v) < 0.001 ? 'violet' : 'neutral'} onPress={() => s.setRatingWeights({ ...w, [key]: v })} />
+                <Chip key={v} size="sm" label={`${Math.round(v * 100)}`} selected={Math.abs(w[key] - v) < 0.001} tone={Math.abs(w[key] - v) < 0.001 ? 'accent' : 'neutral'} onPress={() => s.setRatingWeights({ ...w, [key]: v })} />
               ))}
             </Row>
           </View>
@@ -73,14 +73,14 @@ export default function AdminSettings() {
       <SectionHeader title="Сертификат ережелері" />
       <GlassCard>
         <Row gap={spacing.sm}>
-          <Award size={18} color="#C4B5FD" />
+          <Award size={18} color="#D3DBE7" />
           <Text variant="callout" weight="600">
             Курсты аяқтау шегі
           </Text>
         </Row>
         <Row wrap style={{ marginTop: spacing.sm }}>
           {[80, 90, 100].map((v) => (
-            <Chip key={v} size="sm" label={`${v}%`} selected={s.certRules.minCompletion === v} tone={s.certRules.minCompletion === v ? 'violet' : 'neutral'} onPress={() => s.setCertRules({ minCompletion: v })} />
+            <Chip key={v} size="sm" label={`${v}%`} selected={s.certRules.minCompletion === v} tone={s.certRules.minCompletion === v ? 'accent' : 'neutral'} onPress={() => s.setCertRules({ minCompletion: v })} />
           ))}
         </Row>
         <Text variant="callout" weight="600" style={{ marginTop: spacing.md }}>
@@ -88,7 +88,7 @@ export default function AdminSettings() {
         </Text>
         <Row wrap style={{ marginTop: spacing.sm }}>
           {[60, 70, 80].map((v) => (
-            <Chip key={v} size="sm" label={`${v}%`} selected={s.certRules.minFinalScore === v} tone={s.certRules.minFinalScore === v ? 'violet' : 'neutral'} onPress={() => s.setCertRules({ minFinalScore: v })} />
+            <Chip key={v} size="sm" label={`${v}%`} selected={s.certRules.minFinalScore === v} tone={s.certRules.minFinalScore === v ? 'accent' : 'neutral'} onPress={() => s.setCertRules({ minFinalScore: v })} />
           ))}
         </Row>
       </GlassCard>

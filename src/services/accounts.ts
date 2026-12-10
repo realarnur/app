@@ -4,7 +4,7 @@ import { toE164 } from '@/domain/phone';
 import { nowMs, useCommunity } from '@/store';
 import type { ID, User } from '@/types/models';
 
-const AVATAR_COLORS = ['#A78BFA', '#7DD3FC', '#F0ABFC', '#6EE7B7', '#FCA5A5', '#FDBA74'];
+const AVATAR_COLORS = ['#A9B7CC', '#7DD3FC', '#F0ABFC', '#6EE7B7', '#FCA5A5', '#FDBA74'];
 
 export function createStudentAccount(opts: { phone?: string | null; fullName?: string }): ID {
   const id = uid('u');

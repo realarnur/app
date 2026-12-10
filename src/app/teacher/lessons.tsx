@@ -45,7 +45,7 @@ export default function LessonPublishing() {
   return (
     <Screen title="Сабақтарды басқару" width="wide">
       <Notice
-        tone="violet"
+        tone="accent"
         text={`Келесі сабақ ашылуы үшін: алдыңғы сабақ аяқталуы, міндетті тесттен кемінде ${rules.defaultPassingScore}% жиналуы және мұғалім белгілеген ашылу уақыты келуі керек.`}
       />
       {[...modules]
@@ -103,7 +103,7 @@ export default function LessonPublishing() {
                               size="sm"
                               label={n === null ? `Әдепкі (${rules.defaultPassingScore}%)` : `${n}%`}
                               selected={l.passingScore === n}
-                              tone={l.passingScore === n ? 'violet' : 'neutral'}
+                              tone={l.passingScore === n ? 'accent' : 'neutral'}
                               onPress={() => patch(l.id, { passingScore: n })}
                             />
                           ))}

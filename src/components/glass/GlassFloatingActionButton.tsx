@@ -3,7 +3,7 @@ import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { haptic } from '@/services/haptics';
-import { radius, spacing, tabBar } from '@/theme/tokens';
+import { alpha, radius, spacing, tabBar } from '@/theme/tokens';
 import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
 import { GlassView } from './GlassView';
@@ -50,7 +50,7 @@ export function GlassFloatingActionButton({ icon: Icon, label, extended, onPress
 
 const styles = StyleSheet.create({
   host: { position: 'absolute', right: spacing.xl },
-  shadow: { borderRadius: radius.pill, boxShadow: '0px 10px 28px rgba(121,85,233,0.45)' },
+  shadow: { borderRadius: radius.pill, boxShadow: `0px 10px 28px ${alpha('accent', 0.45)}` },
   fab: { width: 58, height: 58, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: spacing.sm },
   extended: { width: 'auto', minWidth: 58, paddingHorizontal: spacing.xl },
 });

@@ -11,7 +11,7 @@ import { useNow } from '@/hooks/useNow';
 import { useLeaderboard } from '@/hooks/useStudent';
 import { useCommunity, useCurrentUserId, useSettings, useStudentProfile } from '@/store';
 import { useReduceMotion } from '@/theme/a11y';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { alpha, colors, radius, spacing } from '@/theme/tokens';
 import type { LeaderboardEntry } from '@/types/models';
 
 const MEDAL = ['#FCD34D', '#D4D4D8', '#D6A26B'];
@@ -52,9 +52,9 @@ export default function Ranking() {
         onChange={setPeriod}
       />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingVertical: spacing.md }}>
-        <Chip label="Барлық топтар" icon={Users} selected={group === 'all'} tone={group === 'all' ? 'violet' : 'neutral'} onPress={() => setGroup('all')} />
+        <Chip label="Барлық топтар" icon={Users} selected={group === 'all'} tone={group === 'all' ? 'accent' : 'neutral'} onPress={() => setGroup('all')} />
         {groups.map((g) => (
-          <Chip key={g.id} label={g.id === profile?.groupId ? `${g.name} (менің)` : g.name} selected={group === g.id} tone={group === g.id ? 'violet' : 'neutral'} onPress={() => setGroup(g.id)} />
+          <Chip key={g.id} label={g.id === profile?.groupId ? `${g.name} (менің)` : g.name} selected={group === g.id} tone={group === g.id ? 'accent' : 'neutral'} onPress={() => setGroup(g.id)} />
         ))}
       </ScrollView>
 
@@ -70,7 +70,7 @@ export default function Ranking() {
                 {list.length} оқушының ішінде · {me.total} ұпай
               </Text>
             </View>
-            <Medal size={28} color={colors.lavender} />
+            <Medal size={28} color={colors.accentPale} />
           </Row>
         </GlassCard>
       ) : null}
@@ -186,8 +186,8 @@ export default function Ranking() {
 function FormulaRow({ title, weight, text }: { title: string; weight: number; text: string }) {
   return (
     <Row gap={spacing.md}>
-      <View style={{ width: 54, height: 40, borderRadius: radius.sm, backgroundColor: 'rgba(121,85,233,0.22)', alignItems: 'center', justifyContent: 'center' }}>
-        <Text variant="callout" weight="700" tone="lavender">
+      <View style={{ width: 54, height: 40, borderRadius: radius.sm, backgroundColor: alpha('accent', 0.22), alignItems: 'center', justifyContent: 'center' }}>
+        <Text variant="callout" weight="700" tone="accentPale">
           {Math.round(weight * 100)}%
         </Text>
       </View>

@@ -59,7 +59,7 @@ export default function SearchScreen() {
       />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingVertical: spacing.md }}>
         {CATS.map((c) => (
-          <Chip key={c.key} label={c.label} icon={c.icon} selected={cats.includes(c.key)} tone={cats.includes(c.key) ? 'violet' : 'neutral'} onPress={() => toggleCat(c.key)} />
+          <Chip key={c.key} label={c.label} icon={c.icon} selected={cats.includes(c.key)} tone={cats.includes(c.key) ? 'accent' : 'neutral'} onPress={() => toggleCat(c.key)} />
         ))}
       </ScrollView>
 
@@ -94,7 +94,7 @@ export default function SearchScreen() {
               <SectionHeader title={`${g.label} · ${g.items.length}`} />
               <GlassCard padding={spacing.sm}>
                 {g.items.slice(0, 12).map((r) => (
-                  <ListRow key={r.category + r.id} title={r.title} subtitle={r.subtitle} icon={g.icon} iconColor={colors.lavender} chevron onPress={() => open(r)} />
+                  <ListRow key={r.category + r.id} title={r.title} subtitle={r.subtitle} icon={g.icon} iconColor={colors.accentPale} chevron onPress={() => open(r)} />
                 ))}
               </GlassCard>
             </View>

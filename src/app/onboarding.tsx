@@ -10,7 +10,7 @@ import { ModuleCover } from '@/components/illustrations/ModuleCover';
 import { AmbientBackground } from '@/components/ui/AmbientBackground';
 import { Text } from '@/components/ui/Text';
 import { useSession } from '@/store';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { alpha, colors, radius, spacing } from '@/theme/tokens';
 
 const pages = [
   {
@@ -79,7 +79,7 @@ export default function Onboarding() {
                 {page === i ? (
                   <Animated.View entering={FadeInDown.duration(380)}>
                     <View style={styles.iconBubble}>
-                      <Icon size={22} color={colors.lavender} />
+                      <Icon size={22} color={colors.accentPale} />
                     </View>
                     <Text variant="title" style={{ marginTop: spacing.lg }}>
                       {p.title}
@@ -122,12 +122,12 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(121,85,233,0.22)',
+    backgroundColor: alpha('accent', 0.22),
     borderWidth: 1,
-    borderColor: 'rgba(167,139,250,0.35)',
+    borderColor: alpha('accentLight', 0.35),
   },
   footer: { paddingHorizontal: spacing.xxl, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', maxWidth: 520, width: '100%', alignSelf: 'center' },
   dots: { flexDirection: 'row', gap: 8 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.2)' },
-  dotActive: { width: 26, backgroundColor: colors.violetLiquid },
+  dotActive: { width: 26, backgroundColor: colors.accentLight },
 });

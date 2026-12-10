@@ -35,7 +35,7 @@ export default function Mistakes() {
     <Screen title="Қатемен жұмыс">
       <GlassCard variant="glass" style={{ marginBottom: spacing.lg }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-          <RefreshCcw size={24} color="#C4B5FD" />
+          <RefreshCcw size={24} color="#D3DBE7" />
           <View style={{ flex: 1 }}>
             <Text variant="h3">{openCount} түзетілмеген қате</Text>
             <Text variant="caption" tone="secondary">

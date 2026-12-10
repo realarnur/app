@@ -115,7 +115,7 @@ export default function LiveEdit() {
           </Text>
           <Row wrap>
             {groups.map((g) => (
-              <Chip key={g.id} label={g.name} selected={groupId === g.id} tone={groupId === g.id ? 'violet' : 'neutral'} onPress={() => setValue('groupId', g.id, { shouldValidate: true })} />
+              <Chip key={g.id} label={g.name} selected={groupId === g.id} tone={groupId === g.id ? 'accent' : 'neutral'} onPress={() => setValue('groupId', g.id, { shouldValidate: true })} />
             ))}
           </Row>
         </View>
@@ -126,7 +126,7 @@ export default function LiveEdit() {
           </Text>
           <Row wrap>
             {[30, 45, 60, 90, 120].map((n) => (
-              <Chip key={n} label={`${n} мин`} selected={duration === n} tone={duration === n ? 'violet' : 'neutral'} onPress={() => setValue('durationMin', n)} />
+              <Chip key={n} label={`${n} мин`} selected={duration === n} tone={duration === n ? 'accent' : 'neutral'} onPress={() => setValue('durationMin', n)} />
             ))}
           </Row>
         </View>

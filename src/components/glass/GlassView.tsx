@@ -14,7 +14,7 @@ import { GlassView as NativeGlassView, isGlassEffectAPIAvailable } from 'expo-gl
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
-import { colors, glass, type GlassMaterial } from '@/theme/tokens';
+import { alpha, colors, glass, type GlassMaterial } from '@/theme/tokens';
 import { useReduceTransparency } from '@/theme/a11y';
 
 export type GlassMode = 'native' | 'blur' | 'backdrop' | 'layered' | 'solid';
@@ -84,7 +84,7 @@ export function GlassView({
     return (
       <NativeGlassView
         glassEffectStyle="regular"
-        tintColor={tint ?? (material === 'accent' ? 'rgba(121,85,233,0.45)' : undefined)}
+        tintColor={tint ?? (material === 'accent' ? alpha('accent', 0.45) : undefined)}
         colorScheme="dark"
         isInteractive={interactive}
         style={[shape, style]}
@@ -145,11 +145,11 @@ export function GlassView({
 function layeredTint(material: GlassMaterial): string {
   switch (material) {
     case 'chrome':
-      return 'rgba(30,30,40,0.90)';
+      return 'rgba(30,30,33,0.90)';
     case 'panel':
-      return 'rgba(24,24,32,0.96)';
+      return 'rgba(24,24,27,0.96)';
     default:
-      return 'rgba(46,46,60,0.78)';
+      return 'rgba(46,46,52,0.78)';
   }
 }
 

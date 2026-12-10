@@ -173,7 +173,7 @@ export function QuestionEditor({
       <SectionHeader title="Тақырып" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.xs }}>
         {modules.map((m) => (
-          <Chip key={m.id} size="sm" label={`${m.order}. ${m.title}`} selected={moduleId === m.id} tone={moduleId === m.id ? 'violet' : 'neutral'} onPress={() => setValue('moduleId', m.id)} />
+          <Chip key={m.id} size="sm" label={`${m.order}. ${m.title}`} selected={moduleId === m.id} tone={moduleId === m.id ? 'accent' : 'neutral'} onPress={() => setValue('moduleId', m.id)} />
         ))}
       </ScrollView>
       <View style={{ marginTop: spacing.md }}>
@@ -184,13 +184,13 @@ export function QuestionEditor({
           Күрделілігі:
         </Text>
         {[1, 2, 3].map((d) => (
-          <Chip key={d} size="sm" label={['Жеңіл', 'Орташа', 'Күрделі'][d - 1]} selected={difficulty === d} tone={difficulty === d ? 'violet' : 'neutral'} onPress={() => setValue('difficulty', d)} />
+          <Chip key={d} size="sm" label={['Жеңіл', 'Орташа', 'Күрделі'][d - 1]} selected={difficulty === d} tone={difficulty === d ? 'accent' : 'neutral'} onPress={() => setValue('difficulty', d)} />
         ))}
         <Text variant="caption" tone="secondary" weight="600" style={{ marginLeft: spacing.md }}>
           Ұпай:
         </Text>
         {[1, 2, 3].map((p) => (
-          <Chip key={p} size="sm" label={`${p}`} selected={points === p} tone={points === p ? 'violet' : 'neutral'} onPress={() => setValue('points', p)} />
+          <Chip key={p} size="sm" label={`${p}`} selected={points === p} tone={points === p ? 'accent' : 'neutral'} onPress={() => setValue('points', p)} />
         ))}
       </Row>
 
@@ -256,7 +256,7 @@ export function QuestionEditor({
           <View style={{ gap: spacing.sm }}>
             {order.fields.map((f, i) => (
               <Row key={f.key} gap={spacing.sm}>
-                <Text variant="callout" weight="700" tone="lavender" style={{ width: 20 }}>
+                <Text variant="callout" weight="700" tone="accentPale" style={{ width: 20 }}>
                   {i + 1}
                 </Text>
                 <View style={{ flex: 1 }}>

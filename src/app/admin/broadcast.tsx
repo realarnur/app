@@ -61,10 +61,10 @@ export default function Broadcast() {
         </Text>
         <Row wrap>
           {AUDIENCES.map((a) => (
-            <Chip key={a.key} label={a.label} selected={audience === a.key} tone={audience === a.key ? 'violet' : 'neutral'} onPress={() => setValue('audience', a.key)} />
+            <Chip key={a.key} label={a.label} selected={audience === a.key} tone={audience === a.key ? 'accent' : 'neutral'} onPress={() => setValue('audience', a.key)} />
           ))}
           {groups.map((g) => (
-            <Chip key={g.id} label={g.name} selected={audience === g.id} tone={audience === g.id ? 'violet' : 'neutral'} onPress={() => setValue('audience', g.id)} />
+            <Chip key={g.id} label={g.name} selected={audience === g.id} tone={audience === g.id ? 'accent' : 'neutral'} onPress={() => setValue('audience', g.id)} />
           ))}
         </Row>
         <View style={{ gap: spacing.md, marginTop: spacing.lg }}>

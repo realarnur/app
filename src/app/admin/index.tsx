@@ -29,7 +29,7 @@ export default function AdminHome() {
           <Grid columns={2} gap={spacing.sm}>
             {ADMIN_NAV.slice(1).map((n) => (
               <GlassCard key={n.href} padding={spacing.md} onPress={() => router.push(n.href as never)} accessibilityLabel={n.title}>
-                <n.icon size={20} color={colors.lavender} />
+                <n.icon size={20} color={colors.accentPale} />
                 <Text variant="caption" weight="700" style={{ marginTop: spacing.sm }}>
                   {n.title}
                 </Text>

@@ -48,12 +48,12 @@ export default function Schedule() {
           const sel = d === day;
           return (
             <PressableScale key={d} onPress={() => setDay(d)} accessibilityRole="button" accessibilityLabel={`${p.day}-күн${has ? ', сабақ бар' : ''}`}>
-              <View style={[dayStyle, sel && activeDay, d === today && !sel && { borderColor: colors.violetLiquid }]}>
+              <View style={[dayStyle, sel && activeDay, d === today && !sel && { borderColor: colors.accentLight }]}>
                 <Text variant="micro" tone={sel ? 'primary' : 'muted'}>
                   {WEEKDAYS_SHORT_KK[p.weekday].toUpperCase()}
                 </Text>
                 <Text variant="h3">{p.day}</Text>
-                <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: 2, backgroundColor: has ? colors.violetLiquid : 'transparent' }} />
+                <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: 2, backgroundColor: has ? colors.accentLight : 'transparent' }} />
               </View>
             </PressableScale>
           );
@@ -88,4 +88,4 @@ const dayStyle = {
   borderWidth: 1,
   borderColor: colors.glassBorder,
 };
-const activeDay = { backgroundColor: colors.violet, borderColor: 'rgba(255,255,255,0.25)' };
+const activeDay = { backgroundColor: colors.accent, borderColor: 'rgba(255,255,255,0.25)' };

@@ -7,19 +7,20 @@ import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 import { formatDate } from '@/domain/time';
 import type { Certificate, Lesson, Module } from '@/types/models';
+import { alpha } from '@/theme/tokens';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const baseCss = `
   @page { margin: 18mm 16mm; }
-  body { font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; color: #15151D; line-height: 1.55; font-size: 12pt; }
-  h1 { font-size: 22pt; margin: 0 0 4pt; color: #2b1d6b; }
-  h2 { font-size: 14pt; margin: 18pt 0 6pt; color: #4C2FB8; border-bottom: 1px solid #ddd; padding-bottom: 3pt; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; color: #17171A; line-height: 1.55; font-size: 12pt; }
+  h1 { font-size: 22pt; margin: 0 0 4pt; color: #2F3846; }
+  h2 { font-size: 14pt; margin: 18pt 0 6pt; color: #4A5870; border-bottom: 1px solid #ddd; padding-bottom: 3pt; }
   .meta { color: #666; font-size: 10pt; margin-bottom: 12pt; }
-  .fact { background: #f2eefe; border-left: 3px solid #7955E9; padding: 6pt 9pt; margin: 6pt 0; }
+  .fact { background: #F8FAFB; border-left: 3px solid #7C8DA6; padding: 6pt 9pt; margin: 6pt 0; }
   table { border-collapse: collapse; width: 100%; }
   td { border-bottom: 1px solid #eee; padding: 4pt 6pt; vertical-align: top; }
-  td.y { font-weight: 700; width: 22%; color: #4C2FB8; }
+  td.y { font-weight: 700; width: 22%; color: #4A5870; }
   .foot { margin-top: 24pt; font-size: 9pt; color: #888; }
 `;
 
@@ -53,9 +54,9 @@ export function certificateHtml(c: Certificate): string {
   return `<!doctype html><html lang="kk"><head><meta charset="utf-8"><title>Сертификат ${esc(c.number)}</title><style>
   @page { size: A4 landscape; margin: 0; }
   body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-  .wrap { box-sizing: border-box; width: 297mm; height: 210mm; padding: 18mm; background: linear-gradient(135deg, #0f0b1f, #1d1340 60%, #2a1a5e); color: #F5F5F7; position: relative; }
-  .frame { border: 2px solid rgba(196,181,253,.6); border-radius: 18px; height: 100%; box-sizing: border-box; padding: 16mm; text-align: center; }
-  .brand { letter-spacing: 6px; color: #C4B5FD; font-weight: 800; font-size: 20pt; }
+  .wrap { box-sizing: border-box; width: 297mm; height: 210mm; padding: 18mm; background: linear-gradient(135deg, #0e0f12, #1a1d23 60%, #272d37); color: #F5F5F7; position: relative; }
+  .frame { border: 2px solid ${alpha('accentPale', 0.6)}; border-radius: 18px; height: 100%; box-sizing: border-box; padding: 16mm; text-align: center; }
+  .brand { letter-spacing: 6px; color: #D3DBE7; font-weight: 800; font-size: 20pt; }
   h1 { font-size: 34pt; margin: 14mm 0 4mm; }
   .name { font-size: 28pt; font-weight: 700; color: #fff; margin: 6mm 0; }
   .muted { color: #A1A1AA; font-size: 12pt; }

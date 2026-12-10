@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { haptic } from '@/services/haptics';
-import { colors, radius, spacing, touch } from '@/theme/tokens';
+import { alpha, colors, radius, spacing, touch } from '@/theme/tokens';
 import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
 import { GlassView } from './GlassView';
@@ -43,7 +43,7 @@ export function GlassButton({
   testID,
 }: GlassButtonProps) {
   const h = heights[size];
-  const fg = variant === 'primary' || variant === 'danger' || variant === 'success' ? '#FFFFFF' : variant === 'ghost' ? colors.lavender : colors.text;
+  const fg = variant === 'primary' || variant === 'danger' || variant === 'success' ? '#FFFFFF' : variant === 'ghost' ? colors.accentPale : colors.text;
   const iconSize = size === 'sm' ? 16 : 18;
   const content = (
     <View style={[styles.row, { height: h, paddingHorizontal: size === 'sm' ? spacing.md : spacing.xl }]}>
@@ -64,7 +64,7 @@ export function GlassButton({
   let surface: React.ReactNode;
   if (variant === 'primary' || variant === 'danger' || variant === 'success') {
     const grad: [string, string] =
-      variant === 'primary' ? ['#8B6CF0', '#6340D8'] : variant === 'danger' ? ['#F87171', '#DC4C4C'] : ['#34D399', '#16A37A'];
+      variant === 'primary' ? ['#6F819C', '#4E5E77'] : variant === 'danger' ? ['#F87171', '#DC4C4C'] : ['#34D399', '#16A37A'];
     surface = (
       <View style={[styles.shadow, { borderRadius: radius.pill }]}>
       <View style={[styles.pill, { borderRadius: radius.pill }]}>
@@ -111,7 +111,7 @@ export function GlassButton({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  shadow: { boxShadow: '0px 8px 22px rgba(121,85,233,0.38)' },
+  shadow: { boxShadow: `0px 8px 22px ${alpha('accent', 0.38)}` },
   pill: { overflow: 'hidden' },
   primaryEdge: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)' },
 });

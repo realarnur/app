@@ -22,7 +22,7 @@ function DateList({ dates }: { dates: KeyDate[] }) {
     <View style={{ gap: 2 }}>
       {dates.map((d, i) => (
         <View key={`${d.year}-${i}`} style={styles.dateRow}>
-          <Text variant="callout" weight="700" tone="lavender" style={{ width: 110 }}>
+          <Text variant="callout" weight="700" tone="accentPale" style={{ width: 110 }}>
             {d.year}
           </Text>
           <Text variant="callout" style={{ flex: 1 }}>
@@ -117,7 +117,7 @@ export function TheoryView({ lesson, read, onRead }: { lesson: Lesson; read: boo
               <View key={t.id}>
                 {i ? <Divider /> : null}
                 <View style={{ paddingVertical: spacing.sm }}>
-                  <Text variant="callout" weight="700" tone="lavender">
+                  <Text variant="callout" weight="700" tone="accentPale">
                     {t.term}
                   </Text>
                   <Text variant="callout" tone="secondary" style={{ marginTop: 2 }}>
@@ -157,7 +157,7 @@ export function SummaryView({ lesson, read, onRead }: { lesson: Lesson; read: bo
   return (
     <Animated.View entering={FadeIn.duration(220)}>
       <GlassCard variant="solid">
-        <Text variant="micro" tone="lavender">
+        <Text variant="micro" tone="accentPale">
           НЕГІЗГІ ТҮЙІНДЕР
         </Text>
         {s.essentials.map((e, i) => (
@@ -183,7 +183,7 @@ export function SummaryView({ lesson, read, onRead }: { lesson: Lesson; read: bo
           <GlassCard variant="solid">
             {s.events.map((e, i) => (
               <View key={i} style={styles.bullet}>
-                <Text variant="caption" tone="lavender" weight="700" style={{ width: 18 }}>
+                <Text variant="caption" tone="accentPale" weight="700" style={{ width: 18 }}>
                   {i + 1}
                 </Text>
                 <Text variant="callout" style={{ flex: 1 }}>
@@ -205,8 +205,8 @@ export function SummaryView({ lesson, read, onRead }: { lesson: Lesson; read: bo
                 </Text>
                 <Text variant="callout">{c.cause}</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginVertical: 6 }}>
-                  <ArrowRight size={14} color={colors.violetLiquid} />
-                  <Text variant="micro" tone="lavender">
+                  <ArrowRight size={14} color={colors.accentLight} />
+                  <Text variant="micro" tone="accentPale">
                     САЛДАР
                   </Text>
                 </View>
@@ -284,7 +284,7 @@ export function SlidesView({ lesson, onFinished }: { lesson: Lesson; onFinished:
         <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
           {lesson.slides.map((s, k) => (
             <PressableScale key={s.id} onPress={() => go(k)} accessibilityLabel={`${k + 1}-слайд`} hitSlop={6}>
-              <View style={[styles.slideDot, k === i && { width: 22, backgroundColor: colors.violetLiquid }]} />
+              <View style={[styles.slideDot, k === i && { width: 22, backgroundColor: colors.accentLight }]} />
             </PressableScale>
           ))}
         </View>
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(251,191,36,0.25)',
   },
   bullet: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start', marginTop: spacing.sm },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.violetLiquid, marginTop: 8 },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.accentLight, marginTop: 8 },
   personRow: {
     flexDirection: 'row',
     alignItems: 'center',

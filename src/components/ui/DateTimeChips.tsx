@@ -36,13 +36,13 @@ export function DateTimeChips({ label, value, onChange, now, days = 21, error }:
         {list.map((d) => {
           const p = toAlmaty(dayKeyToDate(d));
           const sel = d === curDay;
-          return <Chip key={d} label={`${d === today ? 'Бүгін' : WEEKDAYS_SHORT_KK[p.weekday]} ${p.day}`} selected={sel} tone={sel ? 'violet' : 'neutral'} size="sm" onPress={() => set(d, cur.hour, cur.minute)} />;
+          return <Chip key={d} label={`${d === today ? 'Бүгін' : WEEKDAYS_SHORT_KK[p.weekday]} ${p.day}`} selected={sel} tone={sel ? 'accent' : 'neutral'} size="sm" onPress={() => set(d, cur.hour, cur.minute)} />;
         })}
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.xs, marginTop: spacing.sm }}>
         {TIMES.map(([h, m]) => {
           const sel = cur.hour === h && cur.minute === m;
-          return <Chip key={`${h}:${m}`} label={`${h}:${String(m).padStart(2, '0')}`} selected={sel} tone={sel ? 'violet' : 'neutral'} size="sm" onPress={() => set(curDay, h, m)} />;
+          return <Chip key={`${h}:${m}`} label={`${h}:${String(m).padStart(2, '0')}`} selected={sel} tone={sel ? 'accent' : 'neutral'} size="sm" onPress={() => set(curDay, h, m)} />;
         })}
       </ScrollView>
       {error ? (

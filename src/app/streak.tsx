@@ -10,7 +10,7 @@ import { addDays, dayKey, dayKeyToDate, MONTHS_SHORT_KK, startOfWeek, toAlmaty, 
 import { useNow } from '@/hooks/useNow';
 import { useActivity, useStudentSummary } from '@/hooks/useStudent';
 import { useCurrentUserId, useSettings } from '@/store';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { alpha, colors, radius, spacing } from '@/theme/tokens';
 
 const MILESTONES = [3, 7, 14, 30, 60, 100];
 
@@ -91,9 +91,9 @@ export default function StreakScreen() {
                     borderRadius: radius.xs,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    backgroundColor: future ? 'transparent' : on ? (strong ? colors.violet : 'rgba(121,85,233,0.38)') : 'rgba(255,255,255,0.04)',
+                    backgroundColor: future ? 'transparent' : on ? (strong ? colors.accent : alpha('accent', 0.38)) : 'rgba(255,255,255,0.04)',
                     borderWidth: d === today ? 1.5 : 0,
-                    borderColor: colors.lavender,
+                    borderColor: colors.accentPale,
                   }}
                 >
                   <Text variant="micro" tone={future ? 'muted' : on ? 'primary' : 'secondary'} align="center">
@@ -105,8 +105,8 @@ export default function StreakScreen() {
           </View>
         ))}
         <Row style={{ marginTop: spacing.sm }} gap={spacing.md}>
-          <Legend color="rgba(121,85,233,0.38)" label="Белсенді" />
-          <Legend color={colors.violet} label={`Мақсат орындалды (${goal}+ мин)`} />
+          <Legend color={alpha('accent', 0.38)} label="Белсенді" />
+          <Legend color={colors.accent} label={`Мақсат орындалды (${goal}+ мин)`} />
         </Row>
       </GlassCard>
 

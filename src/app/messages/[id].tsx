@@ -62,7 +62,7 @@ export default function Chat() {
                 ) : null}
                 <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '82%' }}>
                   {!mine && conv.kind === 'group' ? (
-                    <Text variant="micro" tone="lavender" style={{ marginLeft: 12, marginBottom: 2 }}>
+                    <Text variant="micro" tone="accentPale" style={{ marginLeft: 12, marginBottom: 2 }}>
                       {sender?.fullName}
                     </Text>
                   ) : null}
@@ -73,7 +73,7 @@ export default function Chat() {
                       borderRadius: radius.lg,
                       borderBottomRightRadius: mine ? 6 : radius.lg,
                       borderBottomLeftRadius: mine ? radius.lg : 6,
-                      backgroundColor: mine ? colors.violet : colors.elevated,
+                      backgroundColor: mine ? colors.accent : colors.elevated,
                       borderWidth: mine ? 0 : 1,
                       borderColor: colors.border,
                     }}

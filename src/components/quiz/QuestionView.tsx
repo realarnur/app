@@ -10,7 +10,7 @@ import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { haptic } from '@/services/haptics';
 import { useContent } from '@/store';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { alpha, colors, radius, spacing } from '@/theme/tokens';
 import type { ID, Question, TestResponse } from '@/types/models';
 import { GlassIconButton } from '../glass/GlassIconButton';
 import { Illustration } from '../illustrations/Illustration';
@@ -48,14 +48,14 @@ export function QuestionView({ question: q, order, response, onChange, review, s
   return (
     <View>
       <View style={{ flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md, flexWrap: 'wrap' }}>
-        <Chip label={questionTypeLabel[q.type]} size="sm" tone="violet" />
+        <Chip label={questionTypeLabel[q.type]} size="sm" tone="accent" />
         <Chip label={['', 'Жеңіл', 'Орташа', 'Күрделі'][q.difficulty]} size="sm" tone="muted" />
         {q.points > 1 ? <Chip label={`${q.points} балл`} size="sm" tone="muted" /> : null}
       </View>
 
       {q.context ? (
         <View style={styles.context}>
-          <Text variant="micro" tone="lavender" style={{ marginBottom: 6 }}>
+          <Text variant="micro" tone="accentPale" style={{ marginBottom: 6 }}>
             ДЕРЕККӨЗ ҮЗІНДІСІ
           </Text>
           <Text variant="reading" style={{ fontStyle: 'italic' }}>
@@ -87,7 +87,7 @@ export function QuestionView({ question: q, order, response, onChange, review, s
 
       {showExplanation ? (
         <View style={styles.explanation}>
-          <Text variant="micro" tone="lavender" style={{ marginBottom: 4 }}>
+          <Text variant="micro" tone="accentPale" style={{ marginBottom: 4 }}>
             ТҮСІНДІРМЕ
           </Text>
           <Text variant="callout">{q.explanation}</Text>
@@ -128,8 +128,8 @@ function OptionsInput({ q, order, response, onChange, review }: Omit<QuestionVie
             bg = 'rgba(248,113,113,0.12)';
           }
         } else if (isSel) {
-          border = colors.violetLiquid;
-          bg = 'rgba(121,85,233,0.22)';
+          border = colors.accentLight;
+          bg = alpha('accent', 0.22);
         }
         return (
           <Pressable
@@ -146,7 +146,7 @@ function OptionsInput({ q, order, response, onChange, review }: Omit<QuestionVie
             style={({ pressed }) => [styles.option, { borderColor: border, backgroundColor: bg }, pressed && !review && { opacity: 0.85 }]}
             testID={`option-${i}`}
           >
-            <View style={[styles.letter, isSel && !review && { backgroundColor: colors.violet, borderColor: colors.violet }, multi && { borderRadius: 7 }]}>
+            <View style={[styles.letter, isSel && !review && { backgroundColor: colors.accent, borderColor: colors.accent }, multi && { borderRadius: 7 }]}>
               {review && isCorrect ? (
                 <Check size={14} color={colors.success} strokeWidth={3} />
               ) : review && isSel ? (
@@ -194,7 +194,7 @@ function MatchingInput({ q, order, response, onChange, review }: Omit<QuestionVi
             onPress={() => setActive(p.id)}
             style={[
               styles.matchRow,
-              isActive && { borderColor: colors.violetLiquid, backgroundColor: 'rgba(121,85,233,0.16)' },
+              isActive && { borderColor: colors.accentLight, backgroundColor: alpha('accent', 0.16) },
               review && { borderColor: ok ? colors.success : colors.error },
             ]}
             accessibilityRole="button"
@@ -203,7 +203,7 @@ function MatchingInput({ q, order, response, onChange, review }: Omit<QuestionVi
             <Text variant="callout" weight="600" style={{ flex: 1 }}>
               {i + 1}. {p.left}
             </Text>
-            <View style={[styles.matchSlot, chosenText && { borderStyle: 'solid', borderColor: 'rgba(167,139,250,0.5)' }]}>
+            <View style={[styles.matchSlot, chosenText && { borderStyle: 'solid', borderColor: alpha('accentLight', 0.5) }]}>
               <Text variant="caption" tone={chosenText ? 'primary' : 'muted'} numberOfLines={2}>
                 {chosenText ?? '— таңдаңыз —'}
               </Text>
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.card,
     borderLeftWidth: 3,
-    borderLeftColor: colors.violetLiquid,
+    borderLeftColor: colors.accentLight,
     marginBottom: spacing.lg,
   },
   option: {
@@ -341,9 +341,9 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     padding: spacing.lg,
     borderRadius: radius.md,
-    backgroundColor: 'rgba(121,85,233,0.12)',
+    backgroundColor: alpha('accent', 0.12),
     borderWidth: 1,
-    borderColor: 'rgba(167,139,250,0.3)',
+    borderColor: alpha('accentLight', 0.3),
   },
   matchRow: {
     flexDirection: 'row',
@@ -375,5 +375,5 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.12)',
     backgroundColor: 'rgba(255,255,255,0.04)',
   },
-  orderIdx: { width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(121,85,233,0.25)', alignItems: 'center', justifyContent: 'center' },
+  orderIdx: { width: 28, height: 28, borderRadius: 14, backgroundColor: alpha('accent', 0.25), alignItems: 'center', justifyContent: 'center' },
 });

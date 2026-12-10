@@ -21,7 +21,7 @@ export default function StateScreen() {
   return (
     <Screen title={state.name} largeTitle={false} headerRight={<BookmarkButton kind="state" refId={state.id} />}>
       <Text variant="title">{state.name}</Text>
-      <Text variant="callout" tone="lavender" style={{ marginTop: 4 }}>
+      <Text variant="callout" tone="accentPale" style={{ marginTop: 4 }}>
         {state.years}
       </Text>
       <Chip label={periodTitle(state.period)} size="sm" style={{ marginTop: spacing.md }} />

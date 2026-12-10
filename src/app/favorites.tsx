@@ -79,7 +79,7 @@ export default function Favorites() {
                   title={r.title}
                   subtitle={r.subtitle}
                   icon={META[g.kind].icon}
-                  iconColor={colors.lavender}
+                  iconColor={colors.accentPale}
                   onPress={() => router.push(r.route as never)}
                   right={<GlassIconButton icon={Trash2} label="Таңдаулылардан алу" size={34} onPress={() => toggle(userId, b.kind, b.refId)} />}
                 />

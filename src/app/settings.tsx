@@ -84,7 +84,7 @@ export default function SettingsScreen() {
           <SectionHeader title="Оқу" />
           <GlassCard>
             <Row gap={spacing.md}>
-              <Timer size={20} color="#C4B5FD" />
+              <Timer size={20} color="#D3DBE7" />
               <Text variant="callout" weight="600" style={{ flex: 1 }}>
                 Күнделікті мақсат
               </Text>
@@ -94,7 +94,7 @@ export default function SettingsScreen() {
             </Row>
             <Row wrap style={{ marginTop: spacing.md }}>
               {[10, 20, 30, 45, 60].map((m) => (
-                <Chip key={m} label={`${m} мин`} selected={s.dailyGoalMin === m} tone={s.dailyGoalMin === m ? 'violet' : 'neutral'} onPress={() => s.setDailyGoal(m)} />
+                <Chip key={m} label={`${m} мин`} selected={s.dailyGoalMin === m} tone={s.dailyGoalMin === m ? 'accent' : 'neutral'} onPress={() => s.setDailyGoal(m)} />
               ))}
             </Row>
             <Divider />
@@ -102,7 +102,7 @@ export default function SettingsScreen() {
             {!dailyOn ? (
               <Row wrap style={{ marginTop: spacing.xs }}>
                 {[8, 13, 17, 19, 21].map((h) => (
-                  <Chip key={h} size="sm" label={`${h}:00`} selected={studyHour === h} tone={studyHour === h ? 'violet' : 'neutral'} onPress={() => setStudyHour(h)} />
+                  <Chip key={h} size="sm" label={`${h}:00`} selected={studyHour === h} tone={studyHour === h ? 'accent' : 'neutral'} onPress={() => setStudyHour(h)} />
                 ))}
               </Row>
             ) : null}
@@ -121,7 +121,7 @@ export default function SettingsScreen() {
         </Text>
         <Row wrap style={{ marginTop: spacing.sm }}>
           {[5, 10, 15, 30, 60].map((m) => (
-            <Chip key={m} label={`${m} мин`} selected={s.notificationPrefs.reminderMinutes === m} tone={s.notificationPrefs.reminderMinutes === m ? 'violet' : 'neutral'} onPress={() => s.setNotificationPrefs({ reminderMinutes: m })} />
+            <Chip key={m} label={`${m} мин`} selected={s.notificationPrefs.reminderMinutes === m} tone={s.notificationPrefs.reminderMinutes === m ? 'accent' : 'neutral'} onPress={() => s.setNotificationPrefs({ reminderMinutes: m })} />
           ))}
         </Row>
       </GlassCard>
@@ -138,7 +138,7 @@ export default function SettingsScreen() {
       <SectionHeader title="Қолжетімділік" />
       <GlassCard>
         <Row gap={spacing.md} style={{ marginBottom: spacing.sm }}>
-          <Accessibility size={20} color="#C4B5FD" />
+          <Accessibility size={20} color="#D3DBE7" />
           <View style={{ flex: 1 }}>
             <Text variant="callout" weight="600">
               Қозғалысты азайту
@@ -150,7 +150,7 @@ export default function SettingsScreen() {
         </Row>
         {a11ySeg(s.reduceMotion, s.setReduceMotion)}
         <Row gap={spacing.md} style={{ marginTop: spacing.xl, marginBottom: spacing.sm }}>
-          <Contrast size={20} color="#C4B5FD" />
+          <Contrast size={20} color="#D3DBE7" />
           <View style={{ flex: 1 }}>
             <Text variant="callout" weight="600">
               Мөлдірлікті азайту

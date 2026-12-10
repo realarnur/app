@@ -38,7 +38,7 @@ export function PersonRow({ person }: { person: HistoricalPerson }) {
 export function EventRow({ event }: { event: HistoricalEvent }) {
   return (
     <GlassCard padding={spacing.md} onPress={() => router.push(`/encyclopedia/event/${event.id}`)} accessibilityLabel={`${event.dateLabel}: ${event.title}`}>
-      <Text variant="caption" tone="lavender" weight="700">
+      <Text variant="caption" tone="accentPale" weight="700">
         {event.dateLabel}
       </Text>
       <Text variant="callout" weight="600" style={{ marginTop: 2 }}>
@@ -57,7 +57,7 @@ export function ModuleLink({ moduleId }: { moduleId: string }) {
       <SectionHeader title="Курстағы тақырып" />
       <GlassCard padding={spacing.md} onPress={() => router.push(`/module/${mod.id}`)} accessibilityLabel={`Модуль: ${mod.title}`}>
         <Row gap={spacing.md}>
-          <BookOpen size={20} color={colors.lavender} />
+          <BookOpen size={20} color={colors.accentPale} />
           <View style={{ flex: 1 }}>
             <Text variant="micro" tone="muted">
               {mod.order}-МОДУЛЬ

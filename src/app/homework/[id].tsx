@@ -102,7 +102,7 @@ export default function HomeworkDetail() {
               <Text variant="hero" tone="success">
                 {sub.grade}/{hw.maxGrade}
               </Text>
-              <MessageSquareQuote size={28} color={colors.lavender} />
+              <MessageSquareQuote size={28} color={colors.accentPale} />
             </Row>
             {sub.feedback ? (
               <Text variant="body" style={{ marginTop: spacing.sm }}>
@@ -140,7 +140,7 @@ export default function HomeworkDetail() {
           />
           {attachment ? (
             <Row>
-              <Chip label={attachment} icon={Paperclip} tone="violet" />
+              <Chip label={attachment} icon={Paperclip} tone="accent" />
               <Chip label="Алып тастау" icon={X} tone="muted" size="sm" onPress={() => setValue('attachmentName', null)} />
             </Row>
           ) : (

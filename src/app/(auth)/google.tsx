@@ -37,7 +37,7 @@ export default function GoogleSim() {
       </View>
       <GlassCard variant="glass">
         <ListRow
-          left={<Avatar name="Аружан Серікова" color="#A78BFA" />}
+          left={<Avatar name="Аружан Серікова" color="#A9B7CC" />}
           title="Аружан Серікова"
           subtitle="aruzhan.demo@example.com · бар демо-профиль"
           onPress={() => pick(true)}
@@ -47,7 +47,7 @@ export default function GoogleSim() {
       </GlassCard>
       {busy ? (
         <View style={{ alignItems: 'center', marginTop: spacing.xl, gap: spacing.sm }}>
-          <ActivityIndicator color={colors.violetLiquid} />
+          <ActivityIndicator color={colors.accentLight} />
           <Text variant="caption" tone="secondary">
             Кіру симуляциясы…
           </Text>

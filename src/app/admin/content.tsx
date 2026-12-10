@@ -105,7 +105,7 @@ export default function AdminContent() {
           <>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.xs, paddingBottom: spacing.md }}>
               {maps.map((m) => (
-                <Chip key={m.id} size="sm" label={m.title} selected={mapId === m.id} tone={mapId === m.id ? 'violet' : 'neutral'} onPress={() => setMapId(m.id)} />
+                <Chip key={m.id} size="sm" label={m.title} selected={mapId === m.id} tone={mapId === m.id ? 'accent' : 'neutral'} onPress={() => setMapId(m.id)} />
               ))}
             </ScrollView>
             {map ? (
@@ -139,7 +139,7 @@ function ModuleChips({ value, onChange }: { value: string; onChange: (id: string
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.xs }}>
       {modules.map((m) => (
-        <Chip key={m.id} size="sm" label={`${m.order}. ${m.title}`} selected={value === m.id} tone={value === m.id ? 'violet' : 'neutral'} onPress={() => onChange(m.id)} />
+        <Chip key={m.id} size="sm" label={`${m.order}. ${m.title}`} selected={value === m.id} tone={value === m.id ? 'accent' : 'neutral'} onPress={() => onChange(m.id)} />
       ))}
     </ScrollView>
   );
@@ -205,7 +205,7 @@ function PersonFormView({ existing, onDone }: { existing?: HistoricalPerson; onD
       <Controller control={control} name="name" render={({ field }) => <TextField label="Есімі" value={field.value} onChangeText={field.onChange} error={e.name?.message} />} />
       <Row wrap>
         {(Object.keys(personKindLabel) as PersonKind[]).map((k) => (
-          <Chip key={k} size="sm" label={personKindLabel[k]} selected={kind === k} tone={kind === k ? 'violet' : 'neutral'} onPress={() => setValue('kind', k)} />
+          <Chip key={k} size="sm" label={personKindLabel[k]} selected={kind === k} tone={kind === k ? 'accent' : 'neutral'} onPress={() => setValue('kind', k)} />
         ))}
       </Row>
       <Controller control={control} name="years" render={({ field }) => <TextField label="Өмір жылдары" value={field.value} onChangeText={field.onChange} error={e.years?.message} placeholder="1711–1781" />} />
@@ -280,7 +280,7 @@ function EventFormView({ existing, onDone }: { existing?: HistoricalEvent; onDon
       <Controller control={control} name="title" render={({ field }) => <TextField label="Атауы" value={field.value} onChangeText={field.onChange} error={e.title?.message} />} />
       <Row wrap>
         {PERIODS.map((p) => (
-          <Chip key={p.id} size="sm" label={p.title} selected={period === p.id} tone={period === p.id ? 'violet' : 'neutral'} onPress={() => setValue('period', p.id)} />
+          <Chip key={p.id} size="sm" label={p.title} selected={period === p.id} tone={period === p.id ? 'accent' : 'neutral'} onPress={() => setValue('period', p.id)} />
         ))}
       </Row>
       <Controller control={control} name="moduleId" render={({ field }) => <ModuleChips value={field.value} onChange={field.onChange} />} />
@@ -333,7 +333,7 @@ function MarkerFormView({ existing, mapId, onDone }: { existing?: MapMarker; map
       <Controller control={control} name="name" render={({ field }) => <TextField label="Атауы" value={field.value} onChangeText={field.onChange} error={e.name?.message} />} />
       <Row wrap>
         {(['city', 'event', 'site'] as const).map((k) => (
-          <Chip key={k} size="sm" label={markerKindLabel[k]} selected={kind === k} tone={kind === k ? 'violet' : 'neutral'} onPress={() => setValue('kind', k)} />
+          <Chip key={k} size="sm" label={markerKindLabel[k]} selected={kind === k} tone={kind === k ? 'accent' : 'neutral'} onPress={() => setValue('kind', k)} />
         ))}
       </Row>
       <Row gap={spacing.sm}>

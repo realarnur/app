@@ -1,7 +1,7 @@
 /** Fictional demo identities. Any resemblance to real people is coincidental. */
 import type { Group, StudentProfile, TeacherProfile, User } from '@/types/models';
 
-const avatarPalette = ['#7955E9', '#A78BFA', '#34D399', '#F59E0B', '#F472B6', '#60A5FA', '#F87171', '#2DD4BF', '#C084FC', '#FBBF24'];
+const avatarPalette = ['#7C8DA6', '#A9B7CC', '#34D399', '#F59E0B', '#F472B6', '#60A5FA', '#F87171', '#2DD4BF', '#94A3B8', '#FBBF24'];
 
 const firstNames = [
   'Аружан', 'Айбек', 'Дана', 'Ерасыл', 'Әсел', 'Темірлан', 'Жансая', 'Дәулет', 'Мадина', 'Арман',
@@ -52,7 +52,7 @@ export function buildPeople(createdAt: string) {
   ];
   const teachers: TeacherProfile[] = [];
   teachersSeed.forEach(([id, full, display, bio], i) => {
-    users.push({ id, role: 'teacher', fullName: full, displayName: display, phone: `+7705000000${i}`, avatarColor: ['#C4B5FD', '#7DD3FC', '#F0ABFC'][i], createdAt, demo: true });
+    users.push({ id, role: 'teacher', fullName: full, displayName: display, phone: `+7705000000${i}`, avatarColor: ['#D3DBE7', '#7DD3FC', '#F0ABFC'][i], createdAt, demo: true });
     teachers.push({ userId: id, subject: 'Қазақстан тарихы', bio, experienceYears: [12, 8, 10][i] });
   });
 

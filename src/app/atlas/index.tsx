@@ -92,7 +92,7 @@ export default function Atlas() {
           <Text variant="h3">{map.title}</Text>
           <DemoBadge label="Сызба" />
         </Row>
-        <Text variant="caption" tone="lavender" style={{ marginTop: 2 }}>
+        <Text variant="caption" tone="accentPale" style={{ marginTop: 2 }}>
           {map.period}
         </Text>
         <Text variant="callout" tone="secondary" style={{ marginTop: spacing.sm }}>
@@ -152,7 +152,7 @@ export default function Atlas() {
             key={m.id}
             label={m.title}
             selected={m.id === map.id}
-            tone={m.id === map.id ? 'violet' : 'neutral'}
+            tone={m.id === map.id ? 'accent' : 'neutral'}
             onPress={() => {
               haptic.selection();
               setMapId(m.id);
@@ -251,7 +251,7 @@ function QuizPanel({
   return (
     <GlassCard style={{ marginTop: spacing.lg }}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Text variant="micro" tone="lavender">
+        <Text variant="micro" tone="accentPale">
           {quiz.round + 1} / {quiz.targets.length} · ұпай {quiz.score}
         </Text>
         <GlassButton title="Шығу" variant="ghost" size="sm" onPress={onExit} />

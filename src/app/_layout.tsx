@@ -13,7 +13,7 @@ SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 const theme = {
   ...DarkTheme,
-  colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bgSecondary, primary: colors.violetLiquid, text: colors.text, border: colors.border },
+  colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bgSecondary, primary: colors.accentLight, text: colors.text, border: colors.border },
 };
 
 export default function RootLayout() {

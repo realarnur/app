@@ -50,7 +50,7 @@ export default function AdminTests() {
         </Text>
         <Row wrap style={{ marginTop: spacing.xs }}>
           {[10, 15, 20, 30].map((n) => (
-            <Chip key={n} size="sm" label={`${n}`} selected={unt.questionCount === n} tone={unt.questionCount === n ? 'violet' : 'neutral'} onPress={() => setUnt({ questionCount: n })} />
+            <Chip key={n} size="sm" label={`${n}`} selected={unt.questionCount === n} tone={unt.questionCount === n ? 'accent' : 'neutral'} onPress={() => setUnt({ questionCount: n })} />
           ))}
         </Row>
         <Text variant="caption" tone="secondary" weight="600" style={{ marginTop: spacing.md }}>
@@ -58,7 +58,7 @@ export default function AdminTests() {
         </Text>
         <Row wrap style={{ marginTop: spacing.xs }}>
           {[20, 30, 40, 60].map((n) => (
-            <Chip key={n} size="sm" label={`${n} мин`} selected={unt.timeLimitMin === n} tone={unt.timeLimitMin === n ? 'violet' : 'neutral'} onPress={() => setUnt({ timeLimitMin: n })} />
+            <Chip key={n} size="sm" label={`${n} мин`} selected={unt.timeLimitMin === n} tone={unt.timeLimitMin === n ? 'accent' : 'neutral'} onPress={() => setUnt({ timeLimitMin: n })} />
           ))}
         </Row>
         <Text variant="caption" tone="secondary" weight="600" style={{ marginTop: spacing.md }}>
@@ -66,7 +66,7 @@ export default function AdminTests() {
         </Text>
         <Row wrap style={{ marginTop: spacing.xs }}>
           {[50, 60, 70, 80].map((n) => (
-            <Chip key={n} size="sm" label={`${n}%`} selected={unt.passingScore === n} tone={unt.passingScore === n ? 'violet' : 'neutral'} onPress={() => setUnt({ passingScore: n })} />
+            <Chip key={n} size="sm" label={`${n}%`} selected={unt.passingScore === n} tone={unt.passingScore === n ? 'accent' : 'neutral'} onPress={() => setUnt({ passingScore: n })} />
           ))}
         </Row>
       </GlassCard>
@@ -88,7 +88,7 @@ export default function AdminTests() {
         {list.map((t) => (
           <GlassCard key={t.id} padding={spacing.md}>
             <Row style={{ alignItems: 'flex-start' }}>
-              <ListChecks size={18} color="#C4B5FD" style={{ marginTop: 2 }} />
+              <ListChecks size={18} color="#D3DBE7" style={{ marginTop: 2 }} />
               <View style={{ flex: 1 }}>
                 <Text variant="callout" weight="600">
                   {t.title}
@@ -98,7 +98,7 @@ export default function AdminTests() {
                   <Chip size="sm" label={t.timeLimitSec ? `${Math.round(t.timeLimitSec / 60)} мин` : 'Уақытсыз'} />
                   {t.kind !== 'lesson' ? <Chip size="sm" label={`${t.passingScore}%`} /> : null}
                   <Chip size="sm" label={t.published ? 'Жарияланған' : 'Жоба'} tone={t.published ? 'success' : 'muted'} />
-                  {t.createdBy ? <Chip size="sm" label={users.get(t.createdBy)?.fullName ?? ''} tone="violet" /> : null}
+                  {t.createdBy ? <Chip size="sm" label={users.get(t.createdBy)?.fullName ?? ''} tone="accent" /> : null}
                 </Row>
               </View>
               <GlassIconButton icon={Pencil} label="Баптау" size={32} onPress={() => setEdit(t)} />
@@ -119,7 +119,7 @@ export default function AdminTests() {
             </Text>
             <Row wrap style={{ marginTop: spacing.xs }}>
               {[0, 5, 10, 15, 20, 30].map((n) => (
-                <Chip key={n} size="sm" label={n ? `${n} мин` : 'Шексіз'} selected={Math.round(edit.timeLimitSec / 60) === n} tone={Math.round(edit.timeLimitSec / 60) === n ? 'violet' : 'neutral'} onPress={() => patch(edit, { timeLimitSec: n * 60 })} />
+                <Chip key={n} size="sm" label={n ? `${n} мин` : 'Шексіз'} selected={Math.round(edit.timeLimitSec / 60) === n} tone={Math.round(edit.timeLimitSec / 60) === n ? 'accent' : 'neutral'} onPress={() => patch(edit, { timeLimitSec: n * 60 })} />
               ))}
             </Row>
             {edit.kind !== 'lesson' ? (
@@ -129,7 +129,7 @@ export default function AdminTests() {
                 </Text>
                 <Row wrap style={{ marginTop: spacing.xs }}>
                   {[50, 60, 70, 80, 90].map((n) => (
-                    <Chip key={n} size="sm" label={`${n}%`} selected={edit.passingScore === n} tone={edit.passingScore === n ? 'violet' : 'neutral'} onPress={() => patch(edit, { passingScore: n })} />
+                    <Chip key={n} size="sm" label={`${n}%`} selected={edit.passingScore === n} tone={edit.passingScore === n ? 'accent' : 'neutral'} onPress={() => patch(edit, { passingScore: n })} />
                   ))}
                 </Row>
               </>

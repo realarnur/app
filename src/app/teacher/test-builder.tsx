@@ -103,7 +103,7 @@ export default function TestBuilder() {
         </Text>
         <Row wrap style={{ marginTop: spacing.sm }}>
           {[0, 10, 15, 20, 30, 45].map((n) => (
-            <Chip key={n} size="sm" label={n ? `${n} мин` : 'Шексіз'} selected={timeLimit === n} tone={timeLimit === n ? 'violet' : 'neutral'} onPress={() => setValue('timeLimitMin', n)} />
+            <Chip key={n} size="sm" label={n ? `${n} мин` : 'Шексіз'} selected={timeLimit === n} tone={timeLimit === n ? 'accent' : 'neutral'} onPress={() => setValue('timeLimitMin', n)} />
           ))}
         </Row>
         <Text variant="caption" tone="secondary" weight="600" style={{ marginTop: spacing.lg }}>
@@ -111,7 +111,7 @@ export default function TestBuilder() {
         </Text>
         <Row wrap style={{ marginTop: spacing.sm }}>
           {[50, 60, 70, 80, 90].map((n) => (
-            <Chip key={n} size="sm" label={`${n}%`} selected={passing === n} tone={passing === n ? 'violet' : 'neutral'} onPress={() => setValue('passingScore', n)} />
+            <Chip key={n} size="sm" label={`${n}%`} selected={passing === n} tone={passing === n ? 'accent' : 'neutral'} onPress={() => setValue('passingScore', n)} />
           ))}
         </Row>
         <Controller control={control} name="shuffleQuestions" render={({ field }) => <ToggleRow title="Сұрақтарды араластыру" value={field.value} onChange={field.onChange} />} />
@@ -123,9 +123,9 @@ export default function TestBuilder() {
       {formState.errors.questionIds ? <Notice tone="error" text={formState.errors.questionIds.message ?? ''} style={{ marginBottom: spacing.md }} /> : null}
       <GlassSearchBar value={q} onChangeText={setQ} placeholder="Сұрақ мәтіні бойынша іздеу" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.xs, paddingVertical: spacing.md }}>
-        <Chip size="sm" label="Барлық модуль" selected={moduleFilter === 'all'} tone={moduleFilter === 'all' ? 'violet' : 'neutral'} onPress={() => setModuleFilter('all')} />
+        <Chip size="sm" label="Барлық модуль" selected={moduleFilter === 'all'} tone={moduleFilter === 'all' ? 'accent' : 'neutral'} onPress={() => setModuleFilter('all')} />
         {modules.map((m) => (
-          <Chip key={m.id} size="sm" label={`${m.order}. ${m.title}`} selected={moduleFilter === m.id} tone={moduleFilter === m.id ? 'violet' : 'neutral'} onPress={() => setModuleFilter(m.id)} />
+          <Chip key={m.id} size="sm" label={`${m.order}. ${m.title}`} selected={moduleFilter === m.id} tone={moduleFilter === m.id ? 'accent' : 'neutral'} onPress={() => setModuleFilter(m.id)} />
         ))}
       </ScrollView>
       <Row style={{ marginBottom: spacing.sm }}>

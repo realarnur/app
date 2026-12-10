@@ -29,14 +29,14 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
         style={[
           styles.box,
           multiline && { alignItems: 'flex-start', minHeight: 110, paddingVertical: spacing.md },
-          { borderColor: error ? colors.error : focused ? colors.violetLiquid : 'rgba(255,255,255,0.12)' },
+          { borderColor: error ? colors.error : focused ? colors.accentLight : 'rgba(255,255,255,0.12)' },
         ]}
       >
         {left}
         <TextInput
           ref={ref}
           placeholderTextColor={colors.textMuted}
-          selectionColor={colors.violetLiquid}
+          selectionColor={colors.accentLight}
           multiline={multiline}
           accessibilityLabel={label ?? rest.placeholder}
           {...rest}

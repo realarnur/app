@@ -2,7 +2,7 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { alpha, colors, radius, spacing } from '@/theme/tokens';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
@@ -15,10 +15,10 @@ export function SectionHeader({ title, action, onAction, style }: { title: strin
       </Text>
       {action && onAction ? (
         <PressableScale onPress={onAction} accessibilityRole="button" accessibilityLabel={action} hitSlop={8} style={styles.sectionAction}>
-          <Text variant="caption" tone="violet" weight="600">
+          <Text variant="caption" tone="accent" weight="600">
             {action}
           </Text>
-          <ChevronRight size={14} color={colors.violetLiquid} />
+          <ChevronRight size={14} color={colors.accentLight} />
         </PressableScale>
       ) : null}
     </View>
@@ -26,10 +26,10 @@ export function SectionHeader({ title, action, onAction, style }: { title: strin
 }
 
 // ── Chip / badge ───────────────────────────────────────────────
-export type ChipTone = 'neutral' | 'violet' | 'success' | 'error' | 'warning' | 'muted';
+export type ChipTone = 'neutral' | 'accent' | 'success' | 'error' | 'warning' | 'muted';
 const chipColors: Record<ChipTone, { bg: string; fg: string; border: string }> = {
   neutral: { bg: 'rgba(255,255,255,0.07)', fg: colors.text, border: 'rgba(255,255,255,0.12)' },
-  violet: { bg: 'rgba(121,85,233,0.20)', fg: colors.lavender, border: 'rgba(167,139,250,0.35)' },
+  accent: { bg: alpha('accent', 0.20), fg: colors.accentPale, border: alpha('accentLight', 0.35) },
   success: { bg: 'rgba(52,211,153,0.14)', fg: colors.success, border: 'rgba(52,211,153,0.30)' },
   error: { bg: 'rgba(248,113,113,0.14)', fg: colors.error, border: 'rgba(248,113,113,0.30)' },
   warning: { bg: 'rgba(251,191,36,0.14)', fg: colors.warning, border: 'rgba(251,191,36,0.30)' },
@@ -53,12 +53,12 @@ export function Chip({
   style?: StyleProp<ViewStyle>;
   size?: 'sm' | 'md';
 }) {
-  const c = chipColors[selected ? 'violet' : tone];
+  const c = chipColors[selected ? 'accent' : tone];
   const body = (
     <View
       style={[
         styles.chip,
-        { backgroundColor: selected ? 'rgba(121,85,233,0.38)' : c.bg, borderColor: selected ? colors.violetLiquid : c.border },
+        { backgroundColor: selected ? alpha('accent', 0.38) : c.bg, borderColor: selected ? colors.accentLight : c.border },
         size === 'sm' && { paddingVertical: 3, paddingHorizontal: 8 },
         !onPress && style,
       ]}
@@ -88,7 +88,7 @@ export function initials(name: string): string {
   return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || '•';
 }
 
-export function Avatar({ name, color = colors.violet, size = 40, ring }: { name: string; color?: string; size?: number; ring?: boolean }) {
+export function Avatar({ name, color = colors.accent, size = 40, ring }: { name: string; color?: string; size?: number; ring?: boolean }) {
   return (
     <View
       accessibilityLabel={name}
@@ -98,7 +98,7 @@ export function Avatar({ name, color = colors.violet, size = 40, ring }: { name:
         borderRadius: size / 2,
         backgroundColor: color + '33',
         borderWidth: ring ? 2 : 1,
-        borderColor: ring ? colors.violetLiquid : color + '66',
+        borderColor: ring ? colors.accentLight : color + '66',
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -115,7 +115,7 @@ export function ListRow({
   title,
   subtitle,
   icon: Icon,
-  iconColor = colors.violetLiquid,
+  iconColor = colors.accentLight,
   left,
   right,
   onPress,
@@ -202,7 +202,7 @@ export function StatTile({
   value,
   hint,
   icon: Icon,
-  color = colors.violetLiquid,
+  color = colors.accentLight,
   style,
 }: {
   label: string;
@@ -239,7 +239,7 @@ export function EmptyState({ icon: Icon, title, message, action }: { icon: Lucid
   return (
     <View style={styles.empty}>
       <View style={styles.emptyIcon}>
-        <Icon size={28} color={colors.lavender} />
+        <Icon size={28} color={colors.accentPale} />
       </View>
       <Text variant="h3" align="center">
         {title}
@@ -255,7 +255,7 @@ export function EmptyState({ icon: Icon, title, message, action }: { icon: Lucid
 }
 
 // ── Notice (inline info / warning panel) ───────────────────────
-export function Notice({ icon: Icon, text, tone = 'violet', style }: { icon?: LucideIcon; text: string; tone?: ChipTone; style?: StyleProp<ViewStyle> }) {
+export function Notice({ icon: Icon, text, tone = 'accent', style }: { icon?: LucideIcon; text: string; tone?: ChipTone; style?: StyleProp<ViewStyle> }) {
   const c = chipColors[tone];
   return (
     <View style={[styles.notice, { backgroundColor: c.bg, borderColor: c.border }, style]} accessibilityRole="text">
@@ -305,12 +305,12 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: 'rgba(121,85,233,0.18)',
+    backgroundColor: alpha('accent', 0.18),
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.lg,
     borderWidth: 1,
-    borderColor: 'rgba(167,139,250,0.3)',
+    borderColor: alpha('accentLight', 0.3),
   },
   notice: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, borderWidth: 1 },
 });

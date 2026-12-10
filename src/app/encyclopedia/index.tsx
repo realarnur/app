@@ -63,9 +63,9 @@ export default function Encyclopedia() {
       <GlassSearchBar value={q} onChangeText={setQ} placeholder="Сүзу…" style={{ marginTop: spacing.md }} />
       {tab === 'persons' ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingTop: spacing.md }}>
-          <Chip label="Барлығы" selected={kind === 'all'} tone={kind === 'all' ? 'violet' : 'neutral'} onPress={() => setKind('all')} />
+          <Chip label="Барлығы" selected={kind === 'all'} tone={kind === 'all' ? 'accent' : 'neutral'} onPress={() => setKind('all')} />
           {kinds.map((k) => (
-            <Chip key={k} label={personKindLabel[k]} selected={kind === k} tone={kind === k ? 'violet' : 'neutral'} onPress={() => setKind(k)} />
+            <Chip key={k} label={personKindLabel[k]} selected={kind === k} tone={kind === k ? 'accent' : 'neutral'} onPress={() => setKind(k)} />
           ))}
         </ScrollView>
       ) : null}

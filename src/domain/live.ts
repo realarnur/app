@@ -16,8 +16,8 @@ export function livePhase(l: LiveLesson, now: number): LivePhase {
   return 'upcoming';
 }
 
-export const phaseMeta: Record<LivePhase, { label: string; tone: 'violet' | 'success' | 'warning' | 'muted' | 'error' }> = {
-  upcoming: { label: 'Жоспарланған', tone: 'violet' },
+export const phaseMeta: Record<LivePhase, { label: string; tone: 'accent' | 'success' | 'warning' | 'muted' | 'error' }> = {
+  upcoming: { label: 'Жоспарланған', tone: 'accent' },
   waiting: { label: 'Күту бөлмесі ашық', tone: 'warning' },
   live: { label: 'Тікелей эфир', tone: 'success' },
   ended: { label: 'Аяқталды', tone: 'muted' },

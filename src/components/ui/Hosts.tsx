@@ -48,7 +48,7 @@ export function ToastHost() {
     <View pointerEvents="none" style={[styles.toastHost, { top: insets.top + 8 }]}>
       {toasts.map((t) => {
         const Icon = t.tone === 'success' ? CircleCheck : t.tone === 'error' ? CircleAlert : Info;
-        const c = t.tone === 'success' ? colors.success : t.tone === 'error' ? colors.error : colors.lavender;
+        const c = t.tone === 'success' ? colors.success : t.tone === 'error' ? colors.error : colors.accentPale;
         return (
           <Animated.View key={t.id} entering={FadeInUp.springify().damping(18)} exiting={FadeOutUp.duration(160)} style={{ marginBottom: 8 }}>
             <GlassView material="panel" radius={radius.pill} style={styles.toast} accessibilityLiveRegion="polite" accessibilityRole="alert">

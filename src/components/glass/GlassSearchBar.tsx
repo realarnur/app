@@ -32,7 +32,7 @@ export const GlassSearchBar = forwardRef<TextInputInstance, GlassSearchBarProps>
         editable={!onPressFake}
         pointerEvents={onPressFake ? 'none' : 'auto'}
         accessibilityLabel="Іздеу"
-        selectionColor={colors.violetLiquid}
+        selectionColor={colors.accentLight}
         {...rest}
       />
       {value && !onPressFake ? (

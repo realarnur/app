@@ -20,7 +20,7 @@ import { confirm, toast } from '@/store/ui';
 import { spacing } from '@/theme/tokens';
 import type { Role, User } from '@/types/models';
 
-const COLORS = ['#A78BFA', '#7DD3FC', '#F0ABFC', '#6EE7B7', '#FCA5A5', '#FDBA74', '#FDE68A'];
+const COLORS = ['#A9B7CC', '#7DD3FC', '#F0ABFC', '#6EE7B7', '#FCA5A5', '#FDBA74', '#FDE68A'];
 const schema = z.object({
   fullName: z.string().trim().min(3, 'Аты-жөнін енгізіңіз').max(60),
   phone: z.string().refine((v) => v.replace(/\D/g, '').length <= 1 || isValidKzMobile(v), 'Қазақстандық ұялы нөмір: +7 7XX XXX XX XX'),
@@ -111,7 +111,7 @@ export default function AdminUserEdit() {
           </Text>
           <Row wrap>
             {(['student', 'teacher', 'admin'] as const).map((r) => (
-              <Chip key={r} label={roleLabel[r]} selected={role === r} tone={role === r ? 'violet' : 'neutral'} onPress={() => setValue('role', r)} />
+              <Chip key={r} label={roleLabel[r]} selected={role === r} tone={role === r ? 'accent' : 'neutral'} onPress={() => setValue('role', r)} />
             ))}
           </Row>
         </View>
@@ -121,9 +121,9 @@ export default function AdminUserEdit() {
               Топ
             </Text>
             <Row wrap>
-              <Chip label="Топсыз" selected={groupId === null} tone={groupId === null ? 'violet' : 'neutral'} onPress={() => setValue('groupId', null)} />
+              <Chip label="Топсыз" selected={groupId === null} tone={groupId === null ? 'accent' : 'neutral'} onPress={() => setValue('groupId', null)} />
               {groups.map((g) => (
-                <Chip key={g.id} label={g.name} selected={groupId === g.id} tone={groupId === g.id ? 'violet' : 'neutral'} onPress={() => setValue('groupId', g.id)} />
+                <Chip key={g.id} label={g.name} selected={groupId === g.id} tone={groupId === g.id ? 'accent' : 'neutral'} onPress={() => setValue('groupId', g.id)} />
               ))}
             </Row>
           </View>

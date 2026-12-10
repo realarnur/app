@@ -56,7 +56,7 @@ export default function ResultScreen() {
     <Screen title="Тест нәтижесі" largeTitle={false}>
       <Animated.View entering={reduceMotion ? undefined : ZoomIn.springify().damping(16)}>
         <GlassCard variant={attempt.passed ? 'glass' : 'translucent'} style={{ alignItems: 'center', paddingVertical: spacing.xxl }}>
-          <Chip label={testKindLabel[attempt.kind]} tone="violet" size="sm" />
+          <Chip label={testKindLabel[attempt.kind]} tone="accent" size="sm" />
           <Text variant="h3" align="center" style={{ marginTop: spacing.sm, marginBottom: spacing.lg }}>
             {attempt.title}
           </Text>

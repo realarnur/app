@@ -48,7 +48,7 @@ export function LiveCard({ live, now, userId, teacherName, groupName, onPress }:
           </View>
         </PressableScale>
         {phase === 'upcoming' || phase === 'waiting' ? (
-          <GlassIconButton icon={reminder.on ? BellRing : Bell} label={reminder.on ? 'Еске салғышты өшіру' : 'Еске салу'} active={reminder.on} color={reminder.on ? colors.lavender : undefined} size={38} onPress={reminder.toggle} />
+          <GlassIconButton icon={reminder.on ? BellRing : Bell} label={reminder.on ? 'Еске салғышты өшіру' : 'Еске салу'} active={reminder.on} color={reminder.on ? colors.accentPale : undefined} size={38} onPress={reminder.toggle} />
         ) : null}
       </Row>
     </GlassCard>

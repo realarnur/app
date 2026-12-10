@@ -89,7 +89,7 @@ export default function HomeworkEdit() {
           </Text>
           <Row wrap>
             {groups.map((g) => (
-              <Chip key={g.id} label={`${g.name} (${g.studentIds.length})`} selected={groupId === g.id} tone={groupId === g.id ? 'violet' : 'neutral'} onPress={() => setValue('groupId', g.id, { shouldValidate: true })} />
+              <Chip key={g.id} label={`${g.name} (${g.studentIds.length})`} selected={groupId === g.id} tone={groupId === g.id ? 'accent' : 'neutral'} onPress={() => setValue('groupId', g.id, { shouldValidate: true })} />
             ))}
           </Row>
           {formState.errors.groupId ? (
@@ -106,7 +106,7 @@ export default function HomeworkEdit() {
           </Text>
           <Row wrap>
             {[5, 10, 20, 100].map((n) => (
-              <Chip key={n} label={`${n}`} selected={maxGrade === n} tone={maxGrade === n ? 'violet' : 'neutral'} onPress={() => setValue('maxGrade', n)} />
+              <Chip key={n} label={`${n}`} selected={maxGrade === n} tone={maxGrade === n ? 'accent' : 'neutral'} onPress={() => setValue('maxGrade', n)} />
             ))}
           </Row>
         </View>

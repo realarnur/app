@@ -74,7 +74,7 @@ export default function AdminGroups() {
         </Text>
         <Row wrap>
           {teachers.map((t) => (
-            <Chip key={t.id} label={t.fullName} selected={teacherId === t.id} tone={teacherId === t.id ? 'violet' : 'neutral'} onPress={() => setTeacherId(t.id)} />
+            <Chip key={t.id} label={t.fullName} selected={teacherId === t.id} tone={teacherId === t.id ? 'accent' : 'neutral'} onPress={() => setTeacherId(t.id)} />
           ))}
         </Row>
         <GlassButton title="Сақтау" full style={{ marginTop: spacing.xl }} disabled={name.trim().length < 3 || !teacherId} onPress={save} />

@@ -22,7 +22,7 @@ function ensureHandler() {
       name: 'Еске салғыштар',
       // eslint-disable-next-line import/namespace -- exported via `export *`; the resolver misses it
       importance: Notifications.AndroidImportance.DEFAULT,
-      lightColor: '#7955E9',
+      lightColor: '#7C8DA6',
     }).catch(() => undefined);
   }
 }

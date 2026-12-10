@@ -9,7 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { relativeTime } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
 import { useCommunity, useCurrentUser, useStudentProfile, useUserMap } from '@/store';
-import { colors, spacing } from '@/theme/tokens';
+import { alpha, colors, spacing } from '@/theme/tokens';
 
 export default function Messages() {
   const user = useCurrentUser();
@@ -54,8 +54,8 @@ export default function Messages() {
           <GlassCard key={c.id} variant={unread ? 'glass' : 'translucent'} padding={spacing.md} onPress={() => router.push(`/messages/${c.id}`)} accessibilityLabel={`${title}${unread ? `, ${unread} оқылмаған` : ''}`}>
             <Row gap={spacing.md}>
               {c.kind === 'group' ? (
-                <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(121,85,233,0.22)' }}>
-                  <Users size={20} color={colors.lavender} />
+                <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha('accent', 0.22) }}>
+                  <Users size={20} color={colors.accentPale} />
                 </View>
               ) : (
                 <Avatar name={title} color={color} size={44} />
@@ -76,7 +76,7 @@ export default function Messages() {
                     {last ? `${last.senderId === userId ? 'Сіз: ' : ''}${last.text}` : 'Хабарлама жоқ'}
                   </Text>
                   {unread ? (
-                    <View style={{ minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 6, backgroundColor: colors.violet, alignItems: 'center', justifyContent: 'center' }}>
+                    <View style={{ minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 6, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
                       <Text variant="micro">{unread}</Text>
                     </View>
                   ) : null}

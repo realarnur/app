@@ -47,8 +47,8 @@ export function ProgressRing({ value, size = 96, stroke = 9, color, label, subla
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
         <Defs>
           <SvgGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={color ?? colors.lavender} />
-            <Stop offset="1" stopColor={color ?? colors.violet} />
+            <Stop offset="0" stopColor={color ?? colors.accentPale} />
+            <Stop offset="1" stopColor={color ?? colors.accent} />
           </SvgGradient>
         </Defs>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.09)" strokeWidth={stroke} fill="none" />
@@ -109,7 +109,7 @@ export function ProgressBar({ value, height = 8, color, style, accessibilityLabe
     >
       <Animated.View style={[{ height: '100%', borderRadius: radius.pill, overflow: 'hidden' }, fill]}>
         <LinearGradient
-          colors={color ? [color, color] : [colors.violet, colors.violetLiquid]}
+          colors={color ? [color, color] : [colors.accent, colors.accentLight]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={StyleSheet.absoluteFill}

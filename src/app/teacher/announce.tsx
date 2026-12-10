@@ -67,7 +67,7 @@ export default function Announce() {
                   key={g.id}
                   label={`${g.name} (${g.studentIds.length})`}
                   selected={on}
-                  tone={on ? 'violet' : 'neutral'}
+                  tone={on ? 'accent' : 'neutral'}
                   onPress={() => setValue('groupIds', on ? selected.filter((x) => x !== g.id) : [...selected, g.id], { shouldValidate: formState.isSubmitted })}
                 />
               );

@@ -72,6 +72,7 @@ The QA scripts sign in through the real UI (onboarding → welcome → demo card
   - Removed goal selection, the placement test, flashcards and the AI assistant (screens, stores, data, services and their tests). Sign-up now goes profile → home. Stored sessions from older builds are migrated (session store version 2).
   - Every student and teacher inner page shows the role's bottom menu, so «Басты бет» is one tap away.
   - The course tab lists lessons directly under each module (one tap to a lesson instead of two); atlas, timeline and encyclopedia moved under «Материалдар» there.
+  - Graphite palette (chosen by the owner from four rendered options): every accent value now comes from `theme/tokens` (`colors.accent*` and `alpha()`), the demo lesson video was re-rendered in the new colours, and the demo seed version is 5 so stored data is rebuilt once. Re-checked after the change: tsc, lint, 39 jest tests, all route sweeps and action flows with 0 console errors.
   - Minimal screens: home keeps only the next lesson, streak and today's minutes, the next live lesson and open homework; tests and profile are single lists; analytics keeps three charts and links to ranking and streak; page subtitles and duplicate buttons were removed; the teacher dashboard lost its two charts (they remain on the group page).
 - Lint fixes (React Compiler rules):
   - setState is no longer called synchronously inside effects.

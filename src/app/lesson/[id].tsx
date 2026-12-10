@@ -132,7 +132,7 @@ export default function LessonScreen() {
       }
     >
       <View style={{ flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap', marginBottom: spacing.sm }}>
-        {module ? <Chip label={`${module.order}-модуль`} tone="violet" size="sm" onPress={() => router.push(`/module/${module.id}`)} /> : null}
+        {module ? <Chip label={`${module.order}-модуль`} tone="accent" size="sm" onPress={() => router.push(`/module/${module.id}`)} /> : null}
         <Chip label={`${lesson.durationMin} мин`} tone="muted" size="sm" />
         {!isStudent ? <Chip label="Алдын ала қарау" tone="warning" size="sm" /> : null}
       </View>

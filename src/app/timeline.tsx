@@ -40,10 +40,10 @@ export default function Timeline() {
     <Screen title="Хронология">
       <GlassSearchBar value={q} onChangeText={setQ} placeholder="Оқиға немесе жыл бойынша іздеу" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingVertical: spacing.md }}>
-        <Chip label="Барлығы" selected={period === 'all'} tone={period === 'all' ? 'violet' : 'neutral'} onPress={() => setPeriod('all')} />
-        <Chip label={`Белгіленгендер · ${marked.length}`} icon={BookmarkCheck} selected={period === 'saved'} tone={period === 'saved' ? 'violet' : 'neutral'} onPress={() => setPeriod('saved')} />
+        <Chip label="Барлығы" selected={period === 'all'} tone={period === 'all' ? 'accent' : 'neutral'} onPress={() => setPeriod('all')} />
+        <Chip label={`Белгіленгендер · ${marked.length}`} icon={BookmarkCheck} selected={period === 'saved'} tone={period === 'saved' ? 'accent' : 'neutral'} onPress={() => setPeriod('saved')} />
         {PERIODS.map((p) => (
-          <Chip key={p.id} label={p.title} selected={period === p.id} tone={period === p.id ? 'violet' : 'neutral'} onPress={() => setPeriod(p.id)} />
+          <Chip key={p.id} label={p.title} selected={period === p.id} tone={period === p.id ? 'accent' : 'neutral'} onPress={() => setPeriod(p.id)} />
         ))}
       </ScrollView>
 

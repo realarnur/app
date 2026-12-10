@@ -69,7 +69,7 @@ export default function TeacherHome() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           {actions.map((a) => (
             <GlassCard key={a.title} padding={spacing.md} style={{ flexGrow: 1, flexBasis: 150 }} onPress={() => router.push(a.route as never)} accessibilityLabel={a.title}>
-              <a.icon size={22} color={colors.lavender} />
+              <a.icon size={22} color={colors.accentPale} />
               <Text variant="callout" weight="600" style={{ marginTop: spacing.sm }}>
                 {a.title}
               </Text>

@@ -11,7 +11,7 @@ import { Avatar, DemoBadge } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/Text';
 import { signOutFlow } from '@/services/session';
 import { useCurrentUser } from '@/store';
-import { colors, layout, radius, spacing } from '@/theme/tokens';
+import { alpha, colors, layout, radius, spacing } from '@/theme/tokens';
 import { ADMIN_NAV } from './AdminNav';
 
 export function useAdminWide(): boolean {
@@ -52,12 +52,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     paddingHorizontal: spacing.md,
                     paddingVertical: 10,
                     borderRadius: radius.sm,
-                    backgroundColor: active ? 'rgba(121,85,233,0.24)' : 'transparent',
+                    backgroundColor: active ? alpha('accent', 0.24) : 'transparent',
                     borderWidth: 1,
-                    borderColor: active ? 'rgba(167,139,250,0.35)' : 'transparent',
+                    borderColor: active ? alpha('accentLight', 0.35) : 'transparent',
                   }}
                 >
-                  <item.icon size={18} color={active ? colors.lavender : colors.textSecondary} />
+                  <item.icon size={18} color={active ? colors.accentPale : colors.textSecondary} />
                   <Text variant="callout" weight={active ? '700' : '500'} tone={active ? 'primary' : 'secondary'}>
                     {item.title}
                   </Text>

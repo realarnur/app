@@ -11,7 +11,7 @@ import { initials } from '../ui/primitives';
 import { Text } from '../ui/Text';
 
 const kindColor: Record<PersonKind, string> = {
-  khan: '#C4B5FD',
+  khan: '#D3DBE7',
   ruler: '#F0ABFC',
   batyr: '#FCA5A5',
   biy: '#FDE68A',
@@ -33,7 +33,7 @@ export const personKindLabel: Record<PersonKind, string> = {
 };
 
 export function Portrait({ name, kind, size = 64 }: { name: string; kind: PersonKind; size?: number }) {
-  const c = kindColor[kind] ?? colors.lavender;
+  const c = kindColor[kind] ?? colors.accentPale;
   const id = `pt-${kind}-${size}`;
   return (
     <View
@@ -46,7 +46,7 @@ export function Portrait({ name, kind, size = 64 }: { name: string; kind: Person
         <Defs>
           <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor={c} stopOpacity={0.35} />
-            <Stop offset="1" stopColor="#15151D" stopOpacity={1} />
+            <Stop offset="1" stopColor="#17171A" stopOpacity={1} />
           </LinearGradient>
         </Defs>
         <Circle cx="50" cy="50" r="48" fill={`url(#${id})`} stroke={c} strokeOpacity={0.6} strokeWidth={1.5} />

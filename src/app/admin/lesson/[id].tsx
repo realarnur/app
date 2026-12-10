@@ -154,7 +154,7 @@ export default function AdminLessonEdit() {
         ) : undefined
       }
     >
-      <Text variant="caption" tone="lavender">
+      <Text variant="caption" tone="accentPale">
         {mod ? `${mod.order}-модуль · ${mod.title}` : ''}
       </Text>
       <View style={{ gap: spacing.lg, marginTop: spacing.md }}>
@@ -166,7 +166,7 @@ export default function AdminLessonEdit() {
           </Text>
           <Row wrap>
             {[10, 15, 20, 25, 30, 40, 45].map((n) => (
-              <Chip key={n} size="sm" label={`${n} мин`} selected={duration === n} tone={duration === n ? 'violet' : 'neutral'} onPress={() => setValue('durationMin', n)} />
+              <Chip key={n} size="sm" label={`${n} мин`} selected={duration === n} tone={duration === n ? 'accent' : 'neutral'} onPress={() => setValue('durationMin', n)} />
             ))}
           </Row>
         </View>
@@ -181,7 +181,7 @@ export default function AdminLessonEdit() {
         </Text>
         <Row wrap style={{ marginTop: spacing.xs }}>
           {[null, 60, 70, 80, 90].map((n) => (
-            <Chip key={String(n)} size="sm" label={n === null ? `Әдепкі (${rules.defaultPassingScore}%)` : `${n}%`} selected={passing === n} tone={passing === n ? 'violet' : 'neutral'} onPress={() => setValue('passingScore', n)} />
+            <Chip key={String(n)} size="sm" label={n === null ? `Әдепкі (${rules.defaultPassingScore}%)` : `${n}%`} selected={passing === n} tone={passing === n ? 'accent' : 'neutral'} onPress={() => setValue('passingScore', n)} />
           ))}
         </Row>
         <ToggleRow title="Ашылу уақытын белгілеу" value={releaseAt !== null} onChange={(v) => setValue('releaseAt', v ? new Date(now + 86_400_000).toISOString() : null)} />

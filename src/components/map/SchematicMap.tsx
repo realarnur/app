@@ -31,7 +31,7 @@ export const markerKindLabel: Record<MapMarker['kind'], string> = { city: 'Қа�
 
 function MarkerShape({ m, active, mystery }: { m: MapMarker; active: boolean; mystery?: boolean }) {
   const [x, y] = project(m.lon, m.lat);
-  const fill = mystery ? colors.warning : active ? '#FFFFFF' : colors.lavender;
+  const fill = mystery ? colors.warning : active ? '#FFFFFF' : colors.accentPale;
   const r = active || mystery ? 6.5 : 4.8;
   if (m.kind === 'event') {
     return <Polygon points={`${x},${y - r - 1} ${x + r + 1},${y} ${x},${y + r + 1} ${x - r - 1},${y}`} fill={fill} stroke={colors.bg} strokeWidth={2} />;
@@ -134,7 +134,7 @@ export function SchematicMap({
 
   const svg = (
     <Svg width="100%" height="100%" viewBox={`0 0 ${MAP_W.toFixed(0)} ${MAP_H.toFixed(0)}`} preserveAspectRatio="xMidYMid meet">
-      <Rect x={0} y={0} width={MAP_W} height={MAP_H} fill="#0C0C12" />
+      <Rect x={0} y={0} width={MAP_W} height={MAP_H} fill="#111113" />
       {/* graticule */}
       <G stroke="rgba(255,255,255,0.05)" strokeWidth={0.8}>
         {[50, 55, 60, 65, 70, 75, 80, 85].map((lon) => {
@@ -222,6 +222,6 @@ export function SchematicMap({
 }
 
 const styles = StyleSheet.create({
-  frame: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#0C0C12', borderWidth: 1, borderColor: colors.border },
+  frame: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#111113', borderWidth: 1, borderColor: colors.border },
   controls: { position: 'absolute', right: spacing.sm, top: spacing.sm, gap: spacing.sm },
 });

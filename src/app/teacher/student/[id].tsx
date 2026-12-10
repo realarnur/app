@@ -95,7 +95,7 @@ export default function StudentDetail() {
               title={h.title}
               subtitle={sub?.grade != null ? `Баға: ${sub.grade}/${h.maxGrade}` : homeworkStateMeta[st].label}
               icon={ClipboardList}
-              iconColor={st === 'graded' ? colors.success : st === 'overdue' ? colors.error : colors.lavender}
+              iconColor={st === 'graded' ? colors.success : st === 'overdue' ? colors.error : colors.accentPale}
               chevron={!!sub}
               onPress={sub ? () => router.push(`/teacher/homework/${h.id}?sub=${sub.id}`) : undefined}
             />

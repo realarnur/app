@@ -41,14 +41,14 @@ export default function AdminQuestions() {
     <Screen title="Сұрақтар банкі" subtitle={`${Object.keys(questions).length} сұрақ · 7 түр`} back={!wide} width="wide" headerRight={<GlassButton title="Сұрақ" icon={Plus} size="sm" onPress={() => router.push('/admin/question/new')} testID="admin-q-add" />}>
       <GlassSearchBar value={q} onChangeText={setQ} placeholder="Сұрақ мәтіні бойынша іздеу" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.xs, paddingTop: spacing.md }}>
-        <Chip size="sm" label="Барлық модуль" selected={mod === 'all'} tone={mod === 'all' ? 'violet' : 'neutral'} onPress={() => setMod('all')} />
+        <Chip size="sm" label="Барлық модуль" selected={mod === 'all'} tone={mod === 'all' ? 'accent' : 'neutral'} onPress={() => setMod('all')} />
         {modules.map((m) => (
-          <Chip key={m.id} size="sm" label={`${m.order}. ${m.title}`} selected={mod === m.id} tone={mod === m.id ? 'violet' : 'neutral'} onPress={() => setMod(m.id)} />
+          <Chip key={m.id} size="sm" label={`${m.order}. ${m.title}`} selected={mod === m.id} tone={mod === m.id ? 'accent' : 'neutral'} onPress={() => setMod(m.id)} />
         ))}
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.xs, paddingVertical: spacing.md }}>
         {TYPES.map((t) => (
-          <Chip key={t} size="sm" label={t === 'all' ? 'Барлық түр' : questionTypeLabel[t]} selected={type === t} tone={type === t ? 'violet' : 'neutral'} onPress={() => setType(t)} />
+          <Chip key={t} size="sm" label={t === 'all' ? 'Барлық түр' : questionTypeLabel[t]} selected={type === t} tone={type === t ? 'accent' : 'neutral'} onPress={() => setType(t)} />
         ))}
       </ScrollView>
       <Text variant="caption" tone="muted" style={{ marginBottom: spacing.sm }}>

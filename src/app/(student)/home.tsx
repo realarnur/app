@@ -110,7 +110,7 @@ export default function Home() {
       </GlassCard>
       <GlassCard style={{ flex: 1 }} accessibilityLabel={`Бүгін: ${summary.todayMinutes} / ${dailyGoal} минут`}>
         <View style={styles.tileHead}>
-          <Target size={18} color={colors.violetLiquid} />
+          <Target size={18} color={colors.accentLight} />
           <Text variant="caption" tone="secondary">
             Бүгін
           </Text>
@@ -154,7 +154,7 @@ export default function Home() {
           return (
             <GlassCard key={h.id} onPress={() => router.push(`/homework/${h.id}`)} padding={spacing.md}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-                <ClipboardList size={20} color={overdue ? colors.error : colors.lavender} />
+                <ClipboardList size={20} color={overdue ? colors.error : colors.accentPale} />
                 <View style={{ flex: 1 }}>
                   <Text variant="callout" weight="600" numberOfLines={1}>
                     {h.title}

@@ -66,7 +66,7 @@ export default function HomeworkList() {
                 ) : null}
               </Row>
               {h.lessonId && lessons[h.lessonId] ? (
-                <Text variant="caption" tone="lavender" style={{ marginTop: 2 }}>
+                <Text variant="caption" tone="accentPale" style={{ marginTop: 2 }}>
                   {lessons[h.lessonId].title}
                 </Text>
               ) : null}

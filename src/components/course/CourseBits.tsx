@@ -5,14 +5,14 @@ import { StyleSheet, View } from 'react-native';
 import { toast } from '@/store/ui';
 import { formatDateTime } from '@/domain/time';
 import type { LessonAccess } from '@/domain/unlocking';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { alpha, colors, radius, spacing } from '@/theme/tokens';
 import type { Lesson, LessonProgress, LessonStatus } from '@/types/models';
 import { Chip, type ChipTone } from '../ui/primitives';
 import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
 
 export const statusMeta: Record<LessonStatus, { label: string; tone: ChipTone; icon: typeof Lock }> = {
-  available: { label: 'Қолжетімді', tone: 'violet', icon: PlayCircle },
+  available: { label: 'Қолжетімді', tone: 'accent', icon: PlayCircle },
   in_progress: { label: 'Орындалуда', tone: 'warning', icon: CirclePlay },
   completed: { label: 'Аяқталды', tone: 'success', icon: CheckCircle2 },
   locked: { label: 'Құлыпталған', tone: 'muted', icon: Lock },
@@ -57,8 +57,8 @@ export function LessonRow({
       pressedScale={0.985}
       testID={`lesson-row-${lesson.id}`}
     >
-      <View style={[styles.lessonIcon, { backgroundColor: status === 'completed' ? 'rgba(52,211,153,0.16)' : locked ? 'rgba(255,255,255,0.06)' : 'rgba(121,85,233,0.2)' }]}>
-        <Icon size={18} color={status === 'completed' ? colors.success : locked ? colors.textMuted : colors.lavender} />
+      <View style={[styles.lessonIcon, { backgroundColor: status === 'completed' ? 'rgba(52,211,153,0.16)' : locked ? 'rgba(255,255,255,0.06)' : alpha('accent', 0.2) }]}>
+        <Icon size={18} color={status === 'completed' ? colors.success : locked ? colors.textMuted : colors.accentPale} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text variant="callout" weight="600" numberOfLines={2}>

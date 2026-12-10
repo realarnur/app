@@ -8,8 +8,8 @@ export function homeworkState(h: Homework, sub: HomeworkSubmission | undefined, 
   return new Date(h.dueAt).getTime() < now ? 'overdue' : 'todo';
 }
 
-export const homeworkStateMeta: Record<HomeworkState, { label: string; tone: 'violet' | 'error' | 'warning' | 'success' }> = {
-  todo: { label: 'Орындау керек', tone: 'violet' },
+export const homeworkStateMeta: Record<HomeworkState, { label: string; tone: 'accent' | 'error' | 'warning' | 'success' }> = {
+  todo: { label: 'Орындау керек', tone: 'accent' },
   overdue: { label: 'Мерзімі өтті', tone: 'error' },
   submitted: { label: 'Тексерілуде', tone: 'warning' },
   graded: { label: 'Бағаланды', tone: 'success' },

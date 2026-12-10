@@ -63,7 +63,7 @@ export default function DemoPanel() {
             title={`${a.title}${user?.id === a.userId ? ' · ағымдағы' : ''}`}
             subtitle={a.description}
             icon={a.role === 'student' ? GraduationCap : a.role === 'teacher' ? Users : UserCog}
-            iconColor={user?.id === a.userId ? colors.success : colors.lavender}
+            iconColor={user?.id === a.userId ? colors.success : colors.accentPale}
             chevron={user?.id !== a.userId}
             onPress={user?.id === a.userId ? undefined : () => switchTo(a.userId, a.role)}
             testID={`switch-${a.role}`}

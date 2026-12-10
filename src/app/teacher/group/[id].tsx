@@ -148,7 +148,7 @@ export default function GroupDetail() {
               title={r.user.fullName}
               subtitle={r.groupId ? `Қазір: ${groups.find((g) => g.id === r.groupId)?.name ?? ''}` : 'Топсыз'}
               left={<Avatar name={r.user.fullName} color={r.user.avatarColor} size={34} />}
-              right={<Chip label="Қосу" icon={UserPlus} tone="violet" size="sm" onPress={() => add(r)} />}
+              right={<Chip label="Қосу" icon={UserPlus} tone="accent" size="sm" onPress={() => add(r)} />}
             />
           ))}
           {!candidates.length ? (

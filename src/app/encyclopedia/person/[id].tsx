@@ -27,11 +27,11 @@ export default function PersonScreen() {
         <Text variant="title" align="center" style={{ marginTop: spacing.lg }}>
           {person.name}
         </Text>
-        <Text variant="callout" tone="lavender" style={{ marginTop: 4 }}>
+        <Text variant="callout" tone="accentPale" style={{ marginTop: 4 }}>
           {person.years}
         </Text>
         <Row style={{ marginTop: spacing.md }}>
-          <Chip label={personKindLabel[person.kind]} tone="violet" size="sm" />
+          <Chip label={personKindLabel[person.kind]} tone="accent" size="sm" />
           <Chip label={person.period} size="sm" />
         </Row>
         <Text variant="caption" tone="muted" style={{ marginTop: spacing.sm }}>
@@ -55,7 +55,7 @@ export default function PersonScreen() {
           <GlassCard variant="solid">
             {person.dates.map((d, i) => (
               <Row key={i} style={{ alignItems: 'flex-start', paddingVertical: 6 }} gap={spacing.md}>
-                <Text variant="callout" weight="700" tone="lavender" style={{ width: 92 }}>
+                <Text variant="callout" weight="700" tone="accentPale" style={{ width: 92 }}>
                   {d.year}
                 </Text>
                 <Text variant="callout" style={{ flex: 1 }}>

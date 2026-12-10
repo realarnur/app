@@ -104,7 +104,7 @@ export function Screen({
           contentContainerStyle={{ paddingTop: top, paddingBottom: bottom }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor="#A78BFA" /> : undefined}
+          refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor="#A9B7CC" /> : undefined}
         >
           {inner}
         </Animated.ScrollView>

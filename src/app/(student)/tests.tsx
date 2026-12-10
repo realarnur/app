@@ -139,7 +139,7 @@ export default function Tests() {
               {i ? <Divider /> : null}
               <ListRow
                 icon={done ? Award : Lock}
-                iconColor={done ? colors.violetLiquid : colors.textMuted}
+                iconColor={done ? colors.accentLight : colors.textMuted}
                 title={`${m.order}. ${m.title}`}
                 subtitle={done ? (best != null ? `Үздік нәтиже: ${best}%` : 'Тапсыруға дайын') : `Аяқталды: ${moduleCompletion(m, progress)}%`}
                 onPress={

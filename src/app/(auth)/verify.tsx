@@ -82,7 +82,7 @@ export default function Verify() {
           const ch = value[i];
           const active = i === value.length;
           return (
-            <View key={i} style={[styles.box, active && { borderColor: colors.violetLiquid }, error && { borderColor: colors.error }]}>
+            <View key={i} style={[styles.box, active && { borderColor: colors.accentLight }, error && { borderColor: colors.error }]}>
               <Text variant="title">{ch ?? ''}</Text>
             </View>
           );

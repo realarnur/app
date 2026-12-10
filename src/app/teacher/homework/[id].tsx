@@ -82,7 +82,7 @@ export default function GradeHomework() {
       <Row style={{ marginTop: spacing.sm }} wrap>
         <Chip label={group?.name ?? '—'} size="sm" />
         <Chip label={formatDateTime(hw.dueAt)} icon={Clock} size="sm" />
-        {hw.lessonId && lessons[hw.lessonId] ? <Chip label={lessons[hw.lessonId].title} size="sm" tone="violet" /> : null}
+        {hw.lessonId && lessons[hw.lessonId] ? <Chip label={lessons[hw.lessonId].title} size="sm" tone="accent" /> : null}
       </Row>
       <GlassCard variant="solid" style={{ marginTop: spacing.lg }}>
         <Text variant="body">{hw.description}</Text>
@@ -139,7 +139,7 @@ export default function GradeHomework() {
             </Text>
             <Row wrap>
               {gradeOptions.map((n) => (
-                <Chip key={n} label={`${n}`} selected={grade === n} tone={grade === n ? 'violet' : 'neutral'} onPress={() => setGrade(n)} />
+                <Chip key={n} label={`${n}`} selected={grade === n} tone={grade === n ? 'accent' : 'neutral'} onPress={() => setGrade(n)} />
               ))}
             </Row>
             <TextField label="Пікір" multiline value={feedback} onChangeText={setFeedback} placeholder="Оқушыға кері байланыс…" />

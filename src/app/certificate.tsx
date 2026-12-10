@@ -13,7 +13,7 @@ import { haptic } from '@/services/haptics';
 import { certificateHtml, exportPdf } from '@/services/pdf';
 import { nowMs, useContent, useCurrentUser, useLearning, useSettings, useUserAttempts, useUserProgress } from '@/store';
 import { toast } from '@/store/ui';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { alpha, colors, radius, spacing } from '@/theme/tokens';
 import type { Certificate } from '@/types/models';
 
 export default function CertificateScreen() {
@@ -63,10 +63,10 @@ export default function CertificateScreen() {
     <Screen title="Сертификат">
       {cert ? (
         <>
-          <View style={{ borderRadius: radius.xl, padding: 3, backgroundColor: 'rgba(167,139,250,0.35)' }}>
+          <View style={{ borderRadius: radius.xl, padding: 3, backgroundColor: alpha('accentLight', 0.35) }}>
             <View style={{ borderRadius: radius.xl - 2, backgroundColor: '#0E0E15', padding: spacing.xxl, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' }}>
               <LogoMark size={56} />
-              <Text variant="micro" tone="lavender" style={{ marginTop: spacing.md, letterSpacing: 2 }}>
+              <Text variant="micro" tone="accentPale" style={{ marginTop: spacing.md, letterSpacing: 2 }}>
                 СЕРТИФИКАТ
               </Text>
               <Text variant="caption" tone="secondary" align="center" style={{ marginTop: spacing.lg }}>

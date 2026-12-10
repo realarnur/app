@@ -8,14 +8,14 @@ import { Table2, ChartColumn } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
-import { colors, fonts, radius, spacing } from '@/theme/tokens';
+import { alpha, colors, fonts, radius, spacing } from '@/theme/tokens';
 import { Text } from '../ui/Text';
 
-const SURFACE = '#15151D';
+const SURFACE = '#17171A';
 const GRID = 'rgba(255,255,255,0.08)';
 const AXIS_TEXT = colors.textMuted;
-const MARK = colors.violetLiquid;
-const MARK_DIM = 'rgba(167,139,250,0.38)';
+const MARK = colors.accentLight;
+const MARK_DIM = alpha('accentLight', 0.38);
 
 export interface Datum {
   key: string;
@@ -392,7 +392,7 @@ export function ChartCard({
 }
 
 const styles = StyleSheet.create({
-  track: { height: 8, borderRadius: radius.pill, backgroundColor: 'rgba(167,139,250,0.14)', overflow: 'hidden' },
+  track: { height: 8, borderRadius: radius.pill, backgroundColor: alpha('accentLight', 0.14), overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.pill, backgroundColor: MARK },
   segRow: { flexDirection: 'row', height: 28, gap: 2 },
   seg: { borderRadius: 4, justifyContent: 'center', paddingLeft: 8, minWidth: 4 },
