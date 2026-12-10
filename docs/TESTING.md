@@ -18,7 +18,7 @@ Run on 2026-12-10 in a Linux container with Node 22.
 
 | Suite | Tests | Covers |
 |---|---|---|
-| `src/data/__tests__/seed.test.ts` | 3 | Dataset minimums (16 modules, ≥ 32 lessons, ≥ 100 questions, …), unique ids, referential integrity |
+| `src/data/__tests__/seed.test.ts` | 3 | Dataset minimums (16 modules, flashcards, persons, events, maps, users, …), empty lessons/questions/tests, unique ids, referential integrity |
 | `src/domain/__tests__/scoring.test.ts` | 9 | All question types, matching partial credit, exact-set multiple choice, ordering, topic breakdown, deterministic shuffling, ordering never pre-solved, passing score, deadline-capped duration, ҰБТ projection |
 | `src/domain/__tests__/unlocking.test.ts` | 9 | Course order, first lesson open, **exact locked message**, < 80% stays locked, unlock after passing, teacher release date (scheduled → available), per-lesson threshold, relaxed rules, unpublished lessons, module completion / lock |
 | `src/domain/__tests__/learning.test.ts` | 13 | Asia/Almaty conversions and day maths, streak (current, kept alive yesterday, longest, week flags), Leitner SRS (promotion, demotion, due, decks), ranking 50/30/20 with normalisation and tied ranks, KZ phone format/validation/E.164/masking, certificate eligibility and number, homework state, live-lesson phases (waiting room at −15 min) |

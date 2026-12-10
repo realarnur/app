@@ -42,7 +42,7 @@ export default function AdminHome() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
         <StatTile label="Оқушылар" value={`${s.byRole.student}`} hint={`${s.active7} осы аптада белсенді`} icon={GraduationCap} />
         <StatTile label="Мұғалімдер" value={`${s.byRole.teacher}`} hint={`${s.groups} топ`} icon={UsersRound} />
-        <StatTile label="Сабақтар" value={`${s.lessonsPublished}/${s.lessonsTotal}`} hint={`${s.lessonsFull} толық әзірленген`} icon={BookOpen} />
+        <StatTile label="Сабақтар" value={`${s.lessonsPublished}/${s.lessonsTotal}`} hint={`${s.lessonsFull} толық`} icon={BookOpen} />
         <StatTile label="Сұрақтар банкі" value={`${s.questions}`} hint={`${s.tests} тест`} icon={FileQuestion} />
         <StatTile label="Тапсырылған тест" value={`${s.attempts}`} hint={s.avg !== null ? `орташа ${s.avg}%` : undefined} icon={ListChecks} />
         <StatTile label="Әкімшілер" value={`${s.byRole.admin}`} icon={Users} />

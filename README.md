@@ -52,7 +52,7 @@ See [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md) for walkthroughs.
 ## What is in the app
 
 **Student**
-- Home dashboard and the course: 16 modules, 32 lessons, 6 of them fully developed.
+- Home dashboard and the course: 16 module shells. **Lessons and lesson tests are intentionally not shipped**: they are loaded from the owner's own material (see [docs/CONTENT_IMPORT.md](docs/CONTENT_IMPORT.md)).
 - Each lesson has 5 sections: video, full theory, short summary, slides and a mandatory test. Lesson unlocking is configurable.
 - Test engine: 7 question types, timer, flags, question map, autosave and resume, review and a mistakes notebook.
 - Daily, topic, module, mixed and mistakes tests, plus the 20-question ҰБТ demo.

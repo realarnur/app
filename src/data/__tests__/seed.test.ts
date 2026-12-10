@@ -5,11 +5,17 @@ describe('demo seed integrity', () => {
   const seed = buildSeed(now);
   const { content, learning, community } = seed;
 
-  it('meets the prompt minimums', () => {
+  it('ships no lessons, lesson tests or questions (course content is loaded separately)', () => {
+    expect(content.lessons).toEqual({});
+    expect(content.questions).toEqual({});
+    expect(content.tests).toEqual({});
+    expect(content.modules.every((m) => m.lessonIds.length === 0)).toBe(true);
+    expect(learning.attempts).toHaveLength(0);
+    expect(Object.keys(learning.progress)).toHaveLength(0);
+  });
+
+  it('meets the remaining dataset minimums', () => {
     expect(content.modules).toHaveLength(16);
-    expect(Object.keys(content.lessons).length).toBeGreaterThanOrEqual(32);
-    expect(Object.values(content.lessons).filter((l) => l.full).length).toBeGreaterThanOrEqual(6);
-    expect(Object.keys(content.questions).length).toBeGreaterThanOrEqual(100);
     expect(content.flashcards.length).toBeGreaterThanOrEqual(60);
     expect(content.persons.length).toBeGreaterThanOrEqual(30);
     expect(content.events.length).toBeGreaterThanOrEqual(40);
@@ -19,7 +25,6 @@ describe('demo seed integrity', () => {
     expect(community.users.filter((u) => u.role === 'teacher').length).toBeGreaterThanOrEqual(3);
     expect(community.liveLessons.length).toBeGreaterThanOrEqual(5);
     expect(community.homework.length).toBeGreaterThanOrEqual(10);
-    expect(learning.attempts.length).toBeGreaterThan(0);
   });
 
   it('has unique ids', () => {
@@ -49,7 +54,6 @@ describe('demo seed integrity', () => {
     const personIds = new Set(content.persons.map((p) => p.id));
     for (const m of content.modules) {
       for (const lid of m.lessonIds) expect(content.lessons[lid]?.moduleId).toBe(m.id);
-      expect(content.tests[m.examTestId]).toBeDefined();
     }
     for (const l of Object.values(content.lessons)) {
       expect(moduleIds.has(l.moduleId)).toBe(true);

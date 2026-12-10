@@ -141,9 +141,11 @@ export default function Home() {
     </GlassCard>
   ) : (
     <GlassCard variant="glass">
-      <Text variant="h3">Барлық қолжетімді сабақтар аяқталды 🎉</Text>
+      <Text variant="h3">{summary.totalLessons === 0 ? 'Сабақтар әлі жүктелмеген' : 'Барлық қолжетімді сабақтар аяқталды 🎉'}</Text>
       <Text variant="callout" tone="secondary" style={{ marginTop: 4 }}>
-        Келесі сабақтар ашылғанша қайталау мен тесттерге көңіл бөліңіз.
+        {summary.totalLessons === 0
+          ? 'Курс материалдары қосылғанда, бірінші сабақ осы жерде көрінеді.'
+          : 'Келесі сабақтар ашылғанша қайталау мен тесттерге көңіл бөліңіз.'}
       </Text>
     </GlassCard>
   );
