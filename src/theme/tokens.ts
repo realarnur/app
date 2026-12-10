@@ -1,30 +1,35 @@
 /**
  * Centralised design tokens for TARIH 360.
- * Graphite palette: near-black surfaces, neutral greys and one muted steel-blue accent.
- * Minimal style: flat surfaces, hairline edges, no gradients or glows. Dark mode only. Change the accent here (hex + `accentRgb`) and every screen follows.
+ * Dusk Lilac palette: violet-tinted near-black surfaces and one muted lilac accent (after WGSN's Future Dusk).
+ * Minimal style: flat surfaces, hairline edges, no gradients or glows. Dark mode only. Change the accent here (hex, `accentFill`/`onAccent` and `accentRgb`) and every screen follows.
  */
 import { Platform } from 'react-native';
 
 export const colors = {
-  bg: '#0A0A0B',
-  bgSecondary: '#111113',
-  surface: '#17171A',
-  card: '#1D1D21',
-  elevated: '#232328',
+  bg: '#0B0A10',
+  bgSecondary: '#121019',
+  surface: '#181621',
+  card: '#1E1B29',
+  elevated: '#252131',
 
   /** Accent: selected tab capsule, primary actions, focus. */
-  accent: '#7C8DA6',
+  accent: '#B3A8D9',
   /** Lighter accent for icons, links and chart marks on dark surfaces. */
-  accentLight: '#A9B7CC',
+  accentLight: '#CEC6EA',
   /** Palest accent for text on tinted chips. */
-  accentPale: '#D3DBE7',
-  accentDeep: '#4A5870',
+  accentPale: '#E9E5F6',
+  accentDeep: '#6B5FA0',
+  /** Solid fill of primary buttons and the floating action button. */
+  accentFill: '#B3A8D9',
+  /** Text and icons drawn on a solid accent fill (dark: the lilac is light). */
+  onAccent: '#1C1730',
 
   text: '#F5F5F7',
   textSecondary: '#A1A1AA',
-  textMuted: '#71717A',
+  /** Lilac-grey, ≥ 4.5:1 on cards and raised surfaces. */
+  textMuted: '#8C899C',
 
-  border: '#34343A',
+  border: '#363145',
   glassBorder: 'rgba(255,255,255,0.08)',
   glassSurface: 'rgba(255,255,255,0.06)',
   glassHighlight: 'rgba(255,255,255,0.18)',
@@ -37,19 +42,19 @@ export const colors = {
   silver: '#C9CED6',
   bronze: '#D49A6A',
 
-  overlay: 'rgba(4,4,5,0.62)',
+  overlay: 'rgba(6,5,9,0.62)',
 } as const;
 
 /** RGB triplets of the accent colours, for translucent tints. */
 const accentRgb = {
-  accent: '124,141,166',
-  accentLight: '169,183,204',
-  accentPale: '211,219,231',
-  /** Darker accent for solid fallbacks behind glass. */
-  accentFallback: '97,110,129',
+  accent: '179,168,217',
+  accentLight: '206,198,234',
+  accentPale: '233,229,246',
+  /** Deep accent for solid fallbacks behind glass (white text stays ≥ 4.5:1). */
+  accentFallback: '107,95,160',
 } as const;
 
-/** Translucent accent colour, e.g. `alpha('accent', 0.2)` → `rgba(124,141,166,0.2)`. */
+/** Translucent accent colour, e.g. `alpha('accent', 0.2)` → `rgba(179,168,217,0.2)`. */
 export function alpha(key: keyof typeof accentRgb, opacity: number): string {
   return `rgba(${accentRgb[key]},${opacity})`;
 }
@@ -57,11 +62,11 @@ export function alpha(key: keyof typeof accentRgb, opacity: number): string {
 /** Adaptive glass tints: different materials use different opacities on purpose. */
 export const glass = {
   /** Floating chrome (tab bar, toolbars): most translucent. */
-  chrome: { tint: 'rgba(28,28,31,0.52)', fallback: 'rgba(24,24,27,0.94)', blur: 28 },
+  chrome: { tint: 'rgba(30,27,41,0.52)', fallback: 'rgba(24,22,33,0.94)', blur: 28 },
   /** Interactive controls (buttons, segmented). */
-  control: { tint: 'rgba(255,255,255,0.07)', fallback: 'rgba(38,38,43,0.96)', blur: 20 },
+  control: { tint: 'rgba(255,255,255,0.07)', fallback: 'rgba(37,33,49,0.96)', blur: 20 },
   /** Panels (sheets, modals): denser for readability. */
-  panel: { tint: 'rgba(22,22,25,0.74)', fallback: 'rgba(22,22,25,0.98)', blur: 36 },
+  panel: { tint: 'rgba(24,22,33,0.74)', fallback: 'rgba(24,22,33,0.98)', blur: 36 },
   /** Accent glass: accent-tinted, used for the active capsule / primary CTA. */
   accent: { tint: alpha('accent', 0.34), fallback: alpha('accentFallback', 0.96), blur: 22 },
 } as const;
@@ -137,7 +142,7 @@ export const layout = {
 export const periodColors: Record<string, string> = {
   ancient: '#C4A574',
   turkic: '#7DD3FC',
-  medieval: '#A9B7CC',
+  medieval: '#CEC6EA',
   khanate: '#F0ABFC',
   empire: '#FCA5A5',
   soviet: '#FDBA74',

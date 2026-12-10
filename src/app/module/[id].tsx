@@ -104,5 +104,5 @@ export default function ModuleScreen() {
 
 const styles = StyleSheet.create({
   hero: { height: 190, borderRadius: radius.xl, overflow: 'hidden', justifyContent: 'flex-end', borderWidth: 1, borderColor: colors.glassBorder },
-  heroShade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(10,10,11,0.35)' },
+  heroShade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(11,10,16,0.35)' },
 });

@@ -4,7 +4,7 @@
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { buildSeed, SEED_VERSION } from '@/data/seed';
+import { buildSeed, KEEP_FROM_VERSION, SEED_VERSION } from '@/data/seed';
 import { uid } from '@/domain/random';
 import { buildSessionOrder, finalizeAttempt } from '@/domain/scoring';
 import { dayKey } from '@/domain/time';
@@ -288,6 +288,6 @@ export const useLearning = create<LearningData & LearningActions>()(
         reset: (data) => set(data),
       };
     },
-    { name: STORE_KEYS.learning, storage, version: SEED_VERSION, migrate: () => buildSeed(Date.now()).learning as never },
+    { name: STORE_KEYS.learning, storage, version: SEED_VERSION, migrate: (saved, version) => (version === KEEP_FROM_VERSION ? saved : buildSeed(Date.now()).learning) as never },
   ),
 );

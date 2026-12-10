@@ -8,7 +8,7 @@ Run on 2026-12-10 in a Linux container with Node 22.
 |---|---|---|
 | TypeScript | `npx tsc --noEmit` | ✅ 0 errors |
 | Lint | `npx expo lint` (eslint-config-expo, includes the React Compiler rules) | ✅ 0 errors, 0 warnings |
-| Unit + integration tests | `npx jest` | ✅ 42/42 tests, 7 suites |
+| Unit + integration tests | `npx jest` | ✅ 44/44 tests, 7 suites |
 | Web export | `npx expo export -p web` | ✅ builds (async route chunks) |
 | Browser QA | Playwright + Chromium against the static export **and** the `npx expo start --web` dev server | ✅ 0 console errors and 0 warnings across all flows below |
 | Fresh clone | `git clone` → `npm ci` → tsc, lint, jest | ✅ same results as the working copy |
@@ -80,6 +80,11 @@ The QA scripts sign in through the real UI (onboarding → welcome → demo card
   - Checked with frame captures in the dev server and the static export: tab switch, opening and closing a lesson, starting a test (the bar slides away), deleting a notification. Found and fixed on the way: the web JavaScript stack disables animation unless `animation` is set; a full-screen overlay for the shared bar blocked taps (now only as tall as the bar); the hidden bar stayed in the accessibility tree (now removed once it has slid away); on a slow CPU a new page takes ~0.3 s to render, which left a blank gap, so cards are now transparent and the old page stays visible until the new one draws; the first switch to a tab showed an empty frame for the same reason, so the other tabs are now preloaded in the background. The QA scripts skip `inert` (hidden) tab pages, which Playwright otherwise counts as visible.
   - Minimal style: flat backdrop, flat cards, buttons and progress, bare list icons, muted section headers, no podium on the ranking, no milestone badges on the streak page, no icon tiles in onboarding.
   - Re-checked: tsc, lint, 42 jest tests, route sweeps (student 35 routes at 390 and 1280 px, teacher 21 at 390 and 1280 px, admin 20 at 1280 and 390 px), action flows (student 28, teacher 12, admin 20, bottom menu 17 + 7, registration) with 0 console errors, and the static export.
+- Dusk Lilac palette (December 10, chosen by the owner from eight rendered trend palettes):
+  - Every theme colour comes from `theme/tokens`, including the new `accentFill` / `onAccent` pair: the lilac is light, so primary buttons, the floating action button, the user's chat bubbles, the picked answer letter, the selected schedule day, strong streak days and the unread badge use dark text. The solid fallback of accent glass is now the deep lilac, so white tab labels keep 5.6:1 on Android and with Reduce Transparency. `textMuted` was raised to 5.0:1 on cards (it was 3.5:1).
+  - Saved data is not reset: stores saved at version 5 are kept and only the Graphite avatar colours are recoloured (seed version 6, checked in the browser by downgrading saved data and reloading: progress kept, avatars recoloured, still signed in). Older data is rebuilt as before.
+  - The demo lesson video, PDF styles, certificate and `app.json` colours were updated. Found on the way: on the web, switched-on toggles had a teal thumb (react-native-web's default); it is now white.
+  - Re-checked: tsc, lint, 44 jest tests, route sweeps (student 30 routes at 390 px, teacher 18 at 390 px, admin 15 at 1280 px), action flows (student 28, teacher 12, admin 20, bottom menu 17 + 7, registration) with 0 console errors.
 - Lint fixes (React Compiler rules):
   - setState is no longer called synchronously inside effects.
   - Reanimated shared values use `get()`/`set()`.

@@ -4,7 +4,7 @@
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { buildSeed, SEED_VERSION } from '@/data/seed';
+import { buildSeed, KEEP_FROM_VERSION, recolorAvatars, SEED_VERSION } from '@/data/seed';
 import { uid } from '@/domain/random';
 import type {
   AppNotification,
@@ -132,6 +132,10 @@ export const useCommunity = create<CommunityData & CommunityActions>()(
       deleteNotification: (id) => set((s) => ({ notifications: s.notifications.filter((n) => n.id !== id) })),
       reset: (data) => set(data),
     }),
-    { name: STORE_KEYS.community, storage, version: SEED_VERSION, migrate: () => buildSeed(Date.now()).community as never },
+    { name: STORE_KEYS.community, storage, version: SEED_VERSION, migrate: (saved, version) => {
+        if (version !== KEEP_FROM_VERSION) return buildSeed(Date.now()).community as never;
+        const data = saved as CommunityData;
+        return { ...data, users: recolorAvatars(data.users) } as never;
+      } },
   ),
 );

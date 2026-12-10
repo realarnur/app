@@ -11,7 +11,7 @@ import { ToggleRow } from '@/components/ui/ToggleRow';
 import { DEFAULT_WEIGHTS, normaliseWeights } from '@/domain/ranking';
 import { resetDemoData, useSettings } from '@/store';
 import { confirm, toast } from '@/store/ui';
-import { spacing } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 
 const STEPS = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7];
 
@@ -26,7 +26,7 @@ export default function AdminSettings() {
       <SectionHeader title="Сабақтарды ашу ережелері" style={{ marginTop: 0 }} />
       <GlassCard>
         <Row gap={spacing.sm}>
-          <Lock size={18} color="#D3DBE7" />
+          <Lock size={18} color={colors.accentPale} />
           <Text variant="callout" weight="600">
             Әдепкі өту шегі (міндетті тест)
           </Text>
@@ -44,7 +44,7 @@ export default function AdminSettings() {
       <SectionHeader title="Рейтинг формуласы" />
       <GlassCard>
         <Row gap={spacing.sm}>
-          <Scale size={18} color="#D3DBE7" />
+          <Scale size={18} color={colors.accentPale} />
           <Text variant="callout" weight="600">
             Салмақтар (автоматты түрде 100%-ға келтіріледі)
           </Text>
@@ -73,7 +73,7 @@ export default function AdminSettings() {
       <SectionHeader title="Сертификат ережелері" />
       <GlassCard>
         <Row gap={spacing.sm}>
-          <Award size={18} color="#D3DBE7" />
+          <Award size={18} color={colors.accentPale} />
           <Text variant="callout" weight="600">
             Курсты аяқтау шегі
           </Text>

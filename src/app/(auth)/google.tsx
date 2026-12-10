@@ -37,7 +37,7 @@ export default function GoogleSim() {
       </View>
       <GlassCard variant="glass">
         <ListRow
-          left={<Avatar name="Аружан Серікова" color="#A9B7CC" />}
+          left={<Avatar name="Аружан Серікова" color={colors.accentLight} />}
           title="Аружан Серікова"
           subtitle="aruzhan.demo@example.com · бар демо-профиль"
           onPress={() => pick(true)}

@@ -41,7 +41,7 @@ export function GlassButton({
   testID,
 }: GlassButtonProps) {
   const h = heights[size];
-  const fg = variant === 'primary' || variant === 'danger' || variant === 'success' ? '#FFFFFF' : variant === 'ghost' ? colors.accentPale : colors.text;
+  const fg = variant === 'primary' ? colors.onAccent : variant === 'danger' || variant === 'success' ? '#FFFFFF' : variant === 'ghost' ? colors.accentPale : colors.text;
   const iconSize = size === 'sm' ? 16 : 18;
   const content = (
     <View style={[styles.row, { height: h, paddingHorizontal: size === 'sm' ? spacing.md : spacing.xl }]}>
@@ -90,8 +90,8 @@ export function GlassButton({
   );
 }
 
-/** Flat fills, each deep enough for white text to keep ≥ 4.5:1 contrast. */
-const FILL = { primary: '#56677F', danger: '#C23B3B', success: '#0F7F5D' } as const;
+/** Flat fills: the light lilac primary carries dark text; danger and success are deep enough for white text (≥ 4.5:1). */
+const FILL = { primary: colors.accentFill, danger: '#C23B3B', success: '#0F7F5D' } as const;
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },

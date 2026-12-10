@@ -64,7 +64,7 @@ export default function CertificateScreen() {
       {cert ? (
         <>
           <View style={{ borderRadius: radius.xl, padding: 3, backgroundColor: alpha('accentLight', 0.35) }}>
-            <View style={{ borderRadius: radius.xl - 2, backgroundColor: '#0E0E15', padding: spacing.xxl, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' }}>
+            <View style={{ borderRadius: radius.xl - 2, backgroundColor: colors.bg, padding: spacing.xxl, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' }}>
               <LogoMark size={56} />
               <Text variant="micro" tone="accentPale" style={{ marginTop: spacing.md, letterSpacing: 2 }}>
                 СЕРТИФИКАТ

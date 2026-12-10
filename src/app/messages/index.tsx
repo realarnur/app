@@ -77,7 +77,9 @@ export default function Messages() {
                   </Text>
                   {unread ? (
                     <View style={{ minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 6, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-                      <Text variant="micro">{unread}</Text>
+                      <Text variant="micro" color={colors.onAccent}>
+                        {unread}
+                      </Text>
                     </View>
                   ) : null}
                 </Row>

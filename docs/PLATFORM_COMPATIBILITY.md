@@ -21,7 +21,7 @@ Target: Expo SDK 58 (React Native 0.88, React 19.3), on iOS, Android and the web
 | Keyboard handling (chat, forms) | `KeyboardAvoidingView` padding | Window resize | n/a | Web |
 | Safe areas | react-native-safe-area-context | Same | Insets 0 | Web |
 | Responsive layouts (teacher/admin desktop) | iPad: tablet layouts at ≥ 768 pt | Tablets: same | Sidebar ≥ 1024 px | Web at 390 / 768 / 1440 |
-| Status bar / system UI | Light content on `#0A0A0B` | Same | `theme-color` `#0A0A0B` | Web |
+| Status bar / system UI | Light content on `#0B0A10` | Same | `theme-color` `#0B0A10` | Web |
 
 ## Build notes
 

@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0A0A0B",
+    "backgroundColor": "#0B0A10",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "kz.tarih360.app"
@@ -15,7 +15,7 @@
     "android": {
       "package": "kz.tarih360.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0A0A0B",
+        "backgroundColor": "#0B0A10",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -27,8 +27,8 @@
       "output": "single",
       "bundler": "metro",
       "name": "TARIH 360",
-      "themeColor": "#0A0A0B",
-      "backgroundColor": "#0A0A0B"
+      "themeColor": "#0B0A10",
+      "backgroundColor": "#0B0A10"
     },
     "plugins": [
       "expo-router",
@@ -39,7 +39,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0A0A0B",
+          "backgroundColor": "#0B0A10",
           "image": "./assets/splash-icon.png",
           "imageWidth": 160
         }
@@ -47,7 +47,7 @@
       [
         "expo-notifications",
         {
-          "color": "#7C8DA6"
+          "color": "#B3A8D9"
         }
       ]
     ]

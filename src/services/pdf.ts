@@ -13,14 +13,14 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 const baseCss = `
   @page { margin: 18mm 16mm; }
-  body { font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; color: #17171A; line-height: 1.55; font-size: 12pt; }
-  h1 { font-size: 22pt; margin: 0 0 4pt; color: #2F3846; }
-  h2 { font-size: 14pt; margin: 18pt 0 6pt; color: #4A5870; border-bottom: 1px solid #ddd; padding-bottom: 3pt; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; color: #181621; line-height: 1.55; font-size: 12pt; }
+  h1 { font-size: 22pt; margin: 0 0 4pt; color: #2E2747; }
+  h2 { font-size: 14pt; margin: 18pt 0 6pt; color: #6B5FA0; border-bottom: 1px solid #ddd; padding-bottom: 3pt; }
   .meta { color: #666; font-size: 10pt; margin-bottom: 12pt; }
-  .fact { background: #F8FAFB; border-left: 3px solid #7C8DA6; padding: 6pt 9pt; margin: 6pt 0; }
+  .fact { background: #F8F7FC; border-left: 3px solid #B3A8D9; padding: 6pt 9pt; margin: 6pt 0; }
   table { border-collapse: collapse; width: 100%; }
   td { border-bottom: 1px solid #eee; padding: 4pt 6pt; vertical-align: top; }
-  td.y { font-weight: 700; width: 22%; color: #4A5870; }
+  td.y { font-weight: 700; width: 22%; color: #6B5FA0; }
   .foot { margin-top: 24pt; font-size: 9pt; color: #888; }
 `;
 
@@ -54,9 +54,9 @@ export function certificateHtml(c: Certificate): string {
   return `<!doctype html><html lang="kk"><head><meta charset="utf-8"><title>Сертификат ${esc(c.number)}</title><style>
   @page { size: A4 landscape; margin: 0; }
   body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-  .wrap { box-sizing: border-box; width: 297mm; height: 210mm; padding: 18mm; background: linear-gradient(135deg, #0e0f12, #1a1d23 60%, #272d37); color: #F5F5F7; position: relative; }
+  .wrap { box-sizing: border-box; width: 297mm; height: 210mm; padding: 18mm; background: linear-gradient(135deg, #0d0c12, #1b1826 60%, #2b2640); color: #F5F5F7; position: relative; }
   .frame { border: 2px solid ${alpha('accentPale', 0.6)}; border-radius: 18px; height: 100%; box-sizing: border-box; padding: 16mm; text-align: center; }
-  .brand { letter-spacing: 6px; color: #D3DBE7; font-weight: 800; font-size: 20pt; }
+  .brand { letter-spacing: 6px; color: #E9E5F6; font-weight: 800; font-size: 20pt; }
   h1 { font-size: 34pt; margin: 14mm 0 4mm; }
   .name { font-size: 28pt; font-weight: 700; color: #fff; margin: 6mm 0; }
   .muted { color: #A1A1AA; font-size: 12pt; }

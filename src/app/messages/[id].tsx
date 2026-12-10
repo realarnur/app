@@ -78,8 +78,10 @@ export default function Chat() {
                       borderColor: colors.border,
                     }}
                   >
-                    <Text variant="body">{m.text}</Text>
-                    <Text variant="micro" tone={mine ? 'primary' : 'muted'} align="right" style={{ marginTop: 2, opacity: 0.75 }}>
+                    <Text variant="body" color={mine ? colors.onAccent : undefined}>
+                      {m.text}
+                    </Text>
+                    <Text variant="micro" tone="muted" color={mine ? colors.onAccent : undefined} align="right" style={{ marginTop: 2, opacity: 0.75 }}>
                       {formatTime(m.sentAt)}
                     </Text>
                   </View>

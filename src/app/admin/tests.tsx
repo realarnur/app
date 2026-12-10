@@ -10,7 +10,7 @@ import { ToggleRow } from '@/components/ui/ToggleRow';
 import { testKindLabel } from '@/services/testing';
 import { useContent, useSettings, useUserMap } from '@/store';
 import { confirm, toast } from '@/store/ui';
-import { spacing } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 import type { Test, TestKind } from '@/types/models';
 
 type Tab = 'topic' | 'module' | 'lesson';
@@ -88,7 +88,7 @@ export default function AdminTests() {
         {list.map((t) => (
           <GlassCard key={t.id} padding={spacing.md}>
             <Row style={{ alignItems: 'flex-start' }}>
-              <ListChecks size={18} color="#D3DBE7" style={{ marginTop: 2 }} />
+              <ListChecks size={18} color={colors.accentPale} style={{ marginTop: 2 }} />
               <View style={{ flex: 1 }}>
                 <Text variant="callout" weight="600">
                   {t.title}

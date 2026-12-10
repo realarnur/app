@@ -14,7 +14,7 @@ const palette: Record<CoverTheme, [string, string, string]> = {
   turkic: ['#123548', '#0B141C', '#7DD3FC'],
   silk: ['#3E2A4E', '#140F1C', '#E9B8F5'],
   mongol: ['#3A2430', '#150E12', '#F0A6B8'],
-  khanate: ['#2A3342', '#0D1016', '#D3DBE7'],
+  khanate: ['#2A3342', '#0D1016', '#E9E5F6'],
   jungar: ['#2F3446', '#0F1118', '#A5B4FC'],
   empire: ['#462424', '#160C0C', '#FCA5A5'],
   uprising: ['#4A2A14', '#170D06', '#FDBA74'],

@@ -145,11 +145,11 @@ export function GlassView({
 function layeredTint(material: GlassMaterial): string {
   switch (material) {
     case 'chrome':
-      return 'rgba(30,30,33,0.90)';
+      return 'rgba(30,27,41,0.90)';
     case 'panel':
-      return 'rgba(24,24,27,0.96)';
+      return 'rgba(24,22,33,0.96)';
     default:
-      return 'rgba(46,46,52,0.78)';
+      return 'rgba(54,49,69,0.78)';
   }
 }
 

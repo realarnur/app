@@ -26,7 +26,17 @@ import { seedCourse, seedModules } from './modules';
 import { buildPeople, DEMO_STUDENT_ID, DEMO_TEACHER_ID } from './people';
 import { seedPersons } from './persons';
 
-export const SEED_VERSION = 5;
+export const SEED_VERSION = 6;
+
+/** Data saved by this earlier version only needs the palette change below; anything older is rebuilt. */
+export const KEEP_FROM_VERSION = 5;
+
+/** Version 6 replaced the Graphite accent with Dusk Lilac: demo avatars move to the new tones. */
+const AVATAR_RECOLOR: Record<string, string> = { '#7C8DA6': '#B3A8D9', '#A9B7CC': '#CEC6EA', '#D3DBE7': '#E9E5F6' };
+
+export function recolorAvatars<T extends { avatarColor: string }>(users: T[]): T[] {
+  return users.map((u) => (AVATAR_RECOLOR[u.avatarColor.toUpperCase()] ? { ...u, avatarColor: AVATAR_RECOLOR[u.avatarColor.toUpperCase()] } : u));
+}
 
 // ───────────────────────────── Content ─────────────────────────────
 

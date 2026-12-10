@@ -36,10 +36,12 @@ export default function Schedule() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingVertical: spacing.lg }}>
         <PressableScale onPress={() => setDay(null)} accessibilityLabel="Барлық күндер" accessibilityRole="button">
           <View style={[dayStyle, !day && activeDay]}>
-            <Text variant="micro" tone={!day ? 'primary' : 'muted'}>
+            <Text variant="micro" tone="muted" color={!day ? colors.onAccent : undefined}>
               БӘРІ
             </Text>
-            <Text variant="h3">∞</Text>
+            <Text variant="h3" color={!day ? colors.onAccent : undefined}>
+              ∞
+            </Text>
           </View>
         </PressableScale>
         {days.map((d) => {
@@ -49,11 +51,13 @@ export default function Schedule() {
           return (
             <PressableScale key={d} onPress={() => setDay(d)} accessibilityRole="button" accessibilityLabel={`${p.day}-күн${has ? ', сабақ бар' : ''}`}>
               <View style={[dayStyle, sel && activeDay, d === today && !sel && { borderColor: colors.accentLight }]}>
-                <Text variant="micro" tone={sel ? 'primary' : 'muted'}>
+                <Text variant="micro" tone="muted" color={sel ? colors.onAccent : undefined}>
                   {WEEKDAYS_SHORT_KK[p.weekday].toUpperCase()}
                 </Text>
-                <Text variant="h3">{p.day}</Text>
-                <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: 2, backgroundColor: has ? colors.accentLight : 'transparent' }} />
+                <Text variant="h3" color={sel ? colors.onAccent : undefined}>
+                  {p.day}
+                </Text>
+                <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: 2, backgroundColor: has ? (sel ? colors.onAccent : colors.accentLight) : 'transparent' }} />
               </View>
             </PressableScale>
           );

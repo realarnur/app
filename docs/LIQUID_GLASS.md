@@ -1,6 +1,6 @@
 # Liquid Glass design system
 
-TARIH 360 follows the visual language of Apple's iOS 26 Liquid Glass: translucent, light-bending controls that float above content. It is applied to a **Graphite, dark-only** palette: near-black surfaces, neutral greys and one muted steel-blue accent (chosen by the owner on 2026-12-10 over the earlier violet, sky-blue, copper and gold options).
+TARIH 360 follows the visual language of Apple's iOS 26 Liquid Glass: translucent, light-bending controls that float above content. It is applied to a **Dusk Lilac, dark-only** palette: violet-tinted near-black surfaces and one muted lilac accent, after WGSN's *Future Dusk* (chosen by the owner on 2026-12-10 from eight rendered trend palettes; it replaces Graphite, which had replaced the original violet).
 
 This is an *interpretation* of that language. It does not copy Apple assets, and on platforms without native glass it degrades gracefully.
 
@@ -11,17 +11,18 @@ Source of truth: `src/theme/tokens.ts`, `src/components/glass/*`, `src/theme/a11
 ### Colour
 | Token | Value | Use |
 |---|---|---|
-| `bg` | `#0A0A0B` | App background |
-| `bgSecondary` | `#111113` | Secondary background, navigation chrome |
-| `surface` | `#17171A` | Grouped surfaces |
-| `card` | `#1D1D21` | Solid cards |
-| `elevated` | `#232328` | Raised solid surfaces |
-| `accent` | `#7C8DA6` | Primary accent: active tab capsule, CTAs |
-| `accentLight` | `#A9B7CC` | Icons, links, focus, chart marks |
-| `accentPale` | `#D3DBE7` | Accent text on tinted chips |
-| `accentDeep` | `#4A5870` | Deep accent |
-| `text` / `textSecondary` / `textMuted` | `#F5F5F7` / `#A1A1AA` / `#71717A` | Text hierarchy |
-| `border` | `#34343A` | Hairlines on solid surfaces |
+| `bg` | `#0B0A10` | App background |
+| `bgSecondary` | `#121019` | Secondary background, navigation chrome |
+| `surface` | `#181621` | Grouped surfaces |
+| `card` | `#1E1B29` | Solid cards |
+| `elevated` | `#252131` | Raised solid surfaces |
+| `accent` | `#B3A8D9` | Primary accent: active tab capsule, focus |
+| `accentLight` | `#CEC6EA` | Icons, links, chart marks |
+| `accentPale` | `#E9E5F6` | Accent text on tinted chips |
+| `accentDeep` | `#6B5FA0` | Deep accent; solid fallback behind white text |
+| `accentFill` / `onAccent` | `#B3A8D9` / `#1C1730` | Primary button and FAB fill, and the dark text and icons on it (also on chat bubbles, the picked answer letter, the selected schedule day) |
+| `text` / `textSecondary` / `textMuted` | `#F5F5F7` / `#A1A1AA` / `#8C899C` | Text hierarchy |
+| `border` | `#363145` | Hairlines on solid surfaces |
 | `glassBorder` | `rgba(255,255,255,0.12)` | Luminous glass edge |
 | `glassSurface` | `rgba(255,255,255,0.06)` | Glass fill |
 | `glassHighlight` | `rgba(255,255,255,0.18)` | Specular top highlight |
@@ -30,19 +31,19 @@ Source of truth: `src/theme/tokens.ts`, `src/components/glass/*`, `src/theme/a11
 ### Glass materials (`glass` in tokens)
 | Material | Tint | Fallback (opaque) | Blur | Used for |
 |---|---|---|---|---|
-| `chrome` | `rgba(28,28,31,0.52)` | `rgba(24,24,27,0.94)` | 28 | Tab bar, headers, toolbars |
-| `control` | `rgba(255,255,255,0.07)` | `rgba(38,38,43,0.96)` | 20 | Buttons, segmented controls, search |
-| `panel` | `rgba(22,22,25,0.74)` | `rgba(22,22,25,0.98)` | 36 | Sheets, modals |
+| `chrome` | `rgba(30,27,41,0.52)` | `rgba(24,22,33,0.94)` | 28 | Tab bar, headers, toolbars |
+| `control` | `rgba(255,255,255,0.07)` | `rgba(37,33,49,0.96)` | 20 | Buttons, segmented controls, search |
+| `panel` | `rgba(24,22,33,0.74)` | `rgba(24,22,33,0.98)` | 36 | Sheets, modals |
 | `accent` | `alpha('accent', 0.34)` | `alpha('accentFallback', 0.96)` | 22 | Active capsule, primary FAB |
 
-Translucent accent tints are never written as raw `rgba(...)` in screens: use `alpha('accent' | 'accentLight' | 'accentPale' | 'accentFallback', opacity)` from `theme/tokens`. To change the accent, edit the hex values and `accentRgb` in `tokens.ts`, plus the flat button fills (`FILL`) in `GlassButton.tsx`.
+Translucent accent tints are never written as raw `rgba(...)` in screens: use `alpha('accent' | 'accentLight' | 'accentPale' | 'accentFallback', opacity)` from `theme/tokens`. To change the accent, edit the hex values, `accentFill` / `onAccent` and `accentRgb` in `tokens.ts`; screens and components read every theme colour from there. Outside the app code the palette also appears in `app.json` (splash, web theme colour, notification colour), the PDF styles in `services/pdf.ts` and the demo lesson video.
 
-Contrast (WCAG): `accentLight` on `bg` 9.7:1, `accentPale` on `card` 12:1, white text on the flat button fills: primary `#56677F` 5.8:1, danger `#C23B3B` 5.3:1, success `#0F7F5D` 5.0:1.
+Contrast (WCAG): `accentLight` on `bg` 12.1:1, `accentPale` on `card` 13.7:1, `textMuted` on `card` 5.0:1 and on `elevated` 4.6:1, `onAccent` on the primary fill 7.8:1, white on the tab capsule 8.3:1 and on its solid fallback 5.6:1, white on the danger `#C23B3B` and success `#0F7F5D` fills 5.3:1 and 5.0:1.
 
 ### Minimal style
 - Pages sit on a **flat** near-black backdrop (`AmbientBackground` no longer draws light pools).
 - Surfaces are flat: no specular sheen (`GlassView` `highlight` defaults to `false`), no top gradient on cards, hairline edges at 8 % white.
-- Buttons and the floating action button are **flat fills** (no gradient, glow or edge). Secondary buttons are a 7 % white pill.
+- Buttons and the floating action button are **flat fills** (no gradient, glow or edge): the primary one is light lilac with dark text. Secondary buttons are a 7 % white pill.
 - List rows show a bare 20 pt line icon (no tinted tile); stat tiles show the number with a small icon beside the label; section headers are muted semibold labels; notices are a faint panel with the colour only on warnings, errors and successes; chips have no border; progress bars and rings are a single flat colour.
 
 ### Type, spacing, radius, motion

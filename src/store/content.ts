@@ -4,7 +4,7 @@
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { buildContent, SEED_VERSION } from '@/data/seed';
+import { buildContent, KEEP_FROM_VERSION, SEED_VERSION } from '@/data/seed';
 import type {
   HistoricalEvent,
   HistoricalMap,
@@ -143,6 +143,6 @@ export const useContent = create<ContentData & ContentActions>()(
         set((s) => ({ maps: s.maps.map((m) => (m.id === mapId ? { ...m, markers: m.markers.filter((x) => x.id !== markerId) } : m)) })),
       reset: () => set(buildContent()),
     }),
-    { name: STORE_KEYS.content, storage, version: SEED_VERSION, migrate: () => buildContent() as never },
+    { name: STORE_KEYS.content, storage, version: SEED_VERSION, migrate: (saved, version) => (version === KEEP_FROM_VERSION ? saved : buildContent()) as never },
   ),
 );

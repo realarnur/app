@@ -1,4 +1,4 @@
-import { buildSeed } from '@/data/seed';
+import { buildSeed, recolorAvatars } from '@/data/seed';
 
 describe('demo seed integrity', () => {
   const now = Date.UTC(2026, 11, 10, 6, 0);
@@ -85,5 +85,23 @@ describe('demo seed integrity', () => {
     }
     for (const m of community.messages) expect(community.conversations.some((c) => c.id === m.conversationId)).toBe(true);
     for (const a of learning.attempts) for (const q of a.questionIds) expect(content.questions[q]).toBeDefined();
+  });
+});
+
+describe('palette upgrade of saved data', () => {
+  it('moves Graphite avatar colours to Dusk Lilac and leaves the others', () => {
+    const saved = [
+      { id: 'a', avatarColor: '#7C8DA6' },
+      { id: 'b', avatarColor: '#a9b7cc' },
+      { id: 'c', avatarColor: '#D3DBE7' },
+      { id: 'd', avatarColor: '#34D399' },
+    ];
+    expect(recolorAvatars(saved).map((u) => u.avatarColor)).toEqual(['#B3A8D9', '#CEC6EA', '#E9E5F6', '#34D399']);
+    expect(recolorAvatars(saved)[3]).toBe(saved[3]);
+  });
+
+  it('seeds no Graphite avatar colours', () => {
+    const colors = buildSeed(Date.UTC(2026, 11, 10)).community.users.map((u) => u.avatarColor.toUpperCase());
+    for (const old of ['#7C8DA6', '#A9B7CC', '#D3DBE7']) expect(colors).not.toContain(old);
   });
 });

@@ -8,7 +8,7 @@ import { RefreshControl, StyleSheet, View, useWindowDimensions, type StyleProp, 
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReduceMotion } from '@/theme/a11y';
-import { layout, spacing, tabBar } from '@/theme/tokens';
+import { colors, layout, spacing, tabBar } from '@/theme/tokens';
 import { GlassHeader, HEADER_HEIGHT } from '../glass/GlassHeader';
 import { useRoleTabs } from '../navigation/GlobalTabBar';
 import { AmbientBackground } from './AmbientBackground';
@@ -125,7 +125,7 @@ export function Screen({
           contentContainerStyle={{ paddingTop: top, paddingBottom: bottom }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor="#A9B7CC" /> : undefined}
+          refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.accentLight} /> : undefined}
         >
           {inner}
         </Animated.ScrollView>

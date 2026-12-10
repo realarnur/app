@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { buildSettings, SEED_VERSION } from '@/data/seed';
+import { buildSettings, KEEP_FROM_VERSION, SEED_VERSION } from '@/data/seed';
 import type { CertificateRules } from '@/domain/certificate';
 import type { RatingWeights } from '@/domain/ranking';
 import type { UnlockRules } from '@/domain/unlocking';
@@ -45,7 +45,7 @@ export const useSettings = create<SettingsData & SettingsActions>()(
         }),
       reset: (now) => set(buildSettings(now)),
     }),
-    { name: STORE_KEYS.settings, storage, version: SEED_VERSION, migrate: () => buildSettings(Date.now()) as never },
+    { name: STORE_KEYS.settings, storage, version: SEED_VERSION, migrate: (saved, version) => (version === KEEP_FROM_VERSION ? saved : buildSettings(Date.now())) as never },
   ),
 );
 

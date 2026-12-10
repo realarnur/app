@@ -160,7 +160,7 @@ function OptionsInput({ q, order, response, onChange, review }: Omit<QuestionVie
               ) : review && isSel ? (
                 <X size={14} color={colors.error} strokeWidth={3} />
               ) : (
-                <Text variant="micro" color={isSel ? '#fff' : colors.textSecondary}>
+                <Text variant="micro" color={isSel ? colors.onAccent : colors.textSecondary}>
                   {LETTERS[i]}
                 </Text>
               )}

@@ -96,7 +96,7 @@ export default function StreakScreen() {
                     borderColor: colors.accentPale,
                   }}
                 >
-                  <Text variant="micro" tone={future ? 'muted' : on ? 'primary' : 'secondary'} align="center">
+                  <Text variant="micro" tone={future ? 'muted' : on ? 'primary' : 'secondary'} color={on && strong && !future ? colors.onAccent : undefined} align="center">
                     {dayLabel(d)}
                   </Text>
                 </View>

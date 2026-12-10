@@ -11,7 +11,7 @@ import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } 
 import { alpha, colors, fonts, radius, spacing } from '@/theme/tokens';
 import { Text } from '../ui/Text';
 
-const SURFACE = '#17171A';
+const SURFACE = colors.surface;
 const GRID = 'rgba(255,255,255,0.08)';
 const AXIS_TEXT = colors.textMuted;
 const MARK = colors.accentLight;
@@ -300,7 +300,7 @@ export function SegmentedBar({ parts, accessibilityLabel }: { parts: Part[]; acc
             // `flex: share`, not `p.value`: Reanimated's dev-time Babel check flags any `x.value` inside a style.
             <View key={p.key} style={[styles.seg, { flex: share, backgroundColor: p.color }]}>
               {share >= 0.14 ? (
-                <Text variant="micro" color={p.color === colors.textMuted ? '#fff' : '#0B0B10'} style={{ fontSize: 11 }}>
+                <Text variant="micro" color={colors.bg} style={{ fontSize: 11 }}>
                   {Math.round(share * 100)}%
                 </Text>
               ) : null}

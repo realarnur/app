@@ -20,7 +20,7 @@ import { confirm, toast } from '@/store/ui';
 import { spacing } from '@/theme/tokens';
 import type { Role, User } from '@/types/models';
 
-const COLORS = ['#A9B7CC', '#7DD3FC', '#F0ABFC', '#6EE7B7', '#FCA5A5', '#FDBA74', '#FDE68A'];
+const COLORS = ['#CEC6EA', '#7DD3FC', '#F0ABFC', '#6EE7B7', '#FCA5A5', '#FDBA74', '#FDE68A'];
 const schema = z.object({
   fullName: z.string().trim().min(3, 'Аты-жөнін енгізіңіз').max(60),
   phone: z.string().refine((v) => v.replace(/\D/g, '').length <= 1 || isValidKzMobile(v), 'Қазақстандық ұялы нөмір: +7 7XX XXX XX XX'),

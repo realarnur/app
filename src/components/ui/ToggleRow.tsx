@@ -1,9 +1,12 @@
 import type { LucideIcon } from 'lucide-react-native';
 import React from 'react';
-import { Switch, View } from 'react-native';
+import { Platform, Switch, View } from 'react-native';
 import { haptic } from '@/services/haptics';
 import { alpha, colors, spacing } from '@/theme/tokens';
 import { Text } from './Text';
+
+/** react-native-web paints the thumb of a switched-on toggle teal unless `activeThumbColor` is given. */
+const WEB_THUMB: object = Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {};
 
 export function ToggleRow({ title, subtitle, icon: Icon, value, onChange, disabled, testID }: { title: string; subtitle?: string; icon?: LucideIcon; value: boolean; onChange: (v: boolean) => void; disabled?: boolean; testID?: string }) {
   return (
@@ -32,6 +35,7 @@ export function ToggleRow({ title, subtitle, icon: Icon, value, onChange, disabl
         }}
         trackColor={{ false: 'rgba(255,255,255,0.14)', true: colors.accent }}
         thumbColor="#FFFFFF"
+        {...WEB_THUMB}
         ios_backgroundColor="rgba(255,255,255,0.14)"
         accessibilityLabel={title}
         testID={testID}

@@ -31,7 +31,7 @@ import { signOutFlow } from '@/services/session';
 import { nowMs, resetDemoData, useCurrentUser, useLearning, useSettings } from '@/store';
 import type { A11yOverride, NotificationPrefs } from '@/store/types';
 import { confirm, toast } from '@/store/ui';
-import { spacing } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 
 const PREFS: { key: keyof Omit<NotificationPrefs, 'reminderMinutes'>; title: string; icon: typeof Bell }[] = [
   { key: 'live', title: 'Тікелей сабақтар', icon: Video },
@@ -84,7 +84,7 @@ export default function SettingsScreen() {
           <SectionHeader title="Оқу" />
           <GlassCard>
             <Row gap={spacing.md}>
-              <Timer size={20} color="#D3DBE7" />
+              <Timer size={20} color={colors.accentPale} />
               <Text variant="callout" weight="600" style={{ flex: 1 }}>
                 Күнделікті мақсат
               </Text>
@@ -138,7 +138,7 @@ export default function SettingsScreen() {
       <SectionHeader title="Қолжетімділік" />
       <GlassCard>
         <Row gap={spacing.md} style={{ marginBottom: spacing.sm }}>
-          <Accessibility size={20} color="#D3DBE7" />
+          <Accessibility size={20} color={colors.accentPale} />
           <View style={{ flex: 1 }}>
             <Text variant="callout" weight="600">
               Қозғалысты азайту
@@ -150,7 +150,7 @@ export default function SettingsScreen() {
         </Row>
         {a11ySeg(s.reduceMotion, s.setReduceMotion)}
         <Row gap={spacing.md} style={{ marginTop: spacing.xl, marginBottom: spacing.sm }}>
-          <Contrast size={20} color="#D3DBE7" />
+          <Contrast size={20} color={colors.accentPale} />
           <View style={{ flex: 1 }}>
             <Text variant="callout" weight="600">
               Мөлдірлікті азайту

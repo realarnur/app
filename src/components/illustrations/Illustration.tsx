@@ -174,12 +174,12 @@ export function Illustration({
         <Svg width="100%" height="100%" viewBox="0 0 200 140">
           <Defs>
             <LinearGradient id={`il-${name}`} x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor="#1C1D22" />
-              <Stop offset="1" stopColor="#101016" />
+              <Stop offset="0" stopColor="#1D1A27" />
+              <Stop offset="1" stopColor="#100E16" />
             </LinearGradient>
           </Defs>
           <Rect x="0" y="0" width="200" height="140" fill={`url(#il-${name})`} />
-          <Polygon points="0,140 200,140 200,128 0,132" fill="#A9B7CC" opacity={0.06} />
+          <Polygon points="0,140 200,140 200,128 0,132" fill="#CEC6EA" opacity={0.06} />
           <Art k={name} c={colors.accentPale} c2={colors.accentLight} />
         </Svg>
       </View>
