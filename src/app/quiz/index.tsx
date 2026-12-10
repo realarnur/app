@@ -12,6 +12,7 @@ import { isAnswered } from '@/domain/scoring';
 import { formatClock } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
 import { haptic } from '@/services/haptics';
+import { goBackOr } from '@/services/session';
 import { useCommunity, useContent, useCurrentUserId, useLearning } from '@/store';
 import { confirm, toast } from '@/store/ui';
 import { colors, radius, spacing } from '@/theme/tokens';
@@ -101,7 +102,7 @@ export default function QuizSession() {
       confirmLabel: 'Шығу',
       cancelLabel: 'Қалу',
     });
-    if (ok) router.back();
+    if (ok) goBackOr('/tests');
   };
 
   return (

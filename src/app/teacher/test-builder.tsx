@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { GlassBottomSheet, GlassButton, GlassCard, GlassIconButton, GlassSearchBar } from '@/components/glass';
 import { QuestionView, questionTypeLabel } from '@/components/quiz/QuestionView';
 import { Chip, Notice, Row, SectionHeader } from '@/components/ui/primitives';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
@@ -16,6 +17,7 @@ import { uid } from '@/domain/random';
 import { normalize } from '@/domain/search';
 import { useTeacherGroups } from '@/hooks/useTeacher';
 import { haptic } from '@/services/haptics';
+import { goBackOr } from '@/services/session';
 import { useCommunity, useContent, useCurrentUserId } from '@/store';
 import { confirm, toast } from '@/store/ui';
 import { colors, spacing } from '@/theme/tokens';
@@ -81,14 +83,14 @@ export default function TestBuilder() {
     }
     haptic.success();
     toast(v.published ? 'Тест жарияланды — оқушылар «Тест» бөлімінде көреді' : 'Тест жоба ретінде сақталды', 'success');
-    router.back();
+    goBackOr('/teacher/work');
   });
   const remove = async () => {
     if (!existing) return;
     if (!(await confirm({ title: 'Тестті жою', message: `«${existing.title}» жойылсын ба? Тапсырылған нәтижелер тарихта қалады.`, confirmLabel: 'Жою', destructive: true }))) return;
     useContent.getState().deleteTest(existing.id);
     toast('Тест жойылды', 'info');
-    router.back();
+    goBackOr('/teacher/work');
   };
 
   return (
@@ -134,17 +136,26 @@ export default function TestBuilder() {
         {pool.slice(0, 60).map((x) => {
           const on = selected.includes(x.id);
           return (
-            <GlassCard key={x.id} padding={spacing.md} variant={on ? 'accent' : 'translucent'} onPress={() => toggle(x.id)} accessibilityLabel={`${on ? 'Таңдалған. ' : ''}${x.prompt}`}>
+            <GlassCard key={x.id} padding={spacing.md} variant={on ? 'accent' : 'translucent'}>
+              {/* Select and preview are sibling buttons: nesting buttons is invalid on web. */}
               <Row style={{ alignItems: 'flex-start' }} gap={spacing.md}>
-                {on ? <CheckSquare size={20} color={colors.success} /> : <Square size={20} color={colors.textMuted} />}
-                <View style={{ flex: 1 }}>
-                  <Text variant="callout" numberOfLines={2}>
-                    {x.prompt}
-                  </Text>
-                  <Text variant="micro" tone="muted" style={{ marginTop: 4 }}>
-                    {questionTypeLabel[x.type].toUpperCase()} · {['ЖЕҢІЛ', 'ОРТАША', 'КҮРДЕЛІ'][x.difficulty - 1]} · {x.points} ҰПАЙ
-                  </Text>
-                </View>
+                <PressableScale
+                  style={{ flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md }}
+                  onPress={() => toggle(x.id)}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: on }}
+                  accessibilityLabel={x.prompt}
+                >
+                  {on ? <CheckSquare size={20} color={colors.success} /> : <Square size={20} color={colors.textMuted} />}
+                  <View style={{ flex: 1 }}>
+                    <Text variant="callout" numberOfLines={2}>
+                      {x.prompt}
+                    </Text>
+                    <Text variant="micro" tone="muted" style={{ marginTop: 4 }}>
+                      {questionTypeLabel[x.type].toUpperCase()} · {['ЖЕҢІЛ', 'ОРТАША', 'КҮРДЕЛІ'][x.difficulty - 1]} · {x.points} ҰПАЙ
+                    </Text>
+                  </View>
+                </PressableScale>
                 <GlassIconButton icon={Eye} label="Алдын ала қарау" size={32} onPress={() => setPreview(x)} />
               </Row>
             </GlassCard>

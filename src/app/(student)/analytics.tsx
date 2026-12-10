@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { BookCheck, Clock3, Flame, ListChecks, Sparkles, Target, TrendingDown, TrendingUp } from 'lucide-react-native';
+import { BookCheck, ChevronRight, Clock3, Flame, ListChecks, Sparkles, Target, TrendingDown, TrendingUp } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 import { BarList, ChartCard, ColumnChart, LineChart } from '@/components/charts/charts';
-import { GlassButton, GlassCard, GlassSegmentedControl, ProgressRing } from '@/components/glass';
+import { GlassCard, GlassSegmentedControl, ProgressRing } from '@/components/glass';
 import { Chip, EmptyState, Notice, SectionHeader, StatTile } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -98,7 +98,7 @@ export default function Analytics() {
           </View>
         </View>
       </GlassCard>
-      <GlassCard style={{ marginTop: spacing.md }} onPress={() => router.push('/ai')}>
+      <GlassCard style={{ marginTop: spacing.md }} onPress={() => router.push('/ai')} accessibilityLabel="ЖИ деңгей талдауын ашу">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
           <Sparkles size={22} color={colors.lavender} />
           <View style={{ flex: 1 }}>
@@ -109,7 +109,7 @@ export default function Analytics() {
               Жеке ұсыныстар мен оқу жоспары (симуляция)
             </Text>
           </View>
-          <GlassButton title="Ашу" size="sm" variant="secondary" onPress={() => router.push('/ai')} />
+          <ChevronRight size={20} color={colors.textSecondary} />
         </View>
       </GlassCard>
     </>

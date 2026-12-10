@@ -136,32 +136,58 @@ export function ListRow({
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
-  const body = (
-    <View style={[styles.row, !onPress && style]}>
-      {left ??
-        (Icon ? (
-          <View style={[styles.rowIcon, { backgroundColor: iconColor + '22' }]}>
-            <Icon size={18} color={destructive ? colors.error : iconColor} strokeWidth={2.2} />
-          </View>
-        ) : null)}
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text variant="callout" weight="600" color={destructive ? colors.error : colors.text} numberOfLines={2}>
-          {title}
-        </Text>
-        {subtitle ? (
-          <Text variant="caption" tone="secondary" numberOfLines={2} style={{ marginTop: 2 }}>
-            {subtitle}
-          </Text>
-        ) : null}
+  const lead =
+    left ??
+    (Icon ? (
+      <View style={[styles.rowIcon, { backgroundColor: iconColor + '22' }]}>
+        <Icon size={18} color={destructive ? colors.error : iconColor} strokeWidth={2.2} />
       </View>
-      {right}
-      {chevron ? <ChevronRight size={18} color={colors.textMuted} /> : null}
+    ) : null);
+  const label = (
+    <View style={{ flex: 1, minWidth: 0 }}>
+      <Text variant="callout" weight="600" color={destructive ? colors.error : colors.text} numberOfLines={2}>
+        {title}
+      </Text>
+      {subtitle ? (
+        <Text variant="caption" tone="secondary" numberOfLines={2} style={{ marginTop: 2 }}>
+          {subtitle}
+        </Text>
+      ) : null}
     </View>
   );
-  if (!onPress) return body;
+  const chevronIcon = chevron ? <ChevronRight size={18} color={colors.textMuted} /> : null;
+  if (!onPress) {
+    return (
+      <View style={[styles.row, style]}>
+        {lead}
+        {label}
+        {right}
+        {chevronIcon}
+      </View>
+    );
+  }
+  const a11yLabel = subtitle ? `${title}. ${subtitle}` : title;
+  if (right) {
+    // `right` often holds its own button (delete, add…). A button inside a button is invalid on web
+    // and confuses screen readers, so the row's press area and the trailing content are siblings.
+    return (
+      <View style={[styles.row, { paddingVertical: 0 }, style]}>
+        <PressableScale testID={testID} onPress={onPress} accessibilityRole="button" accessibilityLabel={a11yLabel} pressedScale={0.985} style={[styles.row, { flex: 1, minWidth: 0 }]}>
+          {lead}
+          {label}
+        </PressableScale>
+        {right}
+        {chevronIcon}
+      </View>
+    );
+  }
   return (
-    <PressableScale testID={testID} onPress={onPress} accessibilityRole="button" accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title} style={style} pressedScale={0.985}>
-      {body}
+    <PressableScale testID={testID} onPress={onPress} accessibilityRole="button" accessibilityLabel={a11yLabel} style={style} pressedScale={0.985}>
+      <View style={styles.row}>
+        {lead}
+        {label}
+        {chevronIcon}
+      </View>
     </PressableScale>
   );
 }

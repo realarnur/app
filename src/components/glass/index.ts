@@ -3,7 +3,7 @@ export { GlassCard, type GlassCardProps, type GlassCardVariant } from './GlassCa
 export { GlassButton, type GlassButtonProps } from './GlassButton';
 export { GlassIconButton } from './GlassIconButton';
 export { GlassTabBar, type TabMeta } from './GlassTabBar';
-export { GlassHeader, goBackOr, HEADER_HEIGHT } from './GlassHeader';
+export { GlassHeader, HEADER_HEIGHT } from './GlassHeader';
 export { GlassSearchBar } from './GlassSearchBar';
 export { GlassModal } from './GlassModal';
 export { GlassBottomSheet } from './GlassBottomSheet';

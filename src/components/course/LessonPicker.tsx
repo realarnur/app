@@ -1,7 +1,7 @@
 import { BookOpen, X } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { GlassBottomSheet, GlassCard } from '@/components/glass';
+import { GlassBottomSheet, GlassCard, GlassIconButton } from '@/components/glass';
 import { ListRow, Row } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/Text';
 import { useContent } from '@/store';
@@ -18,14 +18,12 @@ export function LessonPicker({ label, value, onChange }: { label: string; value:
       <Text variant="caption" tone="secondary" weight="600" style={{ marginBottom: spacing.sm }}>
         {label}
       </Text>
-      <GlassCard padding={spacing.sm} onPress={() => setOpen(true)} accessibilityLabel={`${label}: ${current?.title ?? 'таңдалмаған'}`}>
-        <Row>
-          <View style={{ flex: 1 }}>
-            <ListRow title={current?.title ?? 'Таңдалмаған (міндетті емес)'} icon={BookOpen} chevron={!current} />
-          </View>
-          {current ? <X size={18} color={colors.textMuted} onPress={() => onChange(null)} style={{ marginRight: spacing.md }} /> : null}
-        </Row>
-      </GlassCard>
+      <Row>
+        <GlassCard padding={spacing.sm} style={{ flex: 1 }} onPress={() => setOpen(true)} accessibilityLabel={`${label}: ${current?.title ?? 'таңдалмаған'}`}>
+          <ListRow title={current?.title ?? 'Таңдалмаған (міндетті емес)'} icon={BookOpen} chevron />
+        </GlassCard>
+        {current ? <GlassIconButton icon={X} label="Сабақты алып тастау" size={40} onPress={() => onChange(null)} /> : null}
+      </Row>
       <GlassBottomSheet visible={open} onClose={() => setOpen(false)} title="Сабақты таңдау" maxHeightRatio={0.85}>
         {[...modules]
           .sort((a, b) => a.order - b.order)

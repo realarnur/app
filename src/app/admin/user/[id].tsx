@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Save, Trash2 } from 'lucide-react-native';
 import React from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -14,6 +14,7 @@ import { TextField } from '@/components/ui/TextField';
 import { formatKzPhone, isValidKzMobile, toE164 } from '@/domain/phone';
 import { uid } from '@/domain/random';
 import { roleLabel } from '@/services/auth';
+import { goBackOr } from '@/services/session';
 import { nowMs, useCommunity, useCurrentUserId } from '@/store';
 import { confirm, toast } from '@/store/ui';
 import { spacing } from '@/theme/tokens';
@@ -78,7 +79,7 @@ export default function AdminUserEdit() {
       c.upsertTeacherProfile({ userId: next.id, subject: 'Қазақстан тарихы', bio: '', experienceYears: 1 });
     }
     toast(isNew ? 'Пайдаланушы құрылды' : 'Сақталды', 'success');
-    router.back();
+    goBackOr('/admin/users');
   });
   const remove = async () => {
     if (!user) return;
@@ -86,7 +87,7 @@ export default function AdminUserEdit() {
     if (!(await confirm({ title: 'Пайдаланушыны жою', message: `${user.fullName} жойылады. Бұл әрекетті қайтару мүмкін емес (демо деректерін қалпына келтіруден басқа).`, confirmLabel: 'Жою', destructive: true }))) return;
     useCommunity.getState().deleteUser(user.id);
     toast('Пайдаланушы жойылды', 'info');
-    router.back();
+    goBackOr('/admin/users');
   };
 
   return (

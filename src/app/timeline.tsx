@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { GlassCard, GlassIconButton, GlassSearchBar } from '@/components/glass';
 import { Chip, EmptyState } from '@/components/ui/primitives';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { PERIODS } from '@/data/periods';
@@ -68,14 +69,10 @@ export default function Timeline() {
                 return (
                   <Animated.View key={e.id} entering={reduceMotion ? undefined : FadeInDown.delay(Math.min(idx, 8) * 30).duration(260)} style={styles.item}>
                     <View style={[styles.dot, { borderColor: tint, backgroundColor: on ? tint : colors.bg }]} />
-                    <GlassCard
-                      style={{ flex: 1 }}
-                      padding={spacing.md}
-                      onPress={() => router.push(`/encyclopedia/event/${e.id}`)}
-                      accessibilityLabel={`${e.dateLabel}: ${e.title}`}
-                    >
+                    <GlassCard style={{ flex: 1 }} padding={spacing.md}>
+                      {/* Open and bookmark are sibling buttons: nesting buttons is invalid on web. */}
                       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm }}>
-                        <View style={{ flex: 1 }}>
+                        <PressableScale style={{ flex: 1 }} onPress={() => router.push(`/encyclopedia/event/${e.id}`)} accessibilityRole="button" accessibilityLabel={`${e.dateLabel}: ${e.title}`}>
                           <Text variant="caption" weight="700" color={tint}>
                             {e.dateLabel}
                           </Text>
@@ -85,7 +82,7 @@ export default function Timeline() {
                           <Text variant="caption" tone="secondary" numberOfLines={2} style={{ marginTop: 4 }}>
                             {e.description}
                           </Text>
-                        </View>
+                        </PressableScale>
                         <GlassIconButton
                           icon={on ? BookmarkCheck : Bookmark}
                           label={on ? 'Белгіні алу' : 'Белгілеу'}

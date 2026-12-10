@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useAdminWide } from '@/components/admin/AdminShell';
 import { GlassBottomSheet, GlassButton, GlassCard, GlassIconButton, GlassSegmentedControl } from '@/components/glass';
-import { Chip, Notice, Row, SectionHeader } from '@/components/ui/primitives';
+import { Chip, EmptyState, Notice, Row, SectionHeader } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { ToggleRow } from '@/components/ui/ToggleRow';
@@ -84,6 +84,7 @@ export default function AdminTests() {
         style={{ marginBottom: spacing.md }}
       />
       <View style={{ gap: spacing.xs }}>
+        {!list.length ? <EmptyState icon={ListChecks} title="Бұл санатта тест жоқ" message={tab === 'topic' ? 'Мұғалімдер тест құрастырушыда жасаған тесттер осында пайда болады.' : 'Сабақтар мен модульдер қосылғанда олардың тесттері осында шығады.'} /> : null}
         {list.map((t) => (
           <GlassCard key={t.id} padding={spacing.md}>
             <Row style={{ alignItems: 'flex-start' }}>

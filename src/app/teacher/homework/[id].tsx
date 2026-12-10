@@ -10,6 +10,7 @@ import { TextField } from '@/components/ui/TextField';
 import { formatDateTime, relativeTime } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
 import { haptic } from '@/services/haptics';
+import { goBackOr } from '@/services/session';
 import { useCommunity, useContent, useUserMap } from '@/store';
 import { confirm, toast } from '@/store/ui';
 import { colors, spacing } from '@/theme/tokens';
@@ -62,7 +63,7 @@ export default function GradeHomework() {
     if (!(await confirm({ title: 'Үй жұмысын жою', message: 'Тапсырма және барлық жауаптар жойылады.', confirmLabel: 'Жою', destructive: true }))) return;
     useCommunity.getState().deleteHomework(hw.id);
     toast('Жойылды', 'info');
-    router.back();
+    goBackOr('/teacher/work');
   };
   const gradeOptions = hw.maxGrade <= 10 ? Array.from({ length: hw.maxGrade + 1 }, (_, i) => i) : [0, 20, 40, 50, 60, 70, 80, 90, 100].filter((n) => n <= hw.maxGrade);
 

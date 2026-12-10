@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Send } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -16,6 +16,7 @@ import { uid } from '@/domain/random';
 import { addDays, dayKey, dayKeyToDate, formatDateTime, fromAlmaty, toAlmaty } from '@/domain/time';
 import { useTeacherGroups } from '@/hooks/useTeacher';
 import { haptic } from '@/services/haptics';
+import { goBackOr } from '@/services/session';
 import { nowMs, useCommunity, useCurrentUserId } from '@/store';
 import { toast } from '@/store/ui';
 import { spacing } from '@/theme/tokens';
@@ -74,7 +75,7 @@ export default function HomeworkEdit() {
       });
     haptic.success();
     toast(existing ? 'Тапсырма жаңартылды' : `Тапсырма ${group?.studentIds.length ?? 0} оқушыға жіберілді`, 'success');
-    router.back();
+    goBackOr('/teacher/work');
   });
 
   return (

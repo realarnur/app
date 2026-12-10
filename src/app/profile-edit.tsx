@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
 import { Save } from 'lucide-react-native';
 import React from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -14,6 +13,7 @@ import { GOALS } from '@/data/goals';
 import { maskPhone } from '@/domain/phone';
 import { updateStudentBasics } from '@/services/accounts';
 import { haptic } from '@/services/haptics';
+import { goBackOr } from '@/services/session';
 import { useCommunity, useCurrentUser, useStudentProfile } from '@/store';
 import { toast } from '@/store/ui';
 import { spacing } from '@/theme/tokens';
@@ -66,7 +66,7 @@ export default function ProfileEdit() {
     }
     haptic.success();
     toast('Профиль сақталды', 'success');
-    router.back();
+    goBackOr('/profile');
   });
 
   return (

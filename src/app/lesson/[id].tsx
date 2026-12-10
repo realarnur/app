@@ -16,6 +16,7 @@ import { haptic } from '@/services/haptics';
 import { saveOffline } from '@/services/offline';
 import { exportPdf, lessonHtml } from '@/services/pdf';
 import { startTest } from '@/services/testing';
+import { goBackOr } from '@/services/session';
 import { useContent, useCurrentUserId, useLearning, useSession, useSettings, useUserAttempts } from '@/store';
 import { toast } from '@/store/ui';
 import { spacing } from '@/theme/tokens';
@@ -90,7 +91,7 @@ export default function LessonScreen() {
                   <GlassButton title="Алдыңғы сабаққа өту" icon={ChevronLeft} onPress={() => openLesson(prev, summary.access[prev.id])} />
                 </>
               ) : null}
-              <GlassButton title="Курсқа оралу" variant="ghost" onPress={() => router.back()} />
+              <GlassButton title="Курсқа оралу" variant="ghost" onPress={() => goBackOr('/course')} />
             </View>
           }
         />

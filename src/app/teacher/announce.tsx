@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Megaphone } from 'lucide-react-native';
 import React from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -13,6 +13,7 @@ import { TextField } from '@/components/ui/TextField';
 import { ToggleRow } from '@/components/ui/ToggleRow';
 import { useTeacherGroups } from '@/hooks/useTeacher';
 import { haptic } from '@/services/haptics';
+import { goBackOr } from '@/services/session';
 import { useCommunity, useCurrentUserId } from '@/store';
 import { toast } from '@/store/ui';
 import { spacing } from '@/theme/tokens';
@@ -48,7 +49,7 @@ export default function Announce() {
     }
     haptic.success();
     toast(`Хабарландыру ${count} оқушыға жіберілді`, 'success');
-    router.back();
+    goBackOr('/teacher');
   });
 
   return (

@@ -14,6 +14,7 @@ import { TextField } from '@/components/ui/TextField';
 import { ToggleRow } from '@/components/ui/ToggleRow';
 import { makeLesson } from '@/data/lessonFactory';
 import { uid } from '@/domain/random';
+import { goBackOr } from '@/services/session';
 import { nowMs, useContent, useSettings } from '@/store';
 import { confirm, toast } from '@/store/ui';
 import { spacing } from '@/theme/tokens';
@@ -129,14 +130,14 @@ export default function AdminLessonEdit() {
     useContent.getState().upsertLesson(next);
     toast(isNew ? 'Сабақ қосылды' : 'Сабақ сақталды', 'success');
     if (isNew) router.replace(`/admin/lesson/${next.id}`);
-    else router.back();
+    else goBackOr('/admin/course');
   });
   const remove = async () => {
     if (!lesson) return;
     if (!(await confirm({ title: 'Сабақты жою', message: `«${lesson.title}» және оның міндетті тесті жойылады. Оқушылардың прогресі тарихта қалады.`, confirmLabel: 'Жою', destructive: true }))) return;
     useContent.getState().deleteLesson(lesson.id);
     toast('Сабақ жойылды', 'info');
-    router.back();
+    goBackOr('/admin/course');
   };
 
   return (

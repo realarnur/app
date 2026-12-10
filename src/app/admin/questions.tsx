@@ -6,6 +6,7 @@ import { useAdminWide } from '@/components/admin/AdminShell';
 import { GlassButton, GlassCard, GlassIconButton, GlassSearchBar } from '@/components/glass';
 import { questionTypeLabel } from '@/components/quiz/QuestionView';
 import { Chip, EmptyState, Row } from '@/components/ui/primitives';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { normalize } from '@/domain/search';
@@ -56,16 +57,17 @@ export default function AdminQuestions() {
       {!list.length ? <EmptyState icon={FileQuestion} title="Сұрақ табылмады" /> : null}
       <View style={{ gap: spacing.xs }}>
         {list.slice(0, limit).map((x) => (
-          <GlassCard key={x.id} padding={spacing.md} onPress={() => router.push(`/admin/question/${x.id}`)} accessibilityLabel={x.prompt}>
+          <GlassCard key={x.id} padding={spacing.md}>
+            {/* Open and delete are sibling buttons: nesting buttons is invalid on web. */}
             <Row style={{ alignItems: 'flex-start' }} gap={spacing.md}>
-              <View style={{ flex: 1 }}>
+              <PressableScale style={{ flex: 1 }} onPress={() => router.push(`/admin/question/${x.id}`)} accessibilityRole="button" accessibilityLabel={x.prompt}>
                 <Text variant="callout" numberOfLines={2}>
                   {x.prompt}
                 </Text>
                 <Text variant="micro" tone="muted" style={{ marginTop: 4 }}>
                   {questionTypeLabel[x.type].toUpperCase()} · {modules.find((m) => m.id === x.moduleId)?.title.toUpperCase()} · {['ЖЕҢІЛ', 'ОРТАША', 'КҮРДЕЛІ'][x.difficulty - 1]}
                 </Text>
-              </View>
+              </PressableScale>
               <GlassIconButton icon={Trash2} label="Жою" size={32} onPress={() => remove(x.id)} />
             </Row>
           </GlassCard>

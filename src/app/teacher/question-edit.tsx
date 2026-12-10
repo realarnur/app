@@ -1,9 +1,10 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import React from 'react';
 import { QuestionEditor } from '@/components/editors/QuestionEditor';
 import { Notice } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { haptic } from '@/services/haptics';
+import { goBackOr } from '@/services/session';
 import { useContent } from '@/store';
 import { toast } from '@/store/ui';
 import { spacing } from '@/theme/tokens';
@@ -22,7 +23,7 @@ export default function TeacherQuestionEdit() {
           useContent.getState().upsertQuestion(q);
           haptic.success();
           toast(question ? 'Сұрақ жаңартылды' : 'Сұрақ банкке қосылды', 'success');
-          router.back();
+          goBackOr('/teacher/work');
         }}
       />
     </Screen>

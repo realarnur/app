@@ -140,9 +140,11 @@ export function QuestionEditor({
     resolver: zodResolver(schema),
     defaultValues: toForm(question, defaultModuleId ?? modules[0]?.id ?? '', defaultLessonId ?? null),
   });
-  const options = useFieldArray({ control, name: 'options' });
-  const pairs = useFieldArray({ control, name: 'pairs' });
-  const order = useFieldArray({ control, name: 'orderItems' });
+  // keyName 'key': by default useFieldArray puts its own generated `id` on each field, hiding the
+  // option's real id — then the «correct answer» saved an id no option has and validation always failed.
+  const options = useFieldArray({ control, name: 'options', keyName: 'key' });
+  const pairs = useFieldArray({ control, name: 'pairs', keyName: 'key' });
+  const order = useFieldArray({ control, name: 'orderItems', keyName: 'key' });
   const type = useWatch({ control, name: 'type' });
   const moduleId = useWatch({ control, name: 'moduleId' });
   const correct = useWatch({ control, name: 'correct' });
@@ -208,7 +210,7 @@ export function QuestionEditor({
               const on = correct.includes(f.id);
               const Icon = type === 'multiple' ? (on ? SquareCheck : Square) : on ? CheckCircle2 : Circle;
               return (
-                <Row key={f.id} gap={spacing.sm}>
+                <Row key={f.key} gap={spacing.sm}>
                   <GlassIconButton icon={Icon} label={on ? 'Дұрыс жауап' : 'Дұрыс деп белгілеу'} active={on} color={on ? colors.success : undefined} size={40} onPress={() => toggleCorrect(f.id)} />
                   <View style={{ flex: 1 }}>
                     <Controller control={control} name={`options.${i}.text`} render={({ field }) => <TextField value={field.value} onChangeText={field.onChange} placeholder={`${String.fromCharCode(65 + i)} нұсқасы`} />} />
@@ -229,7 +231,7 @@ export function QuestionEditor({
           <SectionHeader title="Сәйкестендіру жұптары" />
           <View style={{ gap: spacing.sm }}>
             {pairs.fields.map((f, i) => (
-              <GlassCard key={f.id} padding={spacing.sm} variant="solid">
+              <GlassCard key={f.key} padding={spacing.sm} variant="solid">
                 <Row gap={spacing.sm}>
                   <View style={{ flex: 1, gap: spacing.xs }}>
                     <Controller control={control} name={`pairs.${i}.left`} render={({ field }) => <TextField value={field.value} onChangeText={field.onChange} placeholder="Сол жақ (мысалы, тұлға)" />} />
@@ -253,7 +255,7 @@ export function QuestionEditor({
           </Text>
           <View style={{ gap: spacing.sm }}>
             {order.fields.map((f, i) => (
-              <Row key={f.id} gap={spacing.sm}>
+              <Row key={f.key} gap={spacing.sm}>
                 <Text variant="callout" weight="700" tone="lavender" style={{ width: 20 }}>
                   {i + 1}
                 </Text>

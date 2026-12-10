@@ -14,6 +14,7 @@ import { homeworkState, homeworkStateMeta } from '@/domain/homework';
 import { formatCountdown, formatDateTime } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
 import { haptic } from '@/services/haptics';
+import { goBackOr } from '@/services/session';
 import { nowMs, useCommunity, useContent, useCurrentUser, useUserMap } from '@/store';
 import { confirm, toast } from '@/store/ui';
 import { colors, spacing } from '@/theme/tokens';
@@ -70,7 +71,7 @@ export default function HomeworkDetail() {
     });
     haptic.success();
     toast(sub ? 'Жауап жаңартылды' : 'Жұмыс мұғалімге жіберілді', 'success');
-    router.back();
+    goBackOr('/homework');
   });
 
   return (

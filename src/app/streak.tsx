@@ -131,7 +131,7 @@ export default function StreakScreen() {
       <SectionHeader title="Серияны жалғастыру" />
       <GlassCard padding={spacing.sm}>
         {summary.next ? <ListRow title={`Сабақты жалғастыру: ${summary.next.title}`} icon={BookOpen} chevron onPress={() => router.push(`/lesson/${summary.next!.id}`)} /> : null}
-        <ListRow title="Күнделікті тест (10 сұрақ)" icon={FlaskConical} chevron onPress={() => router.push('/tests?start=daily')} />
+        <ListRow title="Күнделікті тест" icon={FlaskConical} chevron onPress={() => router.push('/tests?start=daily')} />
         <ListRow title="Флеш-карталарды қайталау" icon={Layers} chevron onPress={() => router.push('/flashcards')} />
       </GlassCard>
     </Screen>

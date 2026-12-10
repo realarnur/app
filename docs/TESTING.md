@@ -8,9 +8,10 @@ Run on 2026-12-10 in a Linux container with Node 22.
 |---|---|---|
 | TypeScript | `npx tsc --noEmit` | ✅ 0 errors |
 | Lint | `npx expo lint` (eslint-config-expo, includes the React Compiler rules) | ✅ 0 errors, 0 warnings |
-| Unit + integration tests | `npx jest` | ✅ 41/41 tests, 6 suites |
+| Unit + integration tests | `npx jest` | ✅ 42/42 tests, 6 suites |
 | Web export | `npx expo export -p web` | ✅ builds (async route chunks) |
-| Browser QA | Playwright + Chromium against the static export | ✅ 0 console errors and 0 warnings across all flows below |
+| Browser QA | Playwright + Chromium against the static export **and** the `npx expo start --web` dev server | ✅ 0 console errors and 0 warnings across all flows below |
+| Fresh clone | `git clone` → `npm ci` → tsc, lint, jest | ✅ same results as the working copy |
 | `expo-doctor` | `npx expo-doctor` | ⚠️ 18/20 checks pass; the other 2 need network hosts that are blocked here (exp.host, reactnative.directory) |
 | iOS simulator / Android emulator | — | ❌ **Not available** (see Limitations) |
 
@@ -18,16 +19,16 @@ Run on 2026-12-10 in a Linux container with Node 22.
 
 | Suite | Tests | Covers |
 |---|---|---|
-| `src/data/__tests__/seed.test.ts` | 3 | Minimal test content (1 module, 2 lessons, 6 questions, 2 flashcards), no persons/events/states/maps, demo users and groups, unique ids, referential integrity, unique ids, referential integrity |
+| `src/data/__tests__/seed.test.ts` | 3 | Minimal test content (1 module, 2 lessons, 6 questions, 2 flashcards), no persons/events/states/maps, demo users and groups, unique ids, referential integrity |
 | `src/domain/__tests__/scoring.test.ts` | 9 | All question types, matching partial credit, exact-set multiple choice, ordering, topic breakdown, deterministic shuffling, ordering never pre-solved, passing score, deadline-capped duration, ҰБТ projection |
 | `src/domain/__tests__/unlocking.test.ts` | 9 | Course order, first lesson open, **exact locked message**, < 80% stays locked, unlock after passing, teacher release date (scheduled → available), per-lesson threshold, relaxed rules, unpublished lessons, module completion / lock |
 | `src/domain/__tests__/learning.test.ts` | 13 | Asia/Almaty conversions and day maths, streak (current, kept alive yesterday, longest, week flags), Leitner SRS (promotion, demotion, due, decks), ranking 50/30/20 with normalisation and tied ranks, KZ phone format/validation/E.164/masking, certificate eligibility and number, homework state, live-lesson phases (waiting room at −15 min) |
 | `src/domain/__tests__/search.test.ts` | 5 | Normalisation, Kazakh search across categories, category filter, relevance order, valid routes, local AI Q&A with sources and "not confident" fallback |
 | `src/store/__tests__/flow.test.ts` | 2 | Real stores + scoring + unlocking: a 60% attempt keeps lesson 2 locked and records mistakes; passing unlocks it; reset clears progress |
 
-## Browser QA (web export, headless Chromium)
+## Browser QA (headless Chromium)
 
-The QA scripts serve the static export, sign in through the real UI (onboarding → welcome → demo card), visit routes, take screenshots, and fail on any console error, warning or page error.
+The QA scripts sign in through the real UI (onboarding → welcome → demo card), visit routes, take screenshots, and fail on any console error, warning or page error. They run against both the static export and the dev server: development mode prints React warnings (invalid HTML nesting, keys, unknown DOM props) that the production build hides. Every page is also scanned for a button inside a button and for horizontal overflow.
 
 | Flow | Viewport | Screens |
 |---|---|---|
@@ -37,6 +38,10 @@ The QA scripts serve the static export, sign in through the real UI (onboarding 
 | Admin | 1440×900 and 390×844 | dashboard, users, user editor, groups, course, lesson editor, question bank, question editor, tests, content, schedule, broadcast, analytics, settings |
 | End-to-end lesson test | 390×844 | open in-progress lesson → «Тестті бастау» → answer → unanswered warning → submit → result (score, 80% threshold, «Қатемен жұмыс»); attempt persisted |
 | Interactions (Reduce Motion emulated) | 390×844 | flashcard flip + «Білемін», atlas marker sheet, AI Q&A with sources, homework submission persisted |
+| Student actions | 390×844 | real lesson test → result; demo «complete next lesson» unlocks lesson 2; «complete course + ҰБТ» → certificate issued → PDF; daily, ҰБТ, mixed, topic and mistakes tests with the 6-question bank; answer review; flashcard progress saved; homework submit; AI answer; search; chat; profile edit; +1 day time shift; demo reset |
+| Teacher actions | 390×844 | create homework (and validation error), grade a submission, create a live lesson, build and save a test, announcement, new question, remove and re-add a group student, `/admin` blocked |
+| Admin actions | 1280×900 | create and delete a user (self-delete refused), edit a question (correct answer kept), create a matching question, delete a question, create and delete a lesson, create and delete a group, change the default pass mark, broadcast, demo reset restores content |
+| Phone sign-up | 390×844 | phone → demo code → profile → goal → assessment → home; new student saved |
 | Auth and role gating | 390×844 | signed-out deep links `/history`, `/admin/users`, `/lesson/l01a` → onboarding/welcome; student → `/admin/users` redirected to `/home`; demo-panel role switch → `/teacher`, `/admin`; sign-out → `/welcome` |
 
 ### Problems the QA found and fixed
@@ -53,6 +58,17 @@ The QA scripts serve the static export, sign in through the real UI (onboarding 
   - The demo time card overflowed.
   - Admin module rows wrapped badly on phones.
   - The streak calendar was mislabelled: it showed six weeks under one month name.
+- Found by the dev-server and action checks (December 10):
+  - The question editor could never save a single- or multiple-choice question, and editing one showed no correct answer. `useFieldArray` replaced each option's id with its own key, so the marked answer matched no option. Fixed with `keyName: 'key'`.
+  - Buttons nested inside buttons (invalid HTML, confusing for screen readers) on the live-lesson card, notifications, question bank, test builder, timeline, home, analytics and every list row with a trailing button. The row's press area and its trailing button are now siblings.
+  - The lesson picker's clear «×» passed touch handlers to an SVG («Unknown event handler» on web). It is now a real button.
+  - After a page refresh or an opened link, «Save» did nothing on 15 forms because there was no history to go back to. They now fall back to the parent screen.
+  - The tests tab promised «10/20/15 сұрақ» while the bank has 6; it now shows the real count.
+  - The two test lessons shared the term id `t1`.
+  - A chart style tripped Reanimated's dev-time `.value` check.
+  - The admin tests list showed a blank area for an empty category.
+  - «Энциклопедия» broke as «Энциклопеди / я» on phones.
+  - Expo 58 rewrites `tsconfig.json` on first start; the rewritten file is committed so a fresh clone stays clean.
 - Lint fixes (React Compiler rules):
   - setState is no longer called synchronously inside effects.
   - Reanimated shared values use `get()`/`set()`.

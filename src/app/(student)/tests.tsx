@@ -21,6 +21,10 @@ export default function Tests() {
   const mistakes = useLearning((s) => s.mistakes);
   const modules = useContent((s) => s.modules);
   const tests = useContent((s) => s.tests);
+  const questions = useContent((s) => s.questions);
+  const lessons = useContent((s) => s.lessons);
+  // Labels show what a generated test will really contain while the question bank is still small.
+  const pool = useMemo(() => Object.values(questions).filter((q) => !q.lessonId || lessons[q.lessonId]?.published !== false).length, [questions, lessons]);
   const untConfig = useSettings((s) => s.untConfig);
   const attempts = useUserAttempts(userId);
   const progress = useUserProgress(userId);
@@ -38,12 +42,12 @@ export default function Tests() {
   const dailyDone = attempts.some((a) => a.kind === 'daily' && a.testId.endsWith(new Date(now).toISOString().slice(0, 10)));
 
   const categories = [
-    { key: 'daily', title: 'Күнделікті тест', text: `10 сұрақ · 10 мин${dailyDone ? ' · бүгін тапсырылды' : ''}`, icon: Timer, onPress: startDaily, accent: !dailyDone },
-    { key: 'unt', title: 'ҰБТ сынақ тесті', text: `${untConfig.questionCount} сұрақ · ${untConfig.timeLimitMin} мин · демо формат`, icon: Trophy, onPress: startUnt },
+    { key: 'daily', title: 'Күнделікті тест', text: `${Math.min(10, pool)} сұрақ · 10 мин${dailyDone ? ' · бүгін тапсырылды' : ''}`, icon: Timer, onPress: startDaily, accent: !dailyDone },
+    { key: 'unt', title: 'ҰБТ сынақ тесті', text: `${Math.min(untConfig.questionCount, pool)} сұрақ · ${untConfig.timeLimitMin} мин · демо формат`, icon: Trophy, onPress: startUnt },
     { key: 'topic', title: 'Тақырыптық тест', text: 'Модуль бойынша барлық сұрақтар', icon: BookOpenCheck, onPress: () => setSheet('topic') },
     { key: 'exam', title: 'Модульдік емтихан', text: 'Модуль аяқталғаннан кейін ашылады', icon: Award, onPress: () => setSheet('exam') },
     { key: 'mistakes', title: 'Қатемен жұмыс', text: openMistakes ? `${openMistakes} түзетілмеген қате` : 'Қателер жоқ', icon: RefreshCcw, onPress: () => router.push('/mistakes') },
-    { key: 'mixed', title: 'Аралас тест', text: '15 сұрақ барлық модульдерден', icon: Shuffle, onPress: () => startMixed() },
+    { key: 'mixed', title: 'Аралас тест', text: `${Math.min(15, pool)} сұрақ барлық модульдерден`, icon: Shuffle, onPress: () => startMixed() },
   ];
 
   return (

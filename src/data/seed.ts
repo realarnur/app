@@ -28,7 +28,7 @@ import { seedCourse, seedModules } from './modules';
 import { buildPeople, DEMO_STUDENT_ID, DEMO_TEACHER_ID } from './people';
 import { seedPersons } from './persons';
 
-export const SEED_VERSION = 3;
+export const SEED_VERSION = 4;
 
 // ───────────────────────────── Content ─────────────────────────────
 

@@ -39,7 +39,7 @@ export const testLessons: Lesson[] = [
       { id: 'sl2', title: 'Құралдар', bullets: ['Шапқы', 'Сүйек ине мен біз'] },
     ],
     personIds: [],
-    terms: [{ id: 't1', term: 'Палеолит', definition: 'Көне тас дәуірі.', moduleId: 'm01' }],
+    terms: [{ id: 'term-l01a-1', term: 'Палеолит', definition: 'Көне тас дәуірі.', moduleId: 'm01' }],
   }),
   makeLesson({
     id: 'l01b',
@@ -74,7 +74,7 @@ export const testLessons: Lesson[] = [
       { id: 'sl2', title: 'Неолит', bullets: ['Қыш ыдыс', 'Тегістелген құралдар'] },
     ],
     personIds: [],
-    terms: [{ id: 't1', term: 'Неолит', definition: 'Жаңа тас дәуірі.', moduleId: 'm01' }],
+    terms: [{ id: 'term-l01b-1', term: 'Неолит', definition: 'Жаңа тас дәуірі.', moduleId: 'm01' }],
   }),
 ];
 

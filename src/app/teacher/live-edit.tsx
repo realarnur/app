@@ -17,6 +17,7 @@ import { addDays, dayKey, dayKeyToDate, formatDateTime, fromAlmaty, toAlmaty } f
 import { livePhase, phaseMeta } from '@/hooks/useLive';
 import { useTeacherGroups } from '@/hooks/useTeacher';
 import { haptic } from '@/services/haptics';
+import { goBackOr } from '@/services/session';
 import { nowMs, useCommunity, useCurrentUserId } from '@/store';
 import { confirm, toast } from '@/store/ui';
 import { spacing } from '@/theme/tokens';
@@ -77,7 +78,7 @@ export default function LiveEdit() {
       });
     haptic.success();
     toast(existing ? 'Сабақ жаңартылды, оқушыларға хабарланды' : 'Сабақ кестеге қосылды', 'success');
-    router.back();
+    goBackOr('/teacher/schedule');
   });
   const cancel = async () => {
     if (!existing) return;
@@ -87,14 +88,14 @@ export default function LiveEdit() {
     const group = c.groups.find((g) => g.id === existing.groupId);
     if (group) c.notifyMany(group.studentIds, { type: 'live', title: 'Тікелей сабақ болмайды', body: `«${existing.title}» (${formatDateTime(existing.startsAt)}) бас тартылды.`, route: '/schedule' });
     toast('Сабақтан бас тартылды', 'info');
-    router.back();
+    goBackOr('/teacher/schedule');
   };
   const remove = async () => {
     if (!existing) return;
     if (!(await confirm({ title: 'Жою', message: 'Сабақ кестеден толық жойылады.', confirmLabel: 'Жою', destructive: true }))) return;
     useCommunity.getState().deleteLive(existing.id);
     toast('Жойылды', 'info');
-    router.back();
+    goBackOr('/teacher/schedule');
   };
 
   return (

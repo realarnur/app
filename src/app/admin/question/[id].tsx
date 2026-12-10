@@ -1,10 +1,11 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
 import React from 'react';
 import { QuestionEditor } from '@/components/editors/QuestionEditor';
 import { GlassIconButton } from '@/components/glass';
 import { Screen } from '@/components/ui/Screen';
 import { haptic } from '@/services/haptics';
+import { goBackOr } from '@/services/session';
 import { useContent } from '@/store';
 import { confirm, toast } from '@/store/ui';
 
@@ -17,7 +18,7 @@ export default function AdminQuestionEdit() {
     if (!(await confirm({ title: 'Сұрақты жою', message: 'Сұрақ банктен және тесттерден алынады.', confirmLabel: 'Жою', destructive: true }))) return;
     useContent.getState().deleteQuestion(question.id);
     toast('Жойылды', 'info');
-    router.back();
+    goBackOr('/admin/questions');
   };
   return (
     <Screen title={isNew ? 'Жаңа сұрақ' : 'Сұрақты өңдеу'} largeTitle={false} width="reading" headerRight={question ? <GlassIconButton icon={Trash2} label="Жою" onPress={remove} /> : undefined}>
@@ -29,7 +30,7 @@ export default function AdminQuestionEdit() {
           useContent.getState().upsertQuestion(q);
           haptic.success();
           toast(isNew ? 'Сұрақ қосылды' : 'Сұрақ сақталды', 'success');
-          router.back();
+          goBackOr('/admin/questions');
         }}
       />
     </Screen>

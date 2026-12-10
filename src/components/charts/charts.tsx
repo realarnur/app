@@ -297,7 +297,8 @@ export function SegmentedBar({ parts, accessibilityLabel }: { parts: Part[]; acc
         {visible.map((p) => {
           const share = p.value / total;
           return (
-            <View key={p.key} style={[styles.seg, { flex: p.value, backgroundColor: p.color }]}>
+            // `flex: share`, not `p.value`: Reanimated's dev-time Babel check flags any `x.value` inside a style.
+            <View key={p.key} style={[styles.seg, { flex: share, backgroundColor: p.color }]}>
               {share >= 0.14 ? (
                 <Text variant="micro" color={p.color === colors.textMuted ? '#fff' : '#0B0B10'} style={{ fontSize: 11 }}>
                   {Math.round(share * 100)}%

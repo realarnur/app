@@ -2,12 +2,12 @@
  * GlassHeader — floating navigation header. Fully transparent at the top of a screen and
  * materialises into chrome glass as content scrolls beneath it.
  */
-import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { goBackOr } from '@/services/session';
 import { spacing } from '@/theme/tokens';
 import { Text } from '../ui/Text';
 import { GlassIconButton } from './GlassIconButton';
@@ -24,11 +24,6 @@ export interface GlassHeaderProps {
   scrollY?: SharedValue<number>;
   /** Show the compact title immediately (screens without a large title). */
   alwaysShowTitle?: boolean;
-}
-
-export function goBackOr(fallback: string = '/') {
-  if (router.canGoBack()) router.back();
-  else router.replace(fallback as never);
 }
 
 export function GlassHeader({ title, back = true, onBack, right, left, scrollY, alwaysShowTitle }: GlassHeaderProps) {

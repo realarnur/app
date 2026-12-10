@@ -13,6 +13,7 @@ import { normalize } from '@/domain/search';
 import { formatDate } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
 import { moduleAverages, useStudentRows, type StudentRow } from '@/hooks/useTeacher';
+import { goBackOr } from '@/services/session';
 import { useCommunity, useContent } from '@/store';
 import { confirm, toast } from '@/store/ui';
 import { colors, spacing } from '@/theme/tokens';
@@ -63,7 +64,7 @@ export default function GroupDetail() {
     if (!(await confirm({ title: 'Топты жою', message: `«${group.name}» жойылады. Оқушылар топсыз қалады.`, confirmLabel: 'Жою', destructive: true }))) return;
     useCommunity.getState().deleteGroup(group.id);
     toast('Топ жойылды', 'info');
-    router.back();
+    goBackOr('/teacher/groups');
   };
 
   return (

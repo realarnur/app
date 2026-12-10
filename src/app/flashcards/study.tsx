@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Check, PartyPopper, RotateCcw, X } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -11,6 +11,7 @@ import { Text } from '@/components/ui/Text';
 import { flashcardCategories } from '@/data/flashcards';
 import { buildDeck, type DeckMode } from '@/domain/srs';
 import { haptic } from '@/services/haptics';
+import { goBackOr } from '@/services/session';
 import { nowMs, useContent, useCurrentUserId, useLearning } from '@/store';
 import { useReduceMotion } from '@/theme/a11y';
 import { colors, motion, radius, spacing } from '@/theme/tokens';
@@ -85,7 +86,7 @@ export default function Study() {
   if (!deck.length) {
     return (
       <Screen title={title}>
-        <EmptyState icon={RotateCcw} title="Карта жоқ" message="Бұл режимде қайталайтын карта табылмады." action={<GlassButton title="Артқа" onPress={() => router.back()} />} />
+        <EmptyState icon={RotateCcw} title="Карта жоқ" message="Бұл режимде қайталайтын карта табылмады." action={<GlassButton title="Артқа" onPress={() => goBackOr('/flashcards')} />} />
       </Screen>
     );
   }
@@ -97,7 +98,7 @@ export default function Study() {
           icon={PartyPopper}
           title="Сессия аяқталды!"
           message={`${deck.length} картаның ${known}-ін білдіңіз. Келесі қайталау уақыты автоматты түрде жоспарланды.`}
-          action={<GlassButton title="Флеш-карталарға оралу" onPress={() => router.back()} />}
+          action={<GlassButton title="Флеш-карталарға оралу" onPress={() => goBackOr('/flashcards')} />}
         />
       </Screen>
     );

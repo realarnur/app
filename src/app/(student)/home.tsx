@@ -4,6 +4,7 @@ import {
   BookMarked,
   Brain,
   CalendarDays,
+  ChevronRight,
   ClipboardList,
   Flame,
   GalleryVerticalEnd,
@@ -22,7 +23,7 @@ import {
 import React, { useMemo } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { openLesson, LessonStatusChip } from '@/components/course/CourseBits';
-import { GlassButton, GlassCard, GlassIconButton, GlassView, ProgressBar, ProgressRing } from '@/components/glass';
+import { GlassCard, GlassIconButton, GlassView, ProgressBar, ProgressRing } from '@/components/glass';
 import { ModuleCover } from '@/components/illustrations/ModuleCover';
 import { Avatar, Chip, Notice, SectionHeader, StatTile } from '@/components/ui/primitives';
 import { PressableScale } from '@/components/ui/PressableScale';
@@ -35,14 +36,16 @@ import { useLeaderboard, useStudentSummary } from '@/hooks/useStudent';
 import { useCommunity, useContent, useCurrentUser, useSettings, useStudentProfile, useUserAttempts, useUserProgress } from '@/store';
 import { colors, layout, radius, spacing } from '@/theme/tokens';
 
-const QUICK = [
+// `label` is the on-screen text when it differs from `title` (a soft hyphen lets a long word
+// break cleanly on narrow phones instead of leaving one letter on the second line).
+const QUICK: { title: string; label?: string; icon: typeof Timer; route: string }[] = [
   { title: 'Күнделікті тест', icon: Timer, route: '/tests?start=daily' },
   { title: 'ҰБТ сынақ', icon: Trophy, route: '/tests?start=unt' },
   { title: 'Флеш-карта', icon: Layers, route: '/flashcards' },
   { title: 'Атлас', icon: MapIcon, route: '/atlas' },
   { title: 'ЖИ талдау', icon: Sparkles, route: '/ai' },
   { title: 'Хронология', icon: GalleryVerticalEnd, route: '/timeline' },
-  { title: 'Энциклопедия', icon: BookMarked, route: '/encyclopedia' },
+  { title: 'Энциклопедия', label: 'Энцикло\u00ADпедия', icon: BookMarked, route: '/encyclopedia' },
   { title: 'Кесте', icon: CalendarDays, route: '/schedule' },
 ];
 
@@ -208,7 +211,8 @@ export default function Home() {
             {now >= liveStart ? 'Басталды' : formatCountdown(liveStart - now)}
           </Text>
         </View>
-        <GlassButton title={liveNow ? 'Қосылу' : 'Толығырақ'} size="sm" variant={liveNow ? 'primary' : 'secondary'} onPress={() => router.push(`/live/${nextLive.id}`)} />
+        {/* The whole card is the button; a nested button is invalid on web. */}
+        <Chip label={liveNow ? 'Қосылу' : 'Толығырақ'} tone={liveNow ? 'success' : 'violet'} icon={ChevronRight} />
       </View>
     </GlassCard>
   ) : null;
@@ -223,7 +227,7 @@ export default function Home() {
               <Icon size={22} color={colors.lavender} />
             </GlassView>
             <Text variant="micro" tone="secondary" align="center" numberOfLines={2} style={{ marginTop: 6, fontSize: 11 }}>
-              {q.title}
+              {q.label ?? q.title}
             </Text>
           </PressableScale>
         );
