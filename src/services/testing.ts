@@ -7,6 +7,7 @@ import { createRng, hashString, pickN, shuffle } from '@/domain/random';
 import { dayKey } from '@/domain/time';
 import { nowMs, useContent, useLearning, useSession, useSettings } from '@/store';
 import { confirm, toast } from '@/store/ui';
+import { passingScoreFor } from '@/domain/unlocking';
 import type { Question, TestKind } from '@/types/models';
 
 function currentUser(): string | null {
@@ -56,7 +57,11 @@ export function startTest(testId: string) {
     toast('Бұл тестте сұрақтар жоқ', 'error');
     return;
   }
-  return launch((userId) => useLearning.getState().startFromTest(userId, test, qs));
+  // A lesson test always uses the lesson's unlock threshold (teacher override or platform default),
+  // so passing the test and unlocking the next lesson can never disagree.
+  const lesson = test.kind === 'lesson' && test.lessonId ? useContent.getState().lessons[test.lessonId] : undefined;
+  const overrides = lesson ? { passingScore: passingScoreFor(lesson, useSettings.getState().unlockRules) } : undefined;
+  return launch((userId) => useLearning.getState().startFromTest(userId, test, qs, overrides));
 }
 
 function startDynamic(opts: { testId: string; kind: TestKind; title: string; questions: Question[]; timeLimitSec: number; passingScore: number }) {

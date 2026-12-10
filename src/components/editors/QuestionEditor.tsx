@@ -62,12 +62,12 @@ export type QuestionForm = z.infer<typeof schema>;
 
 const blankOptions = () => Array.from({ length: 4 }, () => ({ id: uid('o'), text: '' }));
 
-function toForm(q: Question | undefined, moduleId: string): QuestionForm {
+function toForm(q: Question | undefined, moduleId: string, lessonId: string | null): QuestionForm {
   if (!q)
     return {
       type: 'single',
       moduleId,
-      lessonId: null,
+      lessonId,
       difficulty: 2,
       prompt: '',
       context: '',
@@ -122,11 +122,23 @@ export function formToQuestion(v: QuestionForm, base: Question | undefined): Que
   };
 }
 
-export function QuestionEditor({ question, defaultModuleId, onSave, saveLabel = 'Сақтау' }: { question?: Question; defaultModuleId?: string; onSave: (q: Question) => void; saveLabel?: string }) {
+export function QuestionEditor({
+  question,
+  defaultModuleId,
+  defaultLessonId,
+  onSave,
+  saveLabel = 'Сақтау',
+}: {
+  question?: Question;
+  defaultModuleId?: string;
+  defaultLessonId?: string;
+  onSave: (q: Question) => void;
+  saveLabel?: string;
+}) {
   const modules = useContent((s) => s.modules);
   const { control, handleSubmit, watch, setValue, formState } = useForm<QuestionForm>({
     resolver: zodResolver(schema),
-    defaultValues: toForm(question, defaultModuleId ?? modules[0]?.id ?? ''),
+    defaultValues: toForm(question, defaultModuleId ?? modules[0]?.id ?? '', defaultLessonId ?? null),
   });
   const options = useFieldArray({ control, name: 'options' });
   const pairs = useFieldArray({ control, name: 'pairs' });

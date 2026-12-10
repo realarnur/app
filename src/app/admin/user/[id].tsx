@@ -1,0 +1,135 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Save, Trash2 } from 'lucide-react-native';
+import React from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { View } from 'react-native';
+import { z } from 'zod';
+import { GlassButton, GlassIconButton } from '@/components/glass';
+import { PressableScale } from '@/components/ui/PressableScale';
+import { Avatar, Chip, Notice, Row } from '@/components/ui/primitives';
+import { Screen } from '@/components/ui/Screen';
+import { Text } from '@/components/ui/Text';
+import { TextField } from '@/components/ui/TextField';
+import { formatKzPhone, isValidKzMobile, toE164 } from '@/domain/phone';
+import { uid } from '@/domain/random';
+import { roleLabel } from '@/services/auth';
+import { nowMs, useCommunity, useCurrentUserId } from '@/store';
+import { confirm, toast } from '@/store/ui';
+import { spacing } from '@/theme/tokens';
+import type { Role, User } from '@/types/models';
+
+const COLORS = ['#A78BFA', '#7DD3FC', '#F0ABFC', '#6EE7B7', '#FCA5A5', '#FDBA74', '#FDE68A'];
+const schema = z.object({
+  fullName: z.string().trim().min(3, 'Аты-жөнін енгізіңіз').max(60),
+  phone: z.string().refine((v) => v.replace(/\D/g, '').length <= 1 || isValidKzMobile(v), 'Қазақстандық ұялы нөмір: +7 7XX XXX XX XX'),
+  role: z.enum(['student', 'teacher', 'admin']),
+  groupId: z.string().nullable(),
+  avatarColor: z.string(),
+});
+type Form = z.infer<typeof schema>;
+
+export default function AdminUserEdit() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const me = useCurrentUserId();
+  const isNew = id === 'new';
+  const user = useCommunity((s) => s.users.find((u) => u.id === id));
+  const profile = useCommunity((s) => s.students.find((p) => p.userId === id));
+  const groups = useCommunity((s) => s.groups);
+  const { control, handleSubmit, formState, watch, setValue } = useForm<Form>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      fullName: user?.fullName ?? '',
+      phone: user?.phone ? formatKzPhone(user.phone) : '+7 ',
+      role: user?.role ?? 'student',
+      groupId: profile?.groupId ?? null,
+      avatarColor: user?.avatarColor ?? COLORS[0],
+    },
+  });
+  const role = watch('role');
+  const groupId = watch('groupId');
+  const color = watch('avatarColor');
+  const name = watch('fullName');
+  if (!isNew && !user) return <Screen title="Пайдаланушы" />;
+
+  const save = handleSubmit((v) => {
+    const c = useCommunity.getState();
+    const digits = v.phone.replace(/\D/g, '');
+    const phone = digits.length > 1 ? toE164(v.phone) : undefined;
+    if (phone && c.users.some((u) => u.phone === phone && u.id !== user?.id)) {
+      toast('Бұл нөмір басқа пайдаланушыда тіркелген', 'error');
+      return;
+    }
+    const next: User = {
+      id: user?.id ?? uid('u'),
+      role: v.role as Role,
+      fullName: v.fullName.trim(),
+      displayName: v.fullName.trim().split(' ')[0],
+      phone,
+      avatarColor: v.avatarColor,
+      createdAt: user?.createdAt ?? new Date(nowMs()).toISOString(),
+      demo: true,
+    };
+    c.upsertUser(next);
+    if (next.role === 'student') {
+      if (!c.students.some((p) => p.userId === next.id)) c.upsertStudentProfile({ userId: next.id, groupId: null, targetScore: 15, goal: 'improve', city: '', school: '', initialLevel: null });
+      c.moveStudent(next.id, v.groupId);
+    } else if (next.role === 'teacher' && !c.teachers.some((t) => t.userId === next.id)) {
+      c.upsertTeacherProfile({ userId: next.id, subject: 'Қазақстан тарихы', bio: '', experienceYears: 1 });
+    }
+    toast(isNew ? 'Пайдаланушы құрылды' : 'Сақталды', 'success');
+    router.back();
+  });
+  const remove = async () => {
+    if (!user) return;
+    if (user.id === me) return toast('Өз аккаунтыңызды жоя алмайсыз', 'error');
+    if (!(await confirm({ title: 'Пайдаланушыны жою', message: `${user.fullName} жойылады. Бұл әрекетті қайтару мүмкін емес (демо деректерін қалпына келтіруден басқа).`, confirmLabel: 'Жою', destructive: true }))) return;
+    useCommunity.getState().deleteUser(user.id);
+    toast('Пайдаланушы жойылды', 'info');
+    router.back();
+  };
+
+  return (
+    <Screen title={isNew ? 'Жаңа пайдаланушы' : 'Пайдаланушыны өңдеу'} largeTitle={false} headerRight={!isNew ? <GlassIconButton icon={Trash2} label="Жою" onPress={remove} /> : undefined}>
+      <View style={{ alignItems: 'center', marginBottom: spacing.xl }}>
+        <Avatar name={name || '?'} color={color} size={80} ring />
+        <Row style={{ marginTop: spacing.md }}>
+          {COLORS.map((c) => (
+            <PressableScale key={c} onPress={() => setValue('avatarColor', c)} accessibilityRole="radio" accessibilityState={{ selected: color === c }} accessibilityLabel={`Түс ${c}`}>
+              <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c + '66', borderWidth: 2, borderColor: color === c ? '#FFFFFF' : c }} />
+            </PressableScale>
+          ))}
+        </Row>
+      </View>
+      <View style={{ gap: spacing.lg }}>
+        <Controller control={control} name="fullName" render={({ field }) => <TextField label="Аты-жөні" value={field.value} onChangeText={field.onChange} error={formState.errors.fullName?.message} testID="au-name" />} />
+        <Controller control={control} name="phone" render={({ field }) => <TextField label="Телефон (міндетті емес)" value={field.value} onChangeText={(t) => field.onChange(formatKzPhone(t))} keyboardType="phone-pad" error={formState.errors.phone?.message} />} />
+        <View>
+          <Text variant="caption" tone="secondary" weight="600" style={{ marginBottom: spacing.sm }}>
+            Рөлі
+          </Text>
+          <Row wrap>
+            {(['student', 'teacher', 'admin'] as const).map((r) => (
+              <Chip key={r} label={roleLabel[r]} selected={role === r} tone={role === r ? 'violet' : 'neutral'} onPress={() => setValue('role', r)} />
+            ))}
+          </Row>
+        </View>
+        {role === 'student' ? (
+          <View>
+            <Text variant="caption" tone="secondary" weight="600" style={{ marginBottom: spacing.sm }}>
+              Топ
+            </Text>
+            <Row wrap>
+              <Chip label="Топсыз" selected={groupId === null} tone={groupId === null ? 'violet' : 'neutral'} onPress={() => setValue('groupId', null)} />
+              {groups.map((g) => (
+                <Chip key={g.id} label={g.name} selected={groupId === g.id} tone={groupId === g.id ? 'violet' : 'neutral'} onPress={() => setValue('groupId', g.id)} />
+              ))}
+            </Row>
+          </View>
+        ) : null}
+        <Notice tone="warning" text="Прототип: рөлдер құрылғыда сақталады және нақты қауіпсіздік механизмі емес. Өндірісте рөлдер мен рұқсаттар серверде тексерілуі керек." />
+      </View>
+      <GlassButton title="Сақтау" icon={Save} size="lg" full style={{ marginTop: spacing.xxl }} onPress={save} testID="au-save" />
+    </Screen>
+  );
+}
