@@ -1,0 +1,185 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, ClipboardCheck, Download, FileText, Lock, Presentation, ScrollText, Video } from 'lucide-react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { openLesson } from '@/components/course/CourseBits';
+import { GlassButton, GlassIconButton, GlassSegmentedControl } from '@/components/glass';
+import { LessonTestPanel, SlidesView, SummaryView, TheoryView } from '@/components/lesson/LessonSections';
+import { LessonVideo } from '@/components/lesson/LessonVideo';
+import { Chip, EmptyState } from '@/components/ui/primitives';
+import { Screen } from '@/components/ui/Screen';
+import { Text } from '@/components/ui/Text';
+import { passingScoreFor } from '@/domain/unlocking';
+import { useNow } from '@/hooks/useNow';
+import { useStudentSummary } from '@/hooks/useStudent';
+import { haptic } from '@/services/haptics';
+import { saveOffline } from '@/services/offline';
+import { exportPdf, lessonHtml } from '@/services/pdf';
+import { startTest } from '@/services/testing';
+import { useContent, useCurrentUserId, useLearning, useSession, useSettings, useUserAttempts } from '@/store';
+import { toast } from '@/store/ui';
+import { spacing } from '@/theme/tokens';
+
+type Section = 'video' | 'theory' | 'summary' | 'slides' | 'test';
+
+export default function LessonScreen() {
+  const { id, section } = useLocalSearchParams<{ id: string; section?: Section }>();
+  const userId = useCurrentUserId();
+  const role = useSession((s) => s.role);
+  const now = useNow();
+  const lesson = useContent((s) => s.lessons[id]);
+  const module = useContent((s) => s.modules.find((m) => m.id === lesson?.moduleId));
+  const rules = useSettings((s) => s.unlockRules);
+  const progress = useLearning((s) => s.progress[userId]?.[id]);
+  const bookmarked = useLearning((s) => s.bookmarks.some((b) => b.userId === userId && b.kind === 'lesson' && b.refId === id));
+  const downloaded = useLearning((s) => s.downloads.some((d) => d.userId === userId && d.kind === 'lesson' && d.refId === id));
+  const { ensureProgress, markSection, setVideoPosition, addStudyTime, toggleBookmark } = useLearning.getState();
+  const attempts = useUserAttempts(userId).filter((a) => a.testId === lesson?.testId);
+  const summary = useStudentSummary(userId, now);
+  const [tab, setTab] = useState<Section>(section ?? 'video');
+  const opened = useRef(Date.now());
+
+  const access = summary.access[id];
+  const isStudent = role === 'student';
+  const blocked = isStudent && (!access || access.status === 'locked' || access.status === 'scheduled');
+
+  useEffect(() => {
+    if (!lesson || blocked || !isStudent) return;
+    ensureProgress(userId, lesson.id);
+    opened.current = Date.now();
+    return () => addStudyTime(userId, lesson.id, Math.round((Date.now() - opened.current) / 1000));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lesson?.id, blocked]);
+
+  const idx = summary.ordered.findIndex((l) => l.id === id);
+  const prev = idx > 0 ? summary.ordered[idx - 1] : undefined;
+  const next = idx >= 0 && idx < summary.ordered.length - 1 ? summary.ordered[idx + 1] : undefined;
+
+  const segments = useMemo(
+    () => [
+      { key: 'video' as const, label: 'Видеосабақ', icon: Video, done: progress?.videoWatched },
+      { key: 'theory' as const, label: 'Толық теория', icon: ScrollText, done: progress?.theoryRead },
+      { key: 'summary' as const, label: 'Қысқаша конспект', icon: FileText, done: progress?.summaryRead },
+      { key: 'slides' as const, label: 'Презентация', icon: Presentation, done: progress?.slidesViewed },
+      { key: 'test' as const, label: 'Міндетті тест', icon: ClipboardCheck, done: progress?.testPassed },
+    ],
+    [progress],
+  );
+
+  if (!lesson) {
+    return (
+      <Screen title="Сабақ">
+        <EmptyState icon={Lock} title="Сабақ табылмады" />
+      </Screen>
+    );
+  }
+  if (blocked) {
+    return (
+      <Screen title={lesson.title} largeTitle={false}>
+        <EmptyState
+          icon={Lock}
+          title={access?.status === 'scheduled' ? 'Жақында ашылады' : 'Сабақ құлыпталған'}
+          message={access?.reason ?? 'Келесі сабақтың ашылуы үшін алдыңғы сабақты аяқтап, тесттен кемінде 80% жинаңыз.'}
+          action={<GlassButton title="Курсқа оралу" onPress={() => router.back()} />}
+        />
+      </Screen>
+    );
+  }
+
+  const mark = (s: 'videoWatched' | 'theoryRead' | 'summaryRead' | 'slidesViewed') => {
+    if (!isStudent) return;
+    if (!progress?.[s]) haptic.success();
+    markSection(userId, lesson.id, s);
+  };
+
+  const download = async () => {
+    await saveOffline({ userId, kind: 'lesson', refId: lesson.id, title: lesson.title, payload: { lesson, module } });
+    toast('Сабақ офлайн режимге сақталды', 'success');
+  };
+  const pdf = async () => {
+    const r = await exportPdf(lessonHtml(lesson, module, tab === 'summary' ? 'summary' : 'full'), lesson.title);
+    if (r === 'printed') toast('Басып шығару терезесі ашылды — «PDF ретінде сақтау» таңдаңыз');
+  };
+
+  return (
+    <Screen
+      title={lesson.title}
+      largeTitle={false}
+      headerRight={
+        <>
+          <GlassIconButton icon={Download} label={downloaded ? 'Офлайн сақталған' : 'Офлайн сақтау'} active={downloaded} onPress={download} />
+          <GlassIconButton
+            icon={bookmarked ? BookmarkCheck : Bookmark}
+            label={bookmarked ? 'Таңдаулыдан алу' : 'Таңдаулыға қосу'}
+            active={bookmarked}
+            onPress={() => toast(toggleBookmark(userId, 'lesson', lesson.id) ? 'Таңдаулыға қосылды' : 'Таңдаулыдан алынды', 'success')}
+            testID="lesson-bookmark"
+          />
+        </>
+      }
+    >
+      <View style={{ flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap', marginBottom: spacing.sm }}>
+        {module ? <Chip label={`${module.order}-модуль`} tone="violet" size="sm" onPress={() => router.push(`/module/${module.id}`)} /> : null}
+        <Chip label={`${lesson.durationMin} мин`} tone="muted" size="sm" />
+        {!isStudent ? <Chip label="Алдын ала қарау" tone="warning" size="sm" /> : null}
+      </View>
+      <Text variant="title" accessibilityRole="header">
+        {lesson.title}
+      </Text>
+      <Text variant="caption" tone="secondary" style={{ marginTop: 4, marginBottom: spacing.lg }}>
+        {module?.title}
+      </Text>
+
+      <GlassSegmentedControl segments={segments} value={tab} onChange={setTab} scrollable accessibilityLabel="Сабақ бөлімдері" style={{ marginBottom: spacing.xl }} />
+
+      {tab === 'video' ? (
+        <LessonVideo
+          startAt={progress?.videoPositionSec ?? 0}
+          durationLabel={lesson.video.durationLabel}
+          watched={!!progress?.videoWatched}
+          onProgress={(sec) => isStudent && setVideoPosition(userId, lesson.id, sec)}
+          onWatched={() => mark('videoWatched')}
+        />
+      ) : tab === 'theory' ? (
+        <TheoryView lesson={lesson} read={!!progress?.theoryRead} onRead={() => mark('theoryRead')} />
+      ) : tab === 'summary' ? (
+        <SummaryView lesson={lesson} read={!!progress?.summaryRead} onRead={() => mark('summaryRead')} />
+      ) : tab === 'slides' ? (
+        <SlidesView lesson={lesson} onFinished={() => mark('slidesViewed')} />
+      ) : (
+        <LessonTestPanel
+          lesson={lesson}
+          progress={progress}
+          attempts={attempts}
+          passing={passingScoreFor(lesson, rules)}
+          onStart={() => startTest(lesson.testId)}
+          nextLessonId={next && summary.access[next.id]?.status !== 'locked' ? next.id : undefined}
+          now={now}
+        />
+      )}
+
+      {tab !== 'test' ? (
+        <View style={{ flexDirection: 'row', gap: spacing.md, marginTop: spacing.xl }}>
+          <GlassButton title="PDF" icon={FileText} variant="secondary" onPress={pdf} style={{ flex: 1 }} full />
+          <GlassButton
+            title="Келесі бөлім"
+            iconRight={ChevronRight}
+            style={{ flex: 1 }}
+            full
+            onPress={() => setTab(segments[Math.min(segments.length - 1, segments.findIndex((s) => s.key === tab) + 1)].key)}
+          />
+        </View>
+      ) : null}
+
+      <View style={{ flexDirection: 'row', gap: spacing.md, marginTop: spacing.xxl }}>
+        {prev ? (
+          <GlassButton title="Алдыңғы сабақ" icon={ChevronLeft} variant="ghost" onPress={() => router.replace(`/lesson/${prev.id}`)} />
+        ) : (
+          <View />
+        )}
+        <View style={{ flex: 1 }} />
+        {next ? <GlassButton title="Келесі сабақ" iconRight={ChevronRight} variant="ghost" onPress={() => openLesson(next, summary.access[next.id])} /> : null}
+      </View>
+    </Screen>
+  );
+}

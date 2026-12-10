@@ -1,0 +1,153 @@
+/**
+ * Course content repository (local implementation). Teachers and administrators edit this
+ * state; every student screen reads from it, so changes propagate instantly.
+ */
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { buildContent, SEED_VERSION } from '@/data/seed';
+import type {
+  Flashcard,
+  HistoricalEvent,
+  HistoricalMap,
+  HistoricalPerson,
+  HistoricalState,
+  ID,
+  Lesson,
+  MapMarker,
+  Module,
+  Question,
+  Test,
+} from '@/types/models';
+import { initialSeed, storage, STORE_KEYS } from './persist';
+import type { ContentData } from './types';
+
+interface ContentActions {
+  upsertModule: (m: Module) => void;
+  deleteModule: (id: ID) => void;
+  upsertLesson: (l: Lesson) => void;
+  patchLesson: (id: ID, patch: Partial<Lesson>) => void;
+  deleteLesson: (id: ID) => void;
+  upsertQuestion: (q: Question) => void;
+  deleteQuestion: (id: ID) => void;
+  upsertTest: (t: Test) => void;
+  deleteTest: (id: ID) => void;
+  upsertPerson: (p: HistoricalPerson) => void;
+  deletePerson: (id: ID) => void;
+  upsertEvent: (e: HistoricalEvent) => void;
+  deleteEvent: (id: ID) => void;
+  upsertState: (s: HistoricalState) => void;
+  deleteState: (id: ID) => void;
+  upsertFlashcard: (f: Flashcard) => void;
+  deleteFlashcard: (id: ID) => void;
+  upsertMap: (m: HistoricalMap) => void;
+  upsertMarker: (mapId: ID, marker: MapMarker) => void;
+  deleteMarker: (mapId: ID, markerId: ID) => void;
+  reset: () => void;
+}
+
+const upsertIn = <T extends { id: ID }>(list: T[], item: T) =>
+  list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item];
+
+export const useContent = create<ContentData & ContentActions>()(
+  persist(
+    (set) => ({
+      ...initialSeed().content,
+      upsertModule: (m) =>
+        set((s) => {
+          const exists = s.modules.some((x) => x.id === m.id);
+          return {
+            modules: upsertIn(s.modules, m).sort((a, b) => a.order - b.order),
+            course: exists ? s.course : { ...s.course, moduleIds: [...s.course.moduleIds, m.id] },
+          };
+        }),
+      deleteModule: (id) =>
+        set((s) => {
+          const mod = s.modules.find((m) => m.id === id);
+          const lessons = { ...s.lessons };
+          mod?.lessonIds.forEach((lid) => delete lessons[lid]);
+          const tests = { ...s.tests };
+          if (mod) delete tests[mod.examTestId];
+          return {
+            modules: s.modules.filter((m) => m.id !== id),
+            lessons,
+            tests,
+            course: { ...s.course, moduleIds: s.course.moduleIds.filter((x) => x !== id) },
+          };
+        }),
+      upsertLesson: (l) =>
+        set((s) => ({
+          lessons: { ...s.lessons, [l.id]: l },
+          modules: s.modules.map((m) => (m.id === l.moduleId && !m.lessonIds.includes(l.id) ? { ...m, lessonIds: [...m.lessonIds, l.id] } : m)),
+          tests: s.tests[l.testId]
+            ? s.tests
+            : {
+                ...s.tests,
+                [l.testId]: {
+                  id: l.testId,
+                  kind: 'lesson',
+                  title: `«${l.title}» — міндетті тест`,
+                  questionIds: [],
+                  timeLimitSec: 300,
+                  passingScore: 80,
+                  shuffleQuestions: true,
+                  shuffleOptions: true,
+                  lessonId: l.id,
+                  moduleId: l.moduleId,
+                  published: true,
+                },
+              },
+        })),
+      patchLesson: (id, patch) => set((s) => (s.lessons[id] ? { lessons: { ...s.lessons, [id]: { ...s.lessons[id], ...patch } } } : s)),
+      deleteLesson: (id) =>
+        set((s) => {
+          const lessons = { ...s.lessons };
+          const l = lessons[id];
+          delete lessons[id];
+          const tests = { ...s.tests };
+          if (l) delete tests[l.testId];
+          return { lessons, tests, modules: s.modules.map((m) => ({ ...m, lessonIds: m.lessonIds.filter((x) => x !== id) })) };
+        }),
+      upsertQuestion: (q) =>
+        set((s) => {
+          const tests = { ...s.tests };
+          // Keep lesson & module tests in sync with the question bank.
+          for (const t of Object.values(tests)) {
+            const belongs = (t.kind === 'lesson' && t.lessonId === q.lessonId) || (t.kind === 'module' && t.moduleId === q.moduleId);
+            const has = t.questionIds.includes(q.id);
+            if ((t.kind === 'lesson' || t.kind === 'module') && belongs && !has) tests[t.id] = { ...t, questionIds: [...t.questionIds, q.id] };
+            if ((t.kind === 'lesson' || t.kind === 'module') && !belongs && has) tests[t.id] = { ...t, questionIds: t.questionIds.filter((x) => x !== q.id) };
+          }
+          return { questions: { ...s.questions, [q.id]: q }, tests };
+        }),
+      deleteQuestion: (id) =>
+        set((s) => {
+          const questions = { ...s.questions };
+          delete questions[id];
+          const tests = Object.fromEntries(Object.entries(s.tests).map(([k, t]) => [k, { ...t, questionIds: t.questionIds.filter((x) => x !== id) }]));
+          return { questions, tests };
+        }),
+      upsertTest: (t) => set((s) => ({ tests: { ...s.tests, [t.id]: t } })),
+      deleteTest: (id) =>
+        set((s) => {
+          const tests = { ...s.tests };
+          delete tests[id];
+          return { tests };
+        }),
+      upsertPerson: (p) => set((s) => ({ persons: upsertIn(s.persons, p) })),
+      deletePerson: (id) => set((s) => ({ persons: s.persons.filter((p) => p.id !== id) })),
+      upsertEvent: (e) => set((s) => ({ events: upsertIn(s.events, e).sort((a, b) => a.year - b.year) })),
+      deleteEvent: (id) => set((s) => ({ events: s.events.filter((e) => e.id !== id) })),
+      upsertState: (st) => set((s) => ({ states: upsertIn(s.states, st) })),
+      deleteState: (id) => set((s) => ({ states: s.states.filter((x) => x.id !== id) })),
+      upsertFlashcard: (f) => set((s) => ({ flashcards: upsertIn(s.flashcards, f) })),
+      deleteFlashcard: (id) => set((s) => ({ flashcards: s.flashcards.filter((f) => f.id !== id) })),
+      upsertMap: (m) => set((s) => ({ maps: upsertIn(s.maps, m) })),
+      upsertMarker: (mapId, marker) =>
+        set((s) => ({ maps: s.maps.map((m) => (m.id === mapId ? { ...m, markers: upsertIn(m.markers, marker) } : m)) })),
+      deleteMarker: (mapId, markerId) =>
+        set((s) => ({ maps: s.maps.map((m) => (m.id === mapId ? { ...m, markers: m.markers.filter((x) => x.id !== markerId) } : m)) })),
+      reset: () => set(buildContent()),
+    }),
+    { name: STORE_KEYS.content, storage, version: SEED_VERSION, migrate: () => buildContent() as never },
+  ),
+);
