@@ -40,19 +40,22 @@ export function GlassBottomSheet({
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
   const [mounted, setMounted] = useState(visible);
+  // Mount synchronously when opened (state adjusted during render, not in an effect).
+  if (visible && !mounted) setMounted(true);
   const y = useSharedValue(winH);
   const backdrop = useSharedValue(0);
 
   useEffect(() => {
     if (visible) {
-      setMounted(true);
-      y.value = reduceMotion ? withTiming(0, { duration: 160 }) : withSpring(0, motion.springSoft);
-      backdrop.value = withTiming(1, { duration: 200 });
+      y.set(reduceMotion ? withTiming(0, { duration: 160 }) : withSpring(0, motion.springSoft));
+      backdrop.set(withTiming(1, { duration: 200 }));
     } else if (mounted) {
-      backdrop.value = withTiming(0, { duration: 180 });
-      y.value = withTiming(winH, { duration: 220 }, (done) => {
-        if (done) runOnJS(setMounted)(false);
-      });
+      backdrop.set(withTiming(0, { duration: 180 }));
+      y.set(
+        withTiming(winH, { duration: 220 }, (done) => {
+          if (done) runOnJS(setMounted)(false);
+        }),
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
@@ -60,11 +63,11 @@ export function GlassBottomSheet({
   const pan = Gesture.Pan()
     .activeOffsetY(8)
     .onUpdate((e) => {
-      y.value = Math.max(0, e.translationY);
+      y.set(Math.max(0, e.translationY));
     })
     .onEnd((e) => {
       if (e.translationY > 120 || e.velocityY > 900) runOnJS(onClose)();
-      else y.value = withSpring(0, motion.spring);
+      else y.set(withSpring(0, motion.spring));
     });
 
   const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));

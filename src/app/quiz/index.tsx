@@ -43,7 +43,9 @@ export default function QuizSession() {
       const lessonId = tests[session.testId]?.lessonId;
       const attempt = submitSession(userId, questions, auto, lessonId);
       if (!attempt) return;
-      auto ? haptic.warning() : attempt.passed ? haptic.success() : haptic.light();
+      if (auto) haptic.warning();
+      else if (attempt.passed) haptic.success();
+      else haptic.light();
       notify({
         userId,
         type: 'result',

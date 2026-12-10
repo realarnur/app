@@ -3,7 +3,7 @@
  * ±10 s seeking, fullscreen and "watched" detection. Plays the bundled placeholder clip.
  */
 import { useEvent, useEventListener } from 'expo';
-import { useVideoPlayer, VideoView } from 'expo-video';
+import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
 import { Expand, Pause, Play, RotateCcw, RotateCw } from 'lucide-react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -15,9 +15,14 @@ import { GlassView } from '../glass/GlassView';
 import { Chip, DemoBadge } from '../ui/primitives';
 import { Text } from '../ui/Text';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const DEMO_VIDEO = require('../../../assets/video/demo-lesson.mp4');
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
+
+/* expo-video players are imperative native objects configured by property assignment. */
+function setupPlayer(p: VideoPlayer) {
+  p.timeUpdateEventInterval = 1;
+  p.loop = false;
+}
 
 export interface LessonVideoProps {
   startAt: number;
@@ -29,10 +34,7 @@ export interface LessonVideoProps {
 
 export function LessonVideo({ startAt, durationLabel, watched, onProgress, onWatched }: LessonVideoProps) {
   const ref = useRef<VideoView>(null);
-  const player = useVideoPlayer(DEMO_VIDEO, (p) => {
-    p.timeUpdateEventInterval = 1;
-    p.loop = false;
-  });
+  const player = useVideoPlayer(DEMO_VIDEO, setupPlayer);
   const { isPlaying } = useEvent(player, 'playingChange', { isPlaying: player.playing });
   const time = useEvent(player, 'timeUpdate', { currentTime: 0, currentLiveTimestamp: null, currentOffsetFromLive: null, bufferedPosition: 0 });
   const [rate, setRate] = useState(1);
@@ -44,7 +46,7 @@ export function LessonVideo({ startAt, durationLabel, watched, onProgress, onWat
 
   useEffect(() => {
     if (!restored.current && startAt > 0 && player.duration > 0) {
-      player.currentTime = Math.min(startAt, player.duration - 1);
+      player.seekBy(Math.min(startAt, player.duration - 1) - player.currentTime);
       restored.current = true;
     }
   }, [player, startAt, time]);
@@ -87,6 +89,7 @@ export function LessonVideo({ startAt, durationLabel, watched, onProgress, onWat
             label={`${rate}×`}
             onPress={() => {
               const next = SPEEDS[(SPEEDS.indexOf(rate) + 1) % SPEEDS.length];
+              // eslint-disable-next-line react-hooks/immutability -- expo-video player rate is set by assignment
               player.playbackRate = next;
               setRate(next);
             }}

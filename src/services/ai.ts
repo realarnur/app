@@ -262,7 +262,7 @@ function sourceText(r: SearchResult, corpus: SearchCorpus): string {
 
 const STOP = new Set(['кім', 'не', 'қашан', 'қай', 'қандай', 'неше', 'туралы', 'айтып', 'бер', 'бере', 'ме', 'ма', 'бе', 'ба', 'пе', 'па', 'және', 'мен', 'жылы', 'деген', 'қалай', 'неге', 'болды', 'болған']);
 
-async function askLocal(prompt: string, corpus: SearchCorpus): Promise<AskAnswer> {
+export async function askLocal(prompt: string, corpus: SearchCorpus): Promise<AskAnswer> {
   const tokens = normalize(prompt)
     .split(' ')
     .filter((t) => t.length > 1 && !STOP.has(t));

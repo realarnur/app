@@ -42,7 +42,6 @@ export default function Chat() {
     setText('');
   };
 
-  let lastDay = '';
   return (
     <Screen title={title} largeTitle={false} scroll={false} width="reading">
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 56}>
@@ -50,11 +49,9 @@ export default function Chat() {
           <Text variant="caption" tone="muted" align="center" style={{ marginBottom: spacing.md }}>
             {conv.kind === 'group' ? `${conv.participantIds.length} қатысушы · ` : ''}Жергілікті сөйлесу · нақты уақыт режимі емес
           </Text>
-          {msgs.map((m) => {
+          {msgs.map((m, i) => {
             const mine = m.senderId === userId;
-            const d = dayKey(m.sentAt);
-            const showDay = d !== lastDay;
-            lastDay = d;
+            const showDay = i === 0 || dayKey(m.sentAt) !== dayKey(msgs[i - 1].sentAt);
             const sender = users.get(m.senderId);
             return (
               <View key={m.id}>

@@ -5,7 +5,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowDown, ArrowUp, CheckCircle2, Circle, Plus, Save, Square, SquareCheck, X } from 'lucide-react-native';
 import React from 'react';
-import { Controller, useFieldArray, useForm } from 'react-hook-form';
+import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { ScrollView, View } from 'react-native';
 import { z } from 'zod';
 import { LessonPicker } from '@/components/course/LessonPicker';
@@ -136,18 +136,18 @@ export function QuestionEditor({
   saveLabel?: string;
 }) {
   const modules = useContent((s) => s.modules);
-  const { control, handleSubmit, watch, setValue, formState } = useForm<QuestionForm>({
+  const { control, handleSubmit, setValue, formState } = useForm<QuestionForm>({
     resolver: zodResolver(schema),
     defaultValues: toForm(question, defaultModuleId ?? modules[0]?.id ?? '', defaultLessonId ?? null),
   });
   const options = useFieldArray({ control, name: 'options' });
   const pairs = useFieldArray({ control, name: 'pairs' });
   const order = useFieldArray({ control, name: 'orderItems' });
-  const type = watch('type');
-  const moduleId = watch('moduleId');
-  const correct = watch('correct');
-  const difficulty = watch('difficulty');
-  const points = watch('points');
+  const type = useWatch({ control, name: 'type' });
+  const moduleId = useWatch({ control, name: 'moduleId' });
+  const correct = useWatch({ control, name: 'correct' });
+  const difficulty = useWatch({ control, name: 'difficulty' });
+  const points = useWatch({ control, name: 'points' });
   const errors = formState.errors;
   const choice = type === 'single' || type === 'multiple' || type === 'context';
 

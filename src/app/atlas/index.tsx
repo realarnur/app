@@ -51,7 +51,8 @@ export default function Atlas() {
   const answerQuiz = (id: string) => {
     if (!quiz || quiz.answered) return;
     const ok = id === quiz.targets[quiz.round].id;
-    ok ? haptic.success() : haptic.error();
+    if (ok) haptic.success();
+    else haptic.error();
     setQuiz({ ...quiz, answered: id, score: quiz.score + (ok ? 1 : 0) });
   };
   const nextRound = () => {

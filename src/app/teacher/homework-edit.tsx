@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Send } from 'lucide-react-native';
 import React, { useMemo } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 import { z } from 'zod';
 import { LessonPicker } from '@/components/course/LessonPicker';
@@ -41,14 +41,14 @@ export default function HomeworkEdit() {
   const groups = useTeacherGroups(teacherId);
   const existing = useCommunity((s) => s.homework.find((h) => h.id === id));
   const now = useMemo(() => nowMs(), []);
-  const { control, handleSubmit, formState, watch, setValue } = useForm<Form>({
+  const { control, handleSubmit, formState, setValue } = useForm<Form>({
     resolver: zodResolver(schema.refine((v) => !!existing || new Date(v.dueAt).getTime() > nowMs(), { message: 'Мерзім болашақта болуы керек', path: ['dueAt'] })),
     defaultValues: existing
       ? { title: existing.title, description: existing.description, groupId: existing.groupId, lessonId: existing.lessonId, dueAt: existing.dueAt, maxGrade: existing.maxGrade }
       : { title: '', description: '', groupId: groups[0]?.id ?? '', lessonId: null, dueAt: defaultDue(), maxGrade: 10 },
   });
-  const groupId = watch('groupId');
-  const maxGrade = watch('maxGrade');
+  const groupId = useWatch({ control, name: 'groupId' });
+  const maxGrade = useWatch({ control, name: 'maxGrade' });
 
   const save = handleSubmit((v) => {
     const c = useCommunity.getState();

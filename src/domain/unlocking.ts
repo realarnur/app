@@ -72,7 +72,8 @@ export function computeLessonAccess(
     if (rules.requirePrevious && rules.requireTest && (!prevDone || !prevPassed)) {
       return {
         status: 'locked',
-        reason: `Келесі сабақтың ашылуы үшін алдыңғы сабақты («${previous.title}») аяқтап, тесттен кемінде ${threshold}% жинаңыз.`,
+        // Exact wording required by the product brief (threshold is 80% by default).
+        reason: `Келесі сабақтың ашылуы үшін алдыңғы сабақты аяқтап, тесттен кемінде ${threshold}% жинаңыз.`,
         releaseAt: lesson.releaseAt,
       };
     }

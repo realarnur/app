@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Megaphone } from 'lucide-react-native';
 import React from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 import { z } from 'zod';
 import { useAdminWide } from '@/components/admin/AdminShell';
@@ -34,8 +34,8 @@ export default function Broadcast() {
   const groups = useCommunity((s) => s.groups);
   const notifications = useCommunity((s) => s.notifications);
   const now = useNow();
-  const { control, handleSubmit, formState, watch, setValue, reset } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { audience: 'all', title: '', body: '' } });
-  const audience = watch('audience');
+  const { control, handleSubmit, formState, setValue, reset } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { audience: 'all', title: '', body: '' } });
+  const audience = useWatch({ control, name: 'audience' });
   const recipients = (a: string) => {
     if (a === 'all') return users.map((u) => u.id);
     if (a === 'students') return users.filter((u) => u.role === 'student').map((u) => u.id);

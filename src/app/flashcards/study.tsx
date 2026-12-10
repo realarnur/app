@@ -39,7 +39,8 @@ export default function Study() {
 
   const answer = (knew: boolean) => {
     if (!card) return;
-    knew ? haptic.success() : haptic.warning();
+    if (knew) haptic.success();
+    else haptic.warning();
     reviewCard(userId, card.id, knew);
     if (knew) setKnown((k) => k + 1);
     setFlipped(false);

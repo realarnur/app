@@ -73,7 +73,6 @@ function LevelTab() {
   const [data, setData] = useState<LevelAnalysis | null>(null);
   useEffect(() => {
     let alive = true;
-    setData(null);
     const t = setTimeout(() => {
       aiService.analyzeLevel(attempts, kb, { consistency: consistency(activeDaysFrom(log), dayKey(now)), mistakes }).then((d) => alive && setData(d));
     }, 450);

@@ -9,7 +9,6 @@ export function useNow(intervalMs = 30_000): number {
   const offset = useSettings((s) => s.timeOffsetMs);
   const [real, setReal] = useState(() => Date.now());
   useEffect(() => {
-    setReal(Date.now());
     const t = setInterval(() => setReal(Date.now()), intervalMs);
     return () => clearInterval(t);
   }, [intervalMs]);

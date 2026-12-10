@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ban, DoorOpen, Save, Trash2 } from 'lucide-react-native';
 import React, { useMemo } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 import { z } from 'zod';
 import { LessonPicker } from '@/components/course/LessonPicker';
@@ -42,14 +42,14 @@ export default function LiveEdit() {
   const existing = useCommunity((s) => s.liveLessons.find((l) => l.id === id));
   const now = useMemo(() => nowMs(), []);
   const tomorrow = toAlmaty(dayKeyToDate(addDays(dayKey(now), 1)));
-  const { control, handleSubmit, formState, watch, setValue } = useForm<Form>({
+  const { control, handleSubmit, formState, setValue } = useForm<Form>({
     resolver: zodResolver(schema.refine((v) => !!existing || new Date(v.startsAt).getTime() > nowMs(), { message: 'Уақыт болашақта болуы керек', path: ['startsAt'] })),
     defaultValues: existing
       ? { title: existing.title, description: existing.description, groupId: existing.groupId, lessonId: existing.lessonId ?? null, startsAt: existing.startsAt, durationMin: existing.durationMin, meetingUrl: existing.meetingUrl ?? '' }
       : { title: '', description: '', groupId: groups[0]?.id ?? '', lessonId: null, startsAt: fromAlmaty(tomorrow.year, tomorrow.month, tomorrow.day, 18, 0).toISOString(), durationMin: 60, meetingUrl: '' },
   });
-  const groupId = watch('groupId');
-  const duration = watch('durationMin');
+  const groupId = useWatch({ control, name: 'groupId' });
+  const duration = useWatch({ control, name: 'durationMin' });
   const phase = existing ? livePhase(existing, nowMs()) : null;
 
   const save = handleSubmit((v) => {

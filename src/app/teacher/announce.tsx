@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Megaphone } from 'lucide-react-native';
 import React from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 import { z } from 'zod';
 import { GlassButton } from '@/components/glass';
@@ -29,11 +29,11 @@ export default function Announce() {
   const { group } = useLocalSearchParams<{ group?: string }>();
   const teacherId = useCurrentUserId();
   const groups = useTeacherGroups(teacherId);
-  const { control, handleSubmit, formState, watch, setValue } = useForm<Form>({
+  const { control, handleSubmit, formState, setValue } = useForm<Form>({
     resolver: zodResolver(schema),
     defaultValues: { groupIds: group ? [group] : groups.map((g) => g.id), title: '', body: '', postToChat: true },
   });
-  const selected = watch('groupIds');
+  const selected = useWatch({ control, name: 'groupIds' });
 
   const send = handleSubmit((v) => {
     const c = useCommunity.getState();

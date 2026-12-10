@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Eye, FilePlus2, Plus, Save, Trash2, X } from 'lucide-react-native';
 import React, { useMemo } from 'react';
-import { Controller, useFieldArray, useForm } from 'react-hook-form';
+import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 import { z } from 'zod';
 import { GlassButton, GlassCard, GlassIconButton } from '@/components/glass';
@@ -55,7 +55,7 @@ export default function AdminLessonEdit() {
   const now = useMemo(() => nowMs(), []);
   const test = lesson ? tests[lesson.testId] : undefined;
 
-  const { control, handleSubmit, formState, watch, setValue } = useForm<Form>({
+  const { control, handleSubmit, formState, setValue } = useForm<Form>({
     resolver: zodResolver(schema),
     defaultValues: {
       title: lesson?.title ?? '',
@@ -75,9 +75,9 @@ export default function AdminLessonEdit() {
   });
   const sections = useFieldArray({ control, name: 'sections' });
   const slides = useFieldArray({ control, name: 'slides' });
-  const releaseAt = watch('releaseAt');
-  const passing = watch('passingScore');
-  const duration = watch('durationMin');
+  const releaseAt = useWatch({ control, name: 'releaseAt' });
+  const passing = useWatch({ control, name: 'passingScore' });
+  const duration = useWatch({ control, name: 'durationMin' });
   if (!isNew && !lesson) return <Screen title="Сабақ" />;
 
   const save = handleSubmit((v) => {

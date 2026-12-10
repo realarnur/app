@@ -113,23 +113,23 @@ export function SchematicMap({
   const content = useAnimatedStyle(() => ({ transform: [{ translateX: tx.value }, { translateY: ty.value }, { scale: scale.value }] }));
 
   const zoom = (factor: number) => {
-    const next = Math.max(1, Math.min(5, savedScale.value * factor));
-    savedScale.value = next;
-    scale.value = animate(next);
+    const next = Math.max(1, Math.min(5, savedScale.get() * factor));
+    savedScale.set(next);
+    scale.set(animate(next));
     if (next === 1) {
-      savedTx.value = 0;
-      savedTy.value = 0;
-      tx.value = animate(0);
-      ty.value = animate(0);
+      savedTx.set(0);
+      savedTy.set(0);
+      tx.set(animate(0));
+      ty.set(animate(0));
     }
   };
   const resetView = () => {
-    savedScale.value = 1;
-    savedTx.value = 0;
-    savedTy.value = 0;
-    scale.value = animate(1);
-    tx.value = animate(0);
-    ty.value = animate(0);
+    savedScale.set(1);
+    savedTx.set(0);
+    savedTy.set(0);
+    scale.set(animate(1));
+    tx.set(animate(0));
+    ty.set(animate(0));
   };
 
   const svg = (

@@ -37,7 +37,7 @@ export default function LessonScreen() {
   const attempts = useUserAttempts(userId).filter((a) => a.testId === lesson?.testId);
   const summary = useStudentSummary(userId, now);
   const [tab, setTab] = useState<Section>(section ?? 'video');
-  const opened = useRef(Date.now());
+  const opened = useRef(0);
 
   const access = summary.access[id];
   const isStudent = role === 'student';
@@ -80,7 +80,14 @@ export default function LessonScreen() {
           icon={Lock}
           title={access?.status === 'scheduled' ? 'Жақында ашылады' : 'Сабақ құлыпталған'}
           message={access?.reason ?? 'Келесі сабақтың ашылуы үшін алдыңғы сабақты аяқтап, тесттен кемінде 80% жинаңыз.'}
-          action={<GlassButton title="Курсқа оралу" onPress={() => router.back()} />}
+          action={
+            <View style={{ gap: spacing.sm, alignItems: 'center' }}>
+              {access?.status === 'locked' && prev ? (
+                <GlassButton title={`Алдыңғы сабақ: ${prev.title}`} icon={ChevronLeft} onPress={() => openLesson(prev, summary.access[prev.id])} />
+              ) : null}
+              <GlassButton title="Курсқа оралу" variant="ghost" onPress={() => router.back()} />
+            </View>
+          }
         />
       </Screen>
     );

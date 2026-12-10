@@ -20,6 +20,7 @@ function ensureHandler() {
   if (Platform.OS === 'android') {
     Notifications.setNotificationChannelAsync('reminders', {
       name: 'Еске салғыштар',
+      // eslint-disable-next-line import/namespace -- exported via `export *`; the resolver misses it
       importance: Notifications.AndroidImportance.DEFAULT,
       lightColor: '#7955E9',
     }).catch(() => undefined);

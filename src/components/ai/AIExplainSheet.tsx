@@ -23,12 +23,13 @@ export function useKnowledgeBase(): KnowledgeBase {
 
 export function AIExplainSheet({ question, response, onClose }: { question: Question | null; response?: TestResponse; onClose: () => void }) {
   const kb = useKnowledgeBase();
-  const [data, setData] = useState<MistakeExplanation | null>(null);
+  // The explanation is tagged with the question it belongs to, so switching questions never shows a stale one.
+  const [result, setResult] = useState<{ questionId: string; data: MistakeExplanation } | null>(null);
+  const data = question && result?.questionId === question.id ? result.data : null;
   useEffect(() => {
-    setData(null);
     if (!question) return;
     let alive = true;
-    aiService.explainMistake(question, response, kb).then((d) => alive && setData(d));
+    aiService.explainMistake(question, response, kb).then((d) => alive && setResult({ questionId: question.id, data: d }));
     return () => {
       alive = false;
     };

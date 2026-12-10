@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { Save } from 'lucide-react-native';
 import React from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 import { z } from 'zod';
 import { GlassButton, GlassCard } from '@/components/glass';
@@ -41,7 +41,7 @@ export default function ProfileEdit() {
   const teacher = useCommunity((s) => s.teachers.find((t) => t.userId === user?.id));
   const group = useCommunity((s) => s.groups.find((g) => g.id === profile?.groupId));
   const isStudent = user?.role === 'student';
-  const { control, handleSubmit, formState, watch, setValue } = useForm<Form>({
+  const { control, handleSubmit, formState, setValue } = useForm<Form>({
     resolver: zodResolver(schema),
     defaultValues: {
       fullName: user?.fullName ?? '',
@@ -53,9 +53,9 @@ export default function ProfileEdit() {
       subject: teacher?.subject ?? 'Қазақстан тарихы',
     },
   });
-  const name = watch('fullName');
-  const goal = watch('goal');
-  const target = watch('targetScore');
+  const name = useWatch({ control, name: 'fullName' });
+  const goal = useWatch({ control, name: 'goal' });
+  const target = useWatch({ control, name: 'targetScore' });
   if (!user) return null;
 
   const save = handleSubmit((v) => {

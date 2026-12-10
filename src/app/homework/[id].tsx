@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookOpen, ClipboardX, Clock, MessageSquareQuote, Paperclip, Send, X } from 'lucide-react-native';
 import React from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 import { z } from 'zod';
 import { GlassButton, GlassCard } from '@/components/glass';
@@ -34,11 +34,11 @@ export default function HomeworkDetail() {
   const sub = useCommunity((s) => s.submissions.find((x) => x.homeworkId === id && x.studentId === user?.id));
   const lessons = useContent((s) => s.lessons);
   const now = useNow();
-  const { control, handleSubmit, formState, setValue, watch } = useForm<Form>({
+  const { control, handleSubmit, formState, setValue } = useForm<Form>({
     resolver: zodResolver(schema),
     defaultValues: { text: sub?.text ?? '', attachmentName: sub?.attachmentName ?? null },
   });
-  const attachment = watch('attachmentName');
+  const attachment = useWatch({ control, name: 'attachmentName' });
   if (!hw || !user) return <Screen title="Үй жұмысы"><EmptyState icon={ClipboardX} title="Тапсырма табылмады" /></Screen>;
 
   const state = homeworkState(hw, sub, now);

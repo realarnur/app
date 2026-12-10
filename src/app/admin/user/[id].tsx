@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Save, Trash2 } from 'lucide-react-native';
 import React from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 import { z } from 'zod';
 import { GlassButton, GlassIconButton } from '@/components/glass';
@@ -36,7 +36,7 @@ export default function AdminUserEdit() {
   const user = useCommunity((s) => s.users.find((u) => u.id === id));
   const profile = useCommunity((s) => s.students.find((p) => p.userId === id));
   const groups = useCommunity((s) => s.groups);
-  const { control, handleSubmit, formState, watch, setValue } = useForm<Form>({
+  const { control, handleSubmit, formState, setValue } = useForm<Form>({
     resolver: zodResolver(schema),
     defaultValues: {
       fullName: user?.fullName ?? '',
@@ -46,10 +46,10 @@ export default function AdminUserEdit() {
       avatarColor: user?.avatarColor ?? COLORS[0],
     },
   });
-  const role = watch('role');
-  const groupId = watch('groupId');
-  const color = watch('avatarColor');
-  const name = watch('fullName');
+  const role = useWatch({ control, name: 'role' });
+  const groupId = useWatch({ control, name: 'groupId' });
+  const color = useWatch({ control, name: 'avatarColor' });
+  const name = useWatch({ control, name: 'fullName' });
   if (!isNew && !user) return <Screen title="Пайдаланушы" />;
 
   const save = handleSubmit((v) => {

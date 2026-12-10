@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { GlassBottomSheet, GlassButton, GlassCard } from '@/components/glass';
 import { DateTimeChips } from '@/components/ui/DateTimeChips';
-import { Chip, Notice, Row, SectionHeader } from '@/components/ui/primitives';
+import { Chip, Notice, Row } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { ToggleRow } from '@/components/ui/ToggleRow';

@@ -6,14 +6,18 @@ import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Platform } from 'react-native';
 import { useSettings } from '@/store/settings';
 
+const webQuery = (kind: 'motion' | 'transparency') =>
+  Platform.OS === 'web' && typeof window !== 'undefined' && window.matchMedia
+    ? window.matchMedia(kind === 'motion' ? '(prefers-reduced-motion: reduce)' : '(prefers-reduced-transparency: reduce)')
+    : null;
+
 function useSystemFlag(kind: 'motion' | 'transparency'): boolean {
-  const [on, setOn] = useState(false);
+  const [on, setOn] = useState(() => webQuery(kind)?.matches ?? false);
   useEffect(() => {
     let alive = true;
     if (Platform.OS === 'web') {
-      if (typeof window === 'undefined' || !window.matchMedia) return;
-      const q = window.matchMedia(kind === 'motion' ? '(prefers-reduced-motion: reduce)' : '(prefers-reduced-transparency: reduce)');
-      setOn(q.matches);
+      const q = webQuery(kind);
+      if (!q) return;
       const fn = (e: MediaQueryListEvent) => setOn(e.matches);
       q.addEventListener?.('change', fn);
       return () => q.removeEventListener?.('change', fn);

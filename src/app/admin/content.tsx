@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CalendarClock, MapPin, Pencil, Plus, Trash2, Users } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { ScrollView, View } from 'react-native';
 import { z } from 'zod';
 import { useAdminWide } from '@/components/admin/AdminShell';
@@ -167,7 +167,7 @@ function PersonSheet({ value, onClose }: { value: HistoricalPerson | 'new' | nul
 }
 
 function PersonFormView({ existing, onDone }: { existing?: HistoricalPerson; onDone: () => void }) {
-  const { control, handleSubmit, formState, watch, setValue } = useForm<PersonForm>({
+  const { control, handleSubmit, formState, setValue } = useForm<PersonForm>({
     resolver: zodResolver(personSchema),
     defaultValues: {
       name: existing?.name ?? '',
@@ -180,7 +180,7 @@ function PersonFormView({ existing, onDone }: { existing?: HistoricalPerson; onD
       significance: existing?.significance ?? '',
     },
   });
-  const kind = watch('kind');
+  const kind = useWatch({ control, name: 'kind' });
   const e = formState.errors;
   const save = handleSubmit((v) => {
     useContent.getState().upsertPerson({
@@ -240,7 +240,7 @@ function EventSheet({ value, onClose }: { value: HistoricalEvent | 'new' | null;
 }
 
 function EventFormView({ existing, onDone }: { existing?: HistoricalEvent; onDone: () => void }) {
-  const { control, handleSubmit, formState, watch, setValue } = useForm<EventForm>({
+  const { control, handleSubmit, formState, setValue } = useForm<EventForm>({
     resolver: zodResolver(eventSchema),
     defaultValues: {
       year: existing ? String(existing.year) : '',
@@ -251,7 +251,7 @@ function EventFormView({ existing, onDone }: { existing?: HistoricalEvent; onDon
       description: existing?.description ?? '',
     },
   });
-  const period = watch('period');
+  const period = useWatch({ control, name: 'period' });
   const e = formState.errors;
   const save = handleSubmit((v) => {
     useContent.getState().upsertEvent({
@@ -310,7 +310,7 @@ function MarkerSheet({ value, mapId, onClose }: { value: MapMarker | 'new' | nul
 }
 
 function MarkerFormView({ existing, mapId, onDone }: { existing?: MapMarker; mapId: string; onDone: () => void }) {
-  const { control, handleSubmit, formState, watch, setValue } = useForm<MarkerForm>({
+  const { control, handleSubmit, formState, setValue } = useForm<MarkerForm>({
     resolver: zodResolver(markerSchema),
     defaultValues: {
       name: existing?.name ?? '',
@@ -321,7 +321,7 @@ function MarkerFormView({ existing, mapId, onDone }: { existing?: MapMarker; map
       info: existing?.info ?? '',
     },
   });
-  const kind = watch('kind');
+  const kind = useWatch({ control, name: 'kind' });
   const e = formState.errors;
   const save = handleSubmit((v) => {
     useContent.getState().upsertMarker(mapId, { id: existing?.id ?? uid('mk'), name: v.name.trim(), kind: v.kind, lon: Number(v.lon), lat: Number(v.lat), year: v.year.trim() || undefined, info: v.info.trim() });

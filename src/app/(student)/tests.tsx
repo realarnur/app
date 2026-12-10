@@ -9,7 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { moduleCompletion } from '@/domain/unlocking';
 import { relativeTime } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
-import { resumeActive, startDaily, startMistakes, startMixed, startTest, startTopic, startUnt, testKindLabel } from '@/services/testing';
+import { resumeActive, startDaily, startMixed, startTest, startTopic, startUnt, testKindLabel } from '@/services/testing';
 import { useContent, useCurrentUserId, useLearning, useSettings, useUserAttempts, useUserProgress } from '@/store';
 import { colors, spacing } from '@/theme/tokens';
 

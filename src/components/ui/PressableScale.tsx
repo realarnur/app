@@ -24,11 +24,11 @@ export function PressableScale({ style, pressedScale = 0.97, onPressIn, onPressO
       disabled={disabled}
       accessibilityState={{ disabled: !!disabled, ...(rest.accessibilityState ?? {}) }}
       onPressIn={(e) => {
-        if (!reduceMotion) scale.value = withSpring(pressedScale, motion.springSnappy);
+        if (!reduceMotion) scale.set(withSpring(pressedScale, motion.springSnappy));
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        scale.value = withSpring(1, motion.springSnappy);
+        scale.set(withSpring(1, motion.springSnappy));
         onPressOut?.(e);
       }}
       style={[style, animated, disabled ? { opacity: 0.5 } : null]}

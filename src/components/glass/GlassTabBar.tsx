@@ -7,7 +7,7 @@
  */
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import type { LucideIcon } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { haptic } from '@/services/haptics';
@@ -36,20 +36,20 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, insets
 
   const left = useSharedValue(PAD + activeIdx * itemW);
   const right = useSharedValue(PAD + (activeIdx + 1) * itemW);
-  const [prevIdx, setPrevIdx] = useState(activeIdx);
+  const prevIdx = useRef(activeIdx);
 
   useEffect(() => {
     const l = PAD + activeIdx * itemW;
     const r = l + itemW;
     if (reduceMotion) {
-      left.value = withTiming(l, { duration: 120 });
-      right.value = withTiming(r, { duration: 120 });
+      left.set(withTiming(l, { duration: 120 }));
+      right.set(withTiming(r, { duration: 120 }));
     } else {
-      const movingRight = activeIdx >= prevIdx;
-      left.value = withSpring(l, movingRight ? motion.springSoft : motion.springSnappy);
-      right.value = withSpring(r, movingRight ? motion.springSnappy : motion.springSoft);
+      const movingRight = activeIdx >= prevIdx.current;
+      left.set(withSpring(l, movingRight ? motion.springSoft : motion.springSnappy));
+      right.set(withSpring(r, movingRight ? motion.springSnappy : motion.springSoft));
     }
-    setPrevIdx(activeIdx);
+    prevIdx.current = activeIdx;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeIdx, itemW, reduceMotion]);
 

@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CheckSquare, Eye, FilePlus2, Save, Square, Trash2 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { ScrollView, View } from 'react-native';
 import { z } from 'zod';
 import { GlassBottomSheet, GlassButton, GlassCard, GlassIconButton, GlassSearchBar } from '@/components/glass';
@@ -42,15 +42,15 @@ export default function TestBuilder() {
   const [moduleFilter, setModuleFilter] = useState<string | 'all'>(existing?.moduleId ?? 'all');
   const [q, setQ] = useState('');
   const [preview, setPreview] = useState<Question | null>(null);
-  const { control, handleSubmit, formState, watch, setValue } = useForm<Form>({
+  const { control, handleSubmit, formState, setValue } = useForm<Form>({
     resolver: zodResolver(schema),
     defaultValues: existing
       ? { title: existing.title, questionIds: existing.questionIds, timeLimitMin: Math.round(existing.timeLimitSec / 60), passingScore: existing.passingScore, shuffleQuestions: existing.shuffleQuestions, shuffleOptions: existing.shuffleOptions, published: existing.published }
       : { title: '', questionIds: [], timeLimitMin: 15, passingScore: 70, shuffleQuestions: true, shuffleOptions: true, published: true },
   });
-  const selected = watch('questionIds');
-  const timeLimit = watch('timeLimitMin');
-  const passing = watch('passingScore');
+  const selected = useWatch({ control, name: 'questionIds' });
+  const timeLimit = useWatch({ control, name: 'timeLimitMin' });
+  const passing = useWatch({ control, name: 'passingScore' });
 
   const pool = useMemo(() => {
     const nq = normalize(q);
