@@ -106,7 +106,7 @@ export default function LiveEdit() {
         </Row>
       ) : null}
       <View style={{ gap: spacing.lg }}>
-        <Controller control={control} name="title" render={({ field }) => <TextField label="Тақырып" value={field.value} onChangeText={field.onChange} error={formState.errors.title?.message} placeholder="Мысалы, Қазақ хандығы: ҰБТ сұрақтарын талдау" testID="le-title" />} />
+        <Controller control={control} name="title" render={({ field }) => <TextField label="Тақырып" value={field.value} onChangeText={field.onChange} error={formState.errors.title?.message} placeholder="Мысалы, тақырып атауы" testID="le-title" />} />
         <Controller control={control} name="description" render={({ field }) => <TextField label="Сипаттама" multiline value={field.value} onChangeText={field.onChange} error={formState.errors.description?.message} />} />
         <View>
           <Text variant="caption" tone="secondary" weight="600" style={{ marginBottom: spacing.sm }}>

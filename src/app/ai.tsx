@@ -255,7 +255,7 @@ function GeneratorTab() {
   );
 }
 
-const EXAMPLES = ['Абылай хан кім?', 'Қазақ хандығы қашан құрылды?', 'Алаш партиясы туралы', 'Аңырақай шайқасы'];
+const EXAMPLES = ['Палеолит дегеніміз не?', 'Неолитте не пайда болды?'];
 
 function AskTab() {
   const lessons = useContent((s) => s.lessons);

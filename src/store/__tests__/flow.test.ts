@@ -67,6 +67,6 @@ describe('learning flow', () => {
     expect(useLearning.getState().attempts.filter((a) => a.userId === USER)).toHaveLength(1);
     resetDemoData();
     expect(useLearning.getState().attempts.filter((a) => a.userId === USER)).toHaveLength(0);
-    expect(Object.keys(useContent.getState().lessons)).toHaveLength(0);
+    expect(Object.keys(useContent.getState().lessons)).toEqual(['l01a', 'l01b']);
   });
 });

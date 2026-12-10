@@ -43,23 +43,18 @@ Legend:
 | expo-print / expo-sharing (PDF) | Done · not device-verified | Web prints from a hidden iframe (browser "Save as PDF") |
 | SVG maps | Done | 6 schematic maps, 35 markers |
 
-### Data minimums (from `buildSeed`, asserted in `src/data/__tests__/seed.test.ts`)
-| Dataset | Required | Present |
-|---|---|---|
-| Modules | 16 | 16 |
-| Lessons | — | **0 (removed on request; loaded later from the owner's file)** |
-| Questions | — | **0 (removed on request; loaded later from the owner's file)** |
-| Flashcards | ≥ 60 | 60 |
-| Persons | ≥ 30 | 38 |
-| Events | ≥ 40 | 51 |
-| Maps | 6 | 6 |
-| Groups | 3 | 3 |
-| Students | ≥ 30 | 30 |
-| Teachers | 3 | 3 |
-| Live lessons | ≥ 5 | 5 |
-| Homework | ≥ 10 | 10 |
+### Content (seed, `src/data/`)
+**All real history content was removed on request**; the owner will supply it. What remains is only for exercising the app:
 
-Also seeded: 23 states, no tests and no attempts (they depend on lessons/questions), 5 conversations and 10 notifications.
+| Dataset | Present |
+|---|---|
+| Modules | 1 («Тас дәуірі», test topic) |
+| Lessons | 2 short test lessons (`testContent.ts`), each with 5 sections |
+| Questions / lesson tests | 6 questions (single, multiple, ordering, matching) in 2 lesson tests + 1 module test |
+| Flashcards | 2 |
+| Persons, events, states, maps | 0 (screens show empty states) |
+| Demo video | Kept: one placeholder clip |
+| Users, groups, live lessons, homework, messages | Kept as demo data; history-specific wording replaced with neutral «демо» texts (30 students, 3 teachers, 3 groups, 5 live lessons, 10 homework) |
 
 ### Features
 | Feature | Status | Notes |
@@ -69,7 +64,7 @@ Also seeded: 23 states, no tests and no attempts (they depend on lessons/questio
 | Reduce Motion / Reduce Transparency | Done | System setting + in-app override; transparency off → solid surfaces |
 | 3 roles, demo accounts, role switcher (labelled prototype-only) | Done · simulated | Client-side gates only (`RoleGate`, `Stack.Protected`) |
 | Splash, onboarding, welcome, KZ phone login + simulated SMS, simulated Google, profile, goal, placement test | Done · simulated | Code shown on screen, labelled as demo |
-| Course: 16 modules, lessons with 5 sections | Done (structure) | The lesson screens, 5-section layout and unlocking are implemented and tested with fixture lessons; **no lesson content is shipped** |
+| Course structure, lessons with 5 sections | Done (structure) | Verified with the 2 test lessons and fixture lessons in unit tests |
 | Unlock rule: previous complete + test ≥ 80% + release date passed | Done | Locked text is exactly «Келесі сабақтың ашылуы үшін алдыңғы сабақты аяқтап, тесттен кемінде 80% жинаңыз.» (the number follows the lesson's threshold); unit- and browser-tested |
 | Time simulation tool | Done | `/demo`; everything time-based reads `nowMs()` |
 | Test engine: 7 question types | Done | single, multiple, context, image, map, matching, ordering |

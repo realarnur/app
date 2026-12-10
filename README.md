@@ -52,11 +52,11 @@ See [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md) for walkthroughs.
 ## What is in the app
 
 **Student**
-- Home dashboard and the course: 16 module shells. **Lessons and lesson tests are intentionally not shipped**: they are loaded from the owner's own material (see [docs/CONTENT_IMPORT.md](docs/CONTENT_IMPORT.md)).
+- Home dashboard and the course. **Only a tiny test course ships** (1 topic, 2 lessons, 6 questions, 2 flashcards) so every screen can be exercised. All real history content (lessons, questions, flashcards, persons, events, states, maps) is intentionally absent and will be loaded from the owner's own material, see [docs/CONTENT_IMPORT.md](docs/CONTENT_IMPORT.md).
 - Each lesson has 5 sections: video, full theory, short summary, slides and a mandatory test. Lesson unlocking is configurable.
 - Test engine: 7 question types, timer, flags, question map, autosave and resume, review and a mistakes notebook.
 - Daily, topic, module, mixed and mistakes tests, plus the 20-question ҰБТ demo.
-- Flashcards with Leitner spaced repetition: 60 cards.
+- Flashcards with Leitner spaced repetition (the real card set is loaded from the owner's material).
 - Interactive schematic atlas: 6 maps with a «find on the map» drill.
 - Timeline, encyclopedia (people, events, states, terms) and unified search.
 - AI assistant (simulated, runs locally): level analysis, mistake explanations, an exercise generator and Q&A with sources.

@@ -80,7 +80,7 @@ export default function HomeworkEdit() {
   return (
     <Screen title={existing ? 'Үй жұмысын өңдеу' : 'Жаңа үй жұмысы'} largeTitle={false}>
       <View style={{ gap: spacing.lg }}>
-        <Controller control={control} name="title" render={({ field }) => <TextField label="Атауы" value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={formState.errors.title?.message} placeholder="Мысалы, Тәуке хан реформалары" testID="hwe-title" />} />
+        <Controller control={control} name="title" render={({ field }) => <TextField label="Атауы" value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={formState.errors.title?.message} placeholder="Мысалы, тақырып атауы" testID="hwe-title" />} />
         <Controller control={control} name="description" render={({ field }) => <TextField label="Тапсырма мазмұны" multiline value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={formState.errors.description?.message} placeholder="Оқушылар не істеуі керек?" testID="hwe-desc" />} />
         <View>
           <Text variant="caption" tone="secondary" weight="600" style={{ marginBottom: spacing.sm }}>

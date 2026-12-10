@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
-import { BookOpen, Crosshair, MapPin, RotateCcw, Trophy } from 'lucide-react-native';
+import { BookOpen, Crosshair, Map as MapIcon, MapPin, RotateCcw, Trophy } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { GlassBottomSheet, GlassButton, GlassCard } from '@/components/glass';
 import { markerKindLabel, SchematicMap } from '@/components/map/SchematicMap';
-import { Chip, DemoBadge, Notice, Row, SectionHeader } from '@/components/ui/primitives';
+import { Chip, DemoBadge, EmptyState, Notice, Row, SectionHeader } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { createRng, shuffle } from '@/domain/random';
@@ -35,7 +35,12 @@ export default function Atlas() {
   const { width } = useWindowDimensions();
   const wide = width >= layout.desktopBreakpoint;
   const map = sorted.find((m) => m.id === mapId) ?? sorted[0];
-  if (!map) return <Screen title="Атлас" />;
+  if (!map)
+    return (
+      <Screen title="Атлас" subtitle="Интерактивті схемалық карталар">
+        <EmptyState icon={MapIcon} title="Карталар әлі жүктелмеген" message="Тарихи карталар курс материалы қосылғанда осы жерде көрінеді." />
+      </Screen>
+    );
 
   const region = sel?.kind === 'region' ? map.regions.find((r) => r.id === sel.id) : undefined;
   const marker = sel?.kind === 'marker' ? map.markers.find((m) => m.id === sel.id) : undefined;

@@ -5,21 +5,18 @@ describe('demo seed integrity', () => {
   const seed = buildSeed(now);
   const { content, learning, community } = seed;
 
-  it('ships no lessons, lesson tests or questions (course content is loaded separately)', () => {
-    expect(content.lessons).toEqual({});
-    expect(content.questions).toEqual({});
-    expect(content.tests).toEqual({});
-    expect(content.modules.every((m) => m.lessonIds.length === 0)).toBe(true);
-    expect(learning.attempts).toHaveLength(0);
-    expect(Object.keys(learning.progress)).toHaveLength(0);
+  it('ships only the minimal single-topic test content', () => {
+    expect(content.modules).toHaveLength(1);
+    expect(Object.keys(content.lessons)).toEqual(['l01a', 'l01b']);
+    expect(Object.keys(content.questions)).toHaveLength(6);
+    expect(content.flashcards).toHaveLength(2);
+    expect(content.persons).toHaveLength(0);
+    expect(content.events).toHaveLength(0);
+    expect(content.states).toHaveLength(0);
+    expect(content.maps).toHaveLength(0);
   });
 
-  it('meets the remaining dataset minimums', () => {
-    expect(content.modules).toHaveLength(16);
-    expect(content.flashcards.length).toBeGreaterThanOrEqual(60);
-    expect(content.persons.length).toBeGreaterThanOrEqual(30);
-    expect(content.events.length).toBeGreaterThanOrEqual(40);
-    expect(content.maps.length).toBeGreaterThanOrEqual(6);
+  it('keeps the demo people and community data', () => {
     expect(community.groups.length).toBeGreaterThanOrEqual(3);
     expect(community.users.filter((u) => u.role === 'student').length).toBeGreaterThanOrEqual(30);
     expect(community.users.filter((u) => u.role === 'teacher').length).toBeGreaterThanOrEqual(3);

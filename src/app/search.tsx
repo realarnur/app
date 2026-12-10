@@ -19,7 +19,7 @@ const CATS: { key: SearchCategory; label: string; icon: typeof BookOpen }[] = [
   { key: 'term', label: 'Терминдер', icon: ScrollText },
 ];
 const EMPTY: string[] = [];
-const SUGGESTED = ['Абылай хан', '1465', 'Алаш', 'Тәуке', 'Отырар', 'Желтоқсан'];
+const SUGGESTED = ['Палеолит', 'Неолит'];
 
 export default function SearchScreen() {
   const userId = useCurrentUserId();

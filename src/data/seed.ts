@@ -7,6 +7,7 @@ import type {
   AppNotification,
   Conversation,
   FlashcardProgress,
+  Test,
   Homework,
   HomeworkSubmission,
   LiveLesson,
@@ -21,6 +22,7 @@ import { DEFAULT_UNLOCK_RULES } from '@/domain/unlocking';
 import type { CommunityData, ContentData, LearningData, SettingsData } from '@/store/types';
 import { seedEvents, seedStates } from './events';
 import { seedFlashcards } from './flashcards';
+import { testLessons, testQuestions } from './testContent';
 import { seedMaps } from './maps';
 import { seedCourse, seedModules } from './modules';
 import { buildPeople, DEMO_STUDENT_ID, DEMO_TEACHER_ID } from './people';
@@ -31,14 +33,48 @@ export const SEED_VERSION = 3;
 // ───────────────────────────── Content ─────────────────────────────
 
 export function buildContent(): ContentData {
-  // Lessons, lesson tests and the question bank start EMPTY: the course content is loaded from the
-  // teacher's own material (see docs/CONTENT_IMPORT.md). Modules are kept as empty shells.
+  // Only a tiny single-topic test course ships (see testContent.ts). Everything else is loaded
+  // from the owner's material (docs/CONTENT_IMPORT.md).
+  const lessons = Object.fromEntries(testLessons.map((l) => [l.id, l]));
+  const questions = Object.fromEntries(testQuestions.map((q) => [q.id, q]));
+  const tests: Record<string, Test> = {};
+  for (const l of testLessons) {
+    const qids = testQuestions.filter((q) => q.lessonId === l.id).map((q) => q.id);
+    tests[l.testId] = {
+      id: l.testId,
+      kind: 'lesson',
+      title: `«${l.title}» — міндетті тест`,
+      questionIds: qids,
+      timeLimitSec: Math.max(180, qids.length * 75),
+      passingScore: DEFAULT_UNLOCK_RULES.defaultPassingScore,
+      shuffleQuestions: true,
+      shuffleOptions: true,
+      lessonId: l.id,
+      moduleId: l.moduleId,
+      published: true,
+    };
+  }
+  for (const m of seedModules) {
+    const qids = testQuestions.filter((q) => q.moduleId === m.id).map((q) => q.id);
+    tests[m.examTestId] = {
+      id: m.examTestId,
+      kind: 'module',
+      title: `${m.title} — модульдік емтихан`,
+      questionIds: qids,
+      timeLimitSec: qids.length * 60,
+      passingScore: 70,
+      shuffleQuestions: true,
+      shuffleOptions: true,
+      moduleId: m.id,
+      published: true,
+    };
+  }
   return {
     course: seedCourse,
     modules: seedModules,
-    lessons: {},
-    questions: {},
-    tests: {},
+    lessons,
+    questions,
+    tests,
     flashcards: seedFlashcards,
     persons: seedPersons,
     events: seedEvents,
@@ -72,7 +108,7 @@ function buildLearning(_content: ContentData, now: number): LearningData {
     .sort((a, b) => a.day.localeCompare(b.day));
 
   const cards: Record<string, FlashcardProgress> = {};
-  ['f01', 'f02', 'f05', 'f13', 'f14', 'f37', 'f39', 'f49'].forEach((id, i) => {
+  ['f01', 'f02'].forEach((id, i) => {
     cards[id] = {
       cardId: id,
       box: i % 3 === 0 ? 0 : 2,
@@ -90,14 +126,12 @@ function buildLearning(_content: ContentData, now: number): LearningData {
     mistakes: [],
     cards: { [uid]: cards },
     bookmarks: [
-      { id: 'bm-2', userId: uid, kind: 'person', refId: 'p-abylai', createdAt: new Date(at(4, 12)).toISOString() },
-      { id: 'bm-3', userId: uid, kind: 'event', refId: 'e18', createdAt: new Date(at(3, 12)).toISOString() },
     ],
     downloads: [],
     activity: { [uid]: activity },
-    recentSearches: { [uid]: ['Абылай', '1465', 'Алаш'] },
+    recentSearches: {},
     certificates: [],
-    bookmarkedTimeline: { [uid]: ['e18', 'e48'] },
+    bookmarkedTimeline: {},
   };
 }
 
@@ -141,30 +175,30 @@ function buildCommunity(now: number): CommunityData {
   const soon = new Date(Math.ceil((now + 90 * 60_000) / (15 * 60_000)) * 15 * 60_000).toISOString();
 
   const liveLessons: LiveLesson[] = [
-    { id: 'live-1', title: 'Қазақ хандығы: ҰБТ сұрақтарын талдау', description: 'Хандықтың құрылуы мен нығаюы бойынша жиі кездесетін сұрақтарды бірге шешеміз.', teacherId: DEMO_TEACHER_ID, groupId: 'g-1', startsAt: soon, durationMin: 60, meetingUrl: null, status: 'scheduled'  },
-    { id: 'live-2', title: 'Алаш қозғалысы: деректермен жұмыс', description: 'Алаш партиясының бағдарламасы мен съезд құжаттарын талдау.', teacherId: DEMO_TEACHER_ID, groupId: 'g-1', startsAt: atDay(3, 18, 30), durationMin: 75, meetingUrl: null, status: 'scheduled'  },
-    { id: 'live-3', title: 'Сынақ ҰБТ: қателермен жұмыс', description: 'Топтың сынақ нәтижелері бойынша ортақ қателерді талдау.', teacherId: DEMO_TEACHER_ID, groupId: 'g-1', startsAt: atDay(6, 19, 0), durationMin: 90, meetingUrl: null, status: 'scheduled' },
-    { id: 'live-4', title: 'Түркі дәуірі: карталармен жұмыс', description: 'Түркі мемлекеттерінің аумағы мен орталықтары.', teacherId: DEMO_TEACHER_ID, groupId: 'g-1', startsAt: atDay(-2, 19, 0), durationMin: 60, meetingUrl: null, status: 'completed'  },
-    { id: 'live-5', title: 'Кеңестік кезең: негізгі даталар', description: 'Б тобына арналған шолу сабағы.', teacherId: 'u-teacher2', groupId: 'g-2', startsAt: atDay(2, 17, 0), durationMin: 60, meetingUrl: null, status: 'scheduled' },
+    { id: 'live-1', title: 'Тікелей сабақ (демо) 1', description: 'Демонстрациялық тікелей сабақ.', teacherId: DEMO_TEACHER_ID, groupId: 'g-1', startsAt: soon, durationMin: 60, meetingUrl: null, status: 'scheduled'  },
+    { id: 'live-2', title: 'Тікелей сабақ (демо) 2', description: 'Демонстрациялық тікелей сабақ.', teacherId: DEMO_TEACHER_ID, groupId: 'g-1', startsAt: atDay(3, 18, 30), durationMin: 75, meetingUrl: null, status: 'scheduled'  },
+    { id: 'live-3', title: 'Тікелей сабақ (демо) 3', description: 'Демонстрациялық тікелей сабақ.', teacherId: DEMO_TEACHER_ID, groupId: 'g-1', startsAt: atDay(6, 19, 0), durationMin: 90, meetingUrl: null, status: 'scheduled' },
+    { id: 'live-4', title: 'Тікелей сабақ (демо) 4', description: 'Демонстрациялық тікелей сабақ.', teacherId: DEMO_TEACHER_ID, groupId: 'g-1', startsAt: atDay(-2, 19, 0), durationMin: 60, meetingUrl: null, status: 'completed'  },
+    { id: 'live-5', title: 'Тікелей сабақ (демо) 5', description: 'Демонстрациялық тікелей сабақ.', teacherId: 'u-teacher2', groupId: 'g-2', startsAt: atDay(2, 17, 0), durationMin: 60, meetingUrl: null, status: 'scheduled' },
   ];
 
   const homework: Homework[] = [
-    { id: 'hw-1', title: 'Тас дәуірі: кезеңдер кестесі', description: 'Палеолит, мезолит, неолит, энеолит кезеңдерінің негізгі белгілерін кесте түрінде жазыңыз.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(-14, 10), dueAt: atDay(-10, 23, 59), maxGrade: 10 },
-    { id: 'hw-2', title: 'Сақтар туралы эссе', description: '«Алтын адам» олжасының Қазақстан тарихы үшін маңызы туралы 150–200 сөзден тұратын эссе жазыңыз.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(-5, 10), dueAt: atDay(-1, 23, 59), maxGrade: 10 },
-    { id: 'hw-3', title: 'Андронов мәдениеті: кескін карта', description: 'Андронов мәдениетінің негізгі ескерткіштерін кескін картаға түсіріп, суретін тіркеңіз.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(-9, 10), dueAt: atDay(-3, 23, 59), maxGrade: 10 },
-    { id: 'hw-4', title: 'Түрік қағанаты: лауазымдар сөздігі', description: 'Қаған, ябғу, шад, тегін, бек, тархан, будун ұғымдарына анықтама беріңіз.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(-1, 10), dueAt: atDay(2, 23, 59), maxGrade: 10 },
-    { id: 'hw-5', title: 'Қазақ хандығының құрылуы: дереккөз талдау', description: '«Тарих-и Рашиди» үзіндісін оқып, хандықтың құрылу себептерін 3 тезиспен жазыңыз.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(0, 9), dueAt: atDay(5, 23, 59), maxGrade: 10 },
-    { id: 'hw-6', title: 'Хронологиялық лента: XV–XVIII ғғ.', description: '1465 жылдан 1771 жылға дейінгі 10 маңызды оқиғаны хронологиялық лентаға орналастырыңыз.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(0, 9), dueAt: atDay(9, 23, 59), maxGrade: 10 },
-    { id: 'hw-7', title: 'Алаш бағдарламасы: 10 бөлім', description: 'Бағдарламаның 10 бөлімінің әрқайсысының негізгі идеясын бір сөйлеммен жазыңыз.', lessonId: null, groupId: 'g-2', teacherId: 'u-teacher2', assignedAt: atDay(-3, 10), dueAt: atDay(3, 23, 59), maxGrade: 10 },
-    { id: 'hw-8', title: 'Ашаршылық тарихы: естеліктер', description: 'Отбасыңыздың немесе өңіріңіздің 1930-жылдардағы тарихы туралы деректер жинаңыз.', lessonId: null, groupId: 'g-2', teacherId: 'u-teacher2', assignedAt: atDay(-2, 10), dueAt: atDay(6, 23, 59), maxGrade: 10 },
-    { id: 'hw-9', title: 'Отырар қорғанысы', description: 'Отырар қорғанысының барысын 5 кезеңге бөліп сипаттаңыз.', lessonId: null, groupId: 'g-3', teacherId: 'u-teacher3', assignedAt: atDay(-4, 10), dueAt: atDay(1, 23, 59), maxGrade: 10 },
-    { id: 'hw-10', title: 'Тәуелсіздік хронологиясы', description: '1986–1997 жылдардағы оқиғалардың хронологиясын жасаңыз.', lessonId: null, groupId: 'g-3', teacherId: 'u-teacher3', assignedAt: atDay(-1, 10), dueAt: atDay(7, 23, 59), maxGrade: 10 },
+    { id: 'hw-1', title: 'Демо тапсырма 1', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(-14, 10), dueAt: atDay(-10, 23, 59), maxGrade: 10 },
+    { id: 'hw-2', title: 'Демо тапсырма 2', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(-5, 10), dueAt: atDay(-1, 23, 59), maxGrade: 10 },
+    { id: 'hw-3', title: 'Демо тапсырма 3', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(-9, 10), dueAt: atDay(-3, 23, 59), maxGrade: 10 },
+    { id: 'hw-4', title: 'Демо тапсырма 4', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(-1, 10), dueAt: atDay(2, 23, 59), maxGrade: 10 },
+    { id: 'hw-5', title: 'Демо тапсырма 5', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(0, 9), dueAt: atDay(5, 23, 59), maxGrade: 10 },
+    { id: 'hw-6', title: 'Демо тапсырма 6', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(0, 9), dueAt: atDay(9, 23, 59), maxGrade: 10 },
+    { id: 'hw-7', title: 'Демо тапсырма 7', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-2', teacherId: 'u-teacher2', assignedAt: atDay(-3, 10), dueAt: atDay(3, 23, 59), maxGrade: 10 },
+    { id: 'hw-8', title: 'Демо тапсырма 8', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-2', teacherId: 'u-teacher2', assignedAt: atDay(-2, 10), dueAt: atDay(6, 23, 59), maxGrade: 10 },
+    { id: 'hw-9', title: 'Демо тапсырма 9', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-3', teacherId: 'u-teacher3', assignedAt: atDay(-4, 10), dueAt: atDay(1, 23, 59), maxGrade: 10 },
+    { id: 'hw-10', title: 'Демо тапсырма 10', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-3', teacherId: 'u-teacher3', assignedAt: atDay(-1, 10), dueAt: atDay(7, 23, 59), maxGrade: 10 },
   ];
 
   const g1 = people.groups[0].studentIds;
   const submissions: HomeworkSubmission[] = [
-    { id: 'sub-1', homeworkId: 'hw-1', studentId: DEMO_STUDENT_ID, text: 'Палеолит — шапқы, от, ру қауымы. Мезолит — садақ пен жебе, микролиттер. Неолит — қыш ыдыс, тегістеу, өндіруші шаруашылық. Энеолит — мыс, Ботай.', attachmentName: 'kesteler.pdf', submittedAt: atDay(-11, 20), late: false, grade: 9, feedback: 'Жақсы құрылымдалған кесте. Әр кезеңнің ескерткішін де қосыңыз.', gradedAt: atDay(-9, 15) },
-    { id: 'sub-2', homeworkId: 'hw-2', studentId: DEMO_STUDENT_ID, text: '«Алтын адам» — сақтардың жоғары мәдениетін көрсететін бірегей олжа. 1969 жылы Есік қорғанынан табылған бұл жауынгердің киімі 4 мыңнан астам алтын әшекеймен безендірілген...', attachmentName: null, submittedAt: atDay(-1, 21, 30), late: false, grade: null, feedback: null, gradedAt: null },
+    { id: 'sub-1', homeworkId: 'hw-1', studentId: DEMO_STUDENT_ID, text: 'Демо жауап мәтіні.', attachmentName: 'demo.pdf', submittedAt: atDay(-11, 20), late: false, grade: 9, feedback: 'Жақсы жұмыс.', gradedAt: atDay(-9, 15) },
+    { id: 'sub-2', homeworkId: 'hw-2', studentId: DEMO_STUDENT_ID, text: 'Демо жауап мәтіні.', attachmentName: null, submittedAt: atDay(-1, 21, 30), late: false, grade: null, feedback: null, gradedAt: null },
     ...g1
       .filter((id) => id !== DEMO_STUDENT_ID)
       .slice(0, 6)
@@ -172,8 +206,8 @@ function buildCommunity(now: number): CommunityData {
         id: `sub-g1-${i}`,
         homeworkId: 'hw-2',
         studentId: sid,
-        text: 'Есік қорғанынан табылған «Алтын адам» сақ өнерінің «аң стилін» және сақтардың өз жазуы болғанын дәлелдейді. Бұл олжа еліміздің тәуелсіздік символына айналды.',
-        attachmentName: i % 2 ? 'esse.docx' : null,
+        text: 'Демо жауап мәтіні.',
+        attachmentName: i % 2 ? 'demo.docx' : null,
         submittedAt: atDay(i < 4 ? -1 : 0, 19 + (i % 4), 10),
         late: i >= 4,
         grade: i < 2 ? 8 + i : null,
@@ -183,7 +217,7 @@ function buildCommunity(now: number): CommunityData {
     ...g1
       .filter((id) => id !== DEMO_STUDENT_ID)
       .slice(0, 3)
-      .map((sid, i) => ({ id: `sub-g1-hw4-${i}`, homeworkId: 'hw-4', studentId: sid, text: 'Қаған — жоғарғы билеуші; ябғу — қағаннан кейінгі лауазым; шад — әскербасы; будун — халық...', attachmentName: null, submittedAt: atDay(0, 8 + i), late: false, grade: null, feedback: null, gradedAt: null })),
+      .map((sid, i) => ({ id: `sub-g1-hw4-${i}`, homeworkId: 'hw-4', studentId: sid, text: 'Демо жауап мәтіні.', attachmentName: null, submittedAt: atDay(0, 8 + i), late: false, grade: null, feedback: null, gradedAt: null })),
   ];
 
   const conversations: Conversation[] = [
@@ -195,15 +229,15 @@ function buildCommunity(now: number): CommunityData {
   ];
   const ago = (min: number) => new Date(now - min * 60_000).toISOString();
   const messages: Message[] = [
-    { id: 'msg-1', conversationId: 'c-1', senderId: DEMO_STUDENT_ID, text: 'Сәлеметсіз бе, Ғалия Нұрланқызы! Андронов мәдениетінің кезеңдерін қалай оңай есте сақтауға болады?', sentAt: ago(60 * 26), readBy: [DEMO_STUDENT_ID, DEMO_TEACHER_ID] },
-    { id: 'msg-2', conversationId: 'c-1', senderId: DEMO_TEACHER_ID, text: 'Сәлем, Аружан! «Федоров → Алакөл → Беғазы-Дәндібай» ретін ерте–орта–соңғы деп байланыстырыңыз. Флеш-карталарда да бар.', sentAt: ago(60 * 25), readBy: [DEMO_STUDENT_ID, DEMO_TEACHER_ID] },
-    { id: 'msg-3', conversationId: 'c-1', senderId: DEMO_STUDENT_ID, text: 'Рақмет! Эссені бүгін жібердім.', sentAt: ago(60 * 3), readBy: [DEMO_STUDENT_ID, DEMO_TEACHER_ID] },
+    { id: 'msg-1', conversationId: 'c-1', senderId: DEMO_STUDENT_ID, text: 'Сәлеметсіз бе, Ғалия Нұрланқызы! Бұл тақырыпты қалай оңай есте сақтауға болады?', sentAt: ago(60 * 26), readBy: [DEMO_STUDENT_ID, DEMO_TEACHER_ID] },
+    { id: 'msg-2', conversationId: 'c-1', senderId: DEMO_TEACHER_ID, text: 'Сәлем, Аружан! Флеш-карталарды қолданып көр, көмектеседі.', sentAt: ago(60 * 25), readBy: [DEMO_STUDENT_ID, DEMO_TEACHER_ID] },
+    { id: 'msg-3', conversationId: 'c-1', senderId: DEMO_STUDENT_ID, text: 'Рақмет! Тапсырманы бүгін жібердім.', sentAt: ago(60 * 3), readBy: [DEMO_STUDENT_ID, DEMO_TEACHER_ID] },
     { id: 'msg-4', conversationId: 'c-1', senderId: DEMO_TEACHER_ID, text: 'Жақсы, ертең тексеремін. Бүгінгі тікелей эфирге қосылуды ұмытпа 🙂', sentAt: ago(40), readBy: [DEMO_TEACHER_ID] },
-    { id: 'msg-5', conversationId: 'c-2', senderId: DEMO_TEACHER_ID, text: 'Құрметті оқушылар! Осы аптада «Қазақ хандығы» модулі бойынша тікелей сабақ өтеді. Кестені тексеріңіздер.', sentAt: ago(60 * 30), readBy: [DEMO_TEACHER_ID, DEMO_STUDENT_ID] },
-    { id: 'msg-6', conversationId: 'c-2', senderId: DEMO_TEACHER_ID, text: 'Сынақ ҰБТ тапсырмаған оқушылар жексенбіге дейін тапсырсын.', sentAt: ago(60 * 5), readBy: [DEMO_TEACHER_ID] },
+    { id: 'msg-5', conversationId: 'c-2', senderId: DEMO_TEACHER_ID, text: 'Құрметті оқушылар! Осы аптада тікелей сабақ өтеді. Кестені тексеріңіздер.', sentAt: ago(60 * 30), readBy: [DEMO_TEACHER_ID, DEMO_STUDENT_ID] },
+    { id: 'msg-6', conversationId: 'c-2', senderId: DEMO_TEACHER_ID, text: 'Сынақ тест тапсырмаған оқушылар жексенбіге дейін тапсырсын.', sentAt: ago(60 * 5), readBy: [DEMO_TEACHER_ID] },
     { id: 'msg-7', conversationId: 'c-3', senderId: 'u-s02', text: 'Ғалия апай, үй жұмысының мерзімін бір күнге ұзартуға бола ма?', sentAt: ago(90), readBy: ['u-s02'] },
-    { id: 'msg-8', conversationId: 'c-4', senderId: 'u-teacher2', text: 'Б тобы, Алаш бағдарламасы бойынша тапсырма жарияланды.', sentAt: ago(60 * 50), readBy: ['u-teacher2'] },
-    { id: 'msg-9', conversationId: 'c-5', senderId: 'u-teacher2', text: 'Ғалия Нұрланқызы, келесі аптадағы сынақ тестінің сұрақтарын бірге қарайық па?', sentAt: ago(60 * 8), readBy: ['u-teacher2'] },
+    { id: 'msg-8', conversationId: 'c-4', senderId: 'u-teacher2', text: 'Б тобы, жаңа тапсырма жарияланды.', sentAt: ago(60 * 50), readBy: ['u-teacher2'] },
+    { id: 'msg-9', conversationId: 'c-5', senderId: 'u-teacher2', text: 'Ғалия Нұрланқызы, келесі аптадағы тесттің сұрақтарын бірге қарайық па?', sentAt: ago(60 * 8), readBy: ['u-teacher2'] },
   ];
 
   const n = (id: string, userId: string, type: AppNotification['type'], title: string, body: string, minutesAgo: number, read: boolean, route?: string): AppNotification => ({
@@ -217,12 +251,12 @@ function buildCommunity(now: number): CommunityData {
     route,
   });
   const notifications: AppNotification[] = [
-    n('n-1', DEMO_STUDENT_ID, 'live', 'Тікелей сабақ жақында басталады', '«Қазақ хандығы: ҰБТ сұрақтарын талдау» — бүгін.', 30, false, '/schedule'),
+    n('n-1', DEMO_STUDENT_ID, 'live', 'Тікелей сабақ жақында басталады', '«Тікелей сабақ (демо) 1» — бүгін.', 30, false, '/schedule'),
     n('n-2', DEMO_STUDENT_ID, 'message', 'Жаңа хабарлама', 'Ғалия Нұрланқызы: Бүгінгі тікелей эфирге қосылуды ұмытпа', 40, false, '/messages/c-1'),
-    n('n-3', DEMO_STUDENT_ID, 'homework', 'Үй жұмысының мерзімі жақындады', '«Түрік қағанаты: лауазымдар сөздігі» — 2 күн қалды.', 60 * 4, false, '/homework/hw-4'),
+    n('n-3', DEMO_STUDENT_ID, 'homework', 'Үй жұмысының мерзімі жақындады', '«Демо тапсырма 4» — 2 күн қалды.', 60 * 4, false, '/homework/hw-4'),
     n('n-6', DEMO_STUDENT_ID, 'streak', 'Сериясыңызды үзбеңіз!', 'Бүгін бір сабақ немесе тест тапсырып, оқу сериясын жалғастырыңыз.', 60 * 2, false, '/streak'),
-    n('n-7', DEMO_STUDENT_ID, 'announcement', 'Топ хабарландыруы', 'Сынақ ҰБТ тапсырмаған оқушылар жексенбіге дейін тапсырсын.', 60 * 5, true, '/messages/c-2'),
-    n('n-8', DEMO_TEACHER_ID, 'homework', 'Жаңа жұмыс тапсырылды', 'Аружан Серікова «Сақтар туралы эссе» жұмысын жіберді.', 60 * 3, false, '/teacher/homework/hw-2'),
+    n('n-7', DEMO_STUDENT_ID, 'announcement', 'Топ хабарландыруы', 'Сынақ тест тапсырмаған оқушылар жексенбіге дейін тапсырсын.', 60 * 5, true, '/messages/c-2'),
+    n('n-8', DEMO_TEACHER_ID, 'homework', 'Жаңа жұмыс тапсырылды', 'Аружан Серікова «Демо тапсырма 2» жұмысын жіберді.', 60 * 3, false, '/teacher/homework/hw-2'),
     n('n-9', DEMO_TEACHER_ID, 'message', 'Жаңа хабарлама', 'Айбек Омаров: үй жұмысының мерзімі туралы сұрақ.', 90, false, '/messages/c-3'),
     n('n-10', 'u-admin', 'announcement', 'Демо орта', 'Бұл прототип: барлық деректер құрылғыда жергілікті сақталады.', 60 * 24, false, '/admin/settings'),
   ];
