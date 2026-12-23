@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Download, FileText, Lock } from 'lucide-react-native';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
+import React, { startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { openLesson } from '@/components/course/CourseBits';
 import { GlassButton, GlassIconButton, GlassSegmentedControl } from '@/components/glass';
 import { LessonTestPanel, SlidesView, SummaryView, TheoryView } from '@/components/lesson/LessonSections';
@@ -21,6 +21,9 @@ import { useContent, useCurrentUserId, useLearning, useSession, useSettings, use
 import { toast } from '@/store/ui';
 import { spacing } from '@/theme/tokens';
 
+/** Wait for the page's own opening animation before building the hidden sections. */
+const PREPARE_MS = 600;
+
 type Section = 'video' | 'theory' | 'summary' | 'slides' | 'test';
 
 export default function LessonScreen() {
@@ -34,10 +37,19 @@ export default function LessonScreen() {
   const progress = useLearning((s) => s.progress[userId]?.[id]);
   const bookmarked = useLearning((s) => s.bookmarks.some((b) => b.userId === userId && b.kind === 'lesson' && b.refId === id));
   const downloaded = useLearning((s) => s.downloads.some((d) => d.userId === userId && d.kind === 'lesson' && d.refId === id));
-  const { ensureProgress, markSection, setVideoPosition, addStudyTime, toggleBookmark } = useLearning.getState();
+  const { ensureProgress, setVideoPosition, addStudyTime, toggleBookmark } = useLearning.getState();
   const attempts = useUserAttempts(userId).filter((a) => a.testId === lesson?.testId);
   const summary = useStudentSummary(userId, now);
   const [tab, setTab] = useState<Section>(section ?? 'video');
+  // The capsule moves at once; the section's content follows as soon as it is ready. On opening, the
+  // page slides in first (null) and its content is built right after, so the slide does not wait.
+  const shown = useDeferredValue<Section | null>(tab, null);
+  // Reading sections are built once in the background, so switching to them only has to show them.
+  const [prepared, setPrepared] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => startTransition(() => setPrepared(true)), PREPARE_MS);
+    return () => clearTimeout(t);
+  }, []);
   const opened = useRef(0);
 
   const access = summary.access[id];
@@ -66,6 +78,19 @@ export default function LessonScreen() {
     ],
     [progress],
   );
+
+  const mark = useCallback(
+    (s: 'videoWatched' | 'theoryRead' | 'summaryRead' | 'slidesViewed') => {
+      if (!isStudent) return;
+      const { progress: all, markSection } = useLearning.getState();
+      if (!all[userId]?.[id]?.[s]) haptic.success();
+      markSection(userId, id, s);
+    },
+    [isStudent, userId, id],
+  );
+  const onTheoryRead = useCallback(() => mark('theoryRead'), [mark]);
+  const onSummaryRead = useCallback(() => mark('summaryRead'), [mark]);
+  const onSlidesViewed = useCallback(() => mark('slidesViewed'), [mark]);
 
   if (!lesson) {
     return (
@@ -99,12 +124,6 @@ export default function LessonScreen() {
     );
   }
 
-  const mark = (s: 'videoWatched' | 'theoryRead' | 'summaryRead' | 'slidesViewed') => {
-    if (!isStudent) return;
-    if (!progress?.[s]) haptic.success();
-    markSection(userId, lesson.id, s);
-  };
-
   const download = async () => {
     await saveOffline({ userId, kind: 'lesson', refId: lesson.id, title: lesson.title, payload: { lesson, module } });
     toast('Сабақ офлайн режимге сақталды', 'success');
@@ -118,6 +137,7 @@ export default function LessonScreen() {
     <Screen
       title={lesson.title}
       largeTitle={false}
+      scrollKey={shown ?? tab}
       headerRight={
         <>
           <GlassIconButton icon={Download} label={downloaded ? 'Офлайн сақталған' : 'Офлайн сақтау'} active={downloaded} onPress={download} />
@@ -140,7 +160,7 @@ export default function LessonScreen() {
 
       <GlassSegmentedControl segments={segments} value={tab} onChange={setTab} scrollable accessibilityLabel="Сабақ бөлімдері" style={{ marginBottom: spacing.xl }} />
 
-      {tab === 'video' ? (
+      {shown === 'video' ? (
         <LessonVideo
           startAt={progress?.videoPositionSec ?? 0}
           durationLabel={lesson.video.durationLabel}
@@ -148,13 +168,23 @@ export default function LessonScreen() {
           onProgress={(sec) => isStudent && setVideoPosition(userId, lesson.id, sec)}
           onWatched={() => mark('videoWatched')}
         />
-      ) : tab === 'theory' ? (
-        <TheoryView lesson={lesson} read={!!progress?.theoryRead} onRead={() => mark('theoryRead')} />
-      ) : tab === 'summary' ? (
-        <SummaryView lesson={lesson} read={!!progress?.summaryRead} onRead={() => mark('summaryRead')} />
-      ) : tab === 'slides' ? (
-        <SlidesView lesson={lesson} onFinished={() => mark('slidesViewed')} />
-      ) : (
+      ) : null}
+      {shown === 'theory' || prepared ? (
+        <View style={shown === 'theory' ? null : styles.hidden}>
+          <TheoryView lesson={lesson} read={!!progress?.theoryRead} onRead={onTheoryRead} />
+        </View>
+      ) : null}
+      {shown === 'summary' || prepared ? (
+        <View style={shown === 'summary' ? null : styles.hidden}>
+          <SummaryView lesson={lesson} read={!!progress?.summaryRead} onRead={onSummaryRead} />
+        </View>
+      ) : null}
+      {shown === 'slides' || prepared ? (
+        <View style={shown === 'slides' ? null : styles.hidden}>
+          <SlidesView lesson={lesson} onFinished={onSlidesViewed} />
+        </View>
+      ) : null}
+      {shown === 'test' ? (
         <LessonTestPanel
           lesson={lesson}
           progress={progress}
@@ -164,9 +194,9 @@ export default function LessonScreen() {
           nextLessonId={next && summary.access[next.id]?.status !== 'locked' ? next.id : undefined}
           now={now}
         />
-      )}
+      ) : null}
 
-      {tab !== 'test' ? (
+      {shown && shown !== 'test' ? (
         <GlassButton
           title="Келесі бөлім"
           iconRight={ChevronRight}
@@ -175,7 +205,11 @@ export default function LessonScreen() {
           onPress={() => setTab(segments[Math.min(segments.length - 1, segments.findIndex((s) => s.key === tab) + 1)].key)}
         />
       ) : null}
-      {tab === 'theory' || tab === 'summary' ? <GlassButton title="PDF жүктеу" icon={FileText} variant="ghost" onPress={pdf} style={{ alignSelf: 'center', marginTop: spacing.sm }} /> : null}
+      {shown === 'theory' || shown === 'summary' ? <GlassButton title="PDF жүктеу" icon={FileText} variant="ghost" onPress={pdf} style={{ alignSelf: 'center', marginTop: spacing.sm }} /> : null}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  hidden: { display: 'none' },
+});

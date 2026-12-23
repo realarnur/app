@@ -3,8 +3,8 @@
  * centred max-width content column and bottom spacing for the floating tab bar (drawn once by
  * `GlobalTabBar` above every page).
  */
-import React, { isValidElement, useEffect, useState } from 'react';
-import { RefreshControl, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import React, { isValidElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Platform, RefreshControl, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReduceMotion } from '@/theme/a11y';
@@ -40,6 +40,8 @@ export interface ScreenProps {
   contentStyle?: StyleProp<ViewStyle>;
   /** Sticky bottom area (action bars). */
   footer?: React.ReactNode;
+  /** When this value changes (another section of the same page), the page returns to its top. */
+  scrollKey?: string;
   onRefresh?: () => void;
   refreshing?: boolean;
   children?: React.ReactNode;
@@ -61,6 +63,7 @@ export function Screen({
   width = 'reading',
   contentStyle,
   footer,
+  scrollKey,
   onRefresh,
   refreshing,
   children,
@@ -72,16 +75,26 @@ export function Screen({
   const onScroll = useAnimatedScrollHandler((e) => {
     scrollY.value = e.contentOffset.y;
   });
+  const scrollRef = useRef<Animated.ScrollView>(null);
+  const lastKey = useRef(scrollKey);
+  useLayoutEffect(() => {
+    if (lastKey.current === scrollKey) return;
+    lastKey.current = scrollKey;
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [scrollKey]);
   const showLarge = largeTitle ?? !!title;
   const reduceMotion = useReduceMotion();
   // The first time a page opens its blocks rise in one after another; anything that appears later
   // (a new card, the next question) just fades in.
+  // On the web the page itself already fades and slides in; moving every block as well, and then
+  // re-rendering the page to stop it, made opening a page stutter on phones.
+  const animate = scroll && !reduceMotion && Platform.OS !== 'web';
   const [settled, setSettled] = useState(false);
   useEffect(() => {
+    if (Platform.OS === 'web') return;
     const t = setTimeout(() => setSettled(true), 800);
     return () => clearTimeout(t);
   }, []);
-  const animate = scroll && !reduceMotion;
   const offset = showLarge && title ? 1 : 0;
   const blocks = animate
     ? React.Children.toArray(children).map((child, i) => (
@@ -120,6 +133,7 @@ export function Screen({
       <AmbientBackground />
       {scroll ? (
         <Animated.ScrollView
+          ref={scrollRef}
           onScroll={onScroll}
           scrollEventThrottle={16}
           contentContainerStyle={{ paddingTop: top, paddingBottom: bottom }}

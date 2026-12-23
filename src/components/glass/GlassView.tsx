@@ -5,7 +5,9 @@
  *  • iOS 26+ with the Liquid Glass API → native `GlassView` from expo-glass-effect.
  *  • older iOS → expo-blur `BlurView` (system chrome material) + tint, highlight and edge.
  *  • web → CSS `backdrop-filter` (blur, plus saturate in a light scheme) + tint, highlight and edge;
- *          solid fallback when the browser does not support backdrop-filter.
+ *          only on floating chrome and panels, where something passes underneath. Touch browsers get
+ *          the Android approximation instead: blurring on every frame makes phones stutter.
+ *          Solid fallback when the browser does not support backdrop-filter.
  *  • Android → layered translucent approximation (no real-time blur, for performance).
  *  • Reduce Transparency (system or in-app) → opaque solid surface everywhere.
  */
@@ -38,6 +40,12 @@ function detectNativeGlass(): boolean {
   }
 }
 
+/** Phones and tablets, where a live backdrop blur costs frames while pages scroll and slide. */
+function detectTouchBrowser(): boolean {
+  return Platform.OS === 'web' && typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+}
+
+const TOUCH_BROWSER = detectTouchBrowser();
 const NATIVE_GLASS = detectNativeGlass();
 const BACKDROP = detectBackdropSupport();
 
@@ -45,6 +53,7 @@ const BACKDROP = detectBackdropSupport();
 export function platformGlassMode(reduceTransparency = false): GlassMode {
   if (reduceTransparency) return 'solid';
   if (Platform.OS === 'ios') return NATIVE_GLASS ? 'native' : 'blur';
+  if (TOUCH_BROWSER) return 'layered';
   if (Platform.OS === 'web') return BACKDROP ? 'backdrop' : 'solid';
   return 'layered';
 }
@@ -103,7 +112,7 @@ export function GlassView({
     );
   } else if (mode === 'backdrop') {
     // Extra saturation turns dark blue surfaces neon at the capsule corners, so only a light scheme gets it.
-    const filter = `blur(${spec.blur}px)${scheme === 'light' ? ' saturate(170%)' : ''}`;
+    const filter = material === 'control' || material === 'accent' ? 'none' : `blur(${spec.blur}px)${scheme === 'light' ? ' saturate(170%)' : ''}`;
     layers.push(
       <View
         key="backdrop"
@@ -116,7 +125,7 @@ export function GlassView({
       />,
     );
   } else if (mode === 'layered') {
-    // Android: denser tint + gradient sheen simulates depth without a blur pass.
+    // Android and touch browsers: denser tint + gradient sheen simulates depth without a blur pass.
     layers.push(
       <View key="base" style={[StyleSheet.absoluteFill, { backgroundColor: spec.layered }]} />,
     );

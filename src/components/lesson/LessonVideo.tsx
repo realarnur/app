@@ -38,7 +38,7 @@ export function LessonVideo({ startAt, durationLabel, watched, onProgress, onWat
   const { isPlaying } = useEvent(player, 'playingChange', { isPlaying: player.playing });
   const time = useEvent(player, 'timeUpdate', { currentTime: 0, currentLiveTimestamp: null, currentOffsetFromLive: null, bufferedPosition: 0 });
   const [rate, setRate] = useState(1);
-  const lastSaved = useRef(0);
+  const lastSaved = useRef(startAt);
   const restored = useRef(false);
 
   const current = time?.currentTime ?? 0;
@@ -62,10 +62,19 @@ export function LessonVideo({ startAt, durationLabel, watched, onProgress, onWat
 
   useEventListener(player, 'playToEnd', () => {
     onProgress(0);
+    lastSaved.current = player.currentTime;
     if (!watched) onWatched();
   });
 
-  useEffect(() => () => onProgress(player.currentTime ?? 0), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Leaving the section saves the position, but only if it moved: saving updates every open page,
+  // and a clip that has not loaded yet reports 0, which would erase the saved position.
+  useEffect(
+    () => () => {
+      const at = player.currentTime ?? 0;
+      if (at > 0 && Math.abs(at - lastSaved.current) >= 1) onProgress(at);
+    },
+    [], // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   return (
     <View>

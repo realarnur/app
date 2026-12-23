@@ -1,5 +1,5 @@
 /**
- * Page backdrop: a flat near-black fill. Kept as a component so every page (and the transitions
+ * Page backdrop: a flat fill. Kept as a component so every page (and the transitions
  * between them) share one background; nothing decorative competes with the content.
  */
 import React from 'react';

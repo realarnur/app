@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { ArrowRight, BookOpenCheck, CheckCircle2, ChevronLeft, ChevronRight, Lightbulb, Minus, Plus, Star, Trophy } from 'lucide-react-native';
-import React, { useState } from 'react';
+import React, { memo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { relativeTime } from '@/domain/time';
@@ -58,12 +58,12 @@ export function PersonChips({ persons }: { persons: HistoricalPerson[] }) {
 
 // ───────────────────────────── Theory ─────────────────────────────
 
-export function TheoryView({ lesson, read, onRead }: { lesson: Lesson; read: boolean; onRead: () => void }) {
+export const TheoryView = memo(function TheoryView({ lesson, read, onRead }: { lesson: Lesson; read: boolean; onRead: () => void }) {
   const persons = useContent((s) => s.persons).filter((p) => lesson.personIds.includes(p.id));
   const [scale, setScale] = useState(1);
   const reading = { fontSize: 17 * scale, lineHeight: 28 * scale };
   return (
-    <Animated.View entering={FadeIn.duration(220)}>
+    <View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md }}>
         <Text variant="caption" tone="secondary" style={{ flex: 1 }}>
           Мәтін өлшемі
@@ -146,16 +146,16 @@ export function TheoryView({ lesson, read, onRead }: { lesson: Lesson; read: boo
         onPress={onRead}
         disabled={read}
       />
-    </Animated.View>
+    </View>
   );
-}
+});
 
 // ───────────────────────────── Summary ─────────────────────────────
 
-export function SummaryView({ lesson, read, onRead }: { lesson: Lesson; read: boolean; onRead: () => void }) {
+export const SummaryView = memo(function SummaryView({ lesson, read, onRead }: { lesson: Lesson; read: boolean; onRead: () => void }) {
   const s = lesson.summary;
   return (
-    <Animated.View entering={FadeIn.duration(220)}>
+    <View>
       <GlassCard variant="solid">
         <Text variant="micro" tone="accentStrong">
           НЕГІЗГІ ТҮЙІНДЕР
@@ -235,13 +235,13 @@ export function SummaryView({ lesson, read, onRead }: { lesson: Lesson; read: bo
         onPress={onRead}
         disabled={read}
       />
-    </Animated.View>
+    </View>
   );
-}
+});
 
 // ───────────────────────────── Slides ─────────────────────────────
 
-export function SlidesView({ lesson, onFinished }: { lesson: Lesson; onFinished: () => void }) {
+export const SlidesView = memo(function SlidesView({ lesson, onFinished }: { lesson: Lesson; onFinished: () => void }) {
   const [i, setI] = useState(0);
   const slide = lesson.slides[i];
   if (!slide) return <Notice text="Бұл сабақта презентация жоқ." />;
@@ -251,8 +251,8 @@ export function SlidesView({ lesson, onFinished }: { lesson: Lesson; onFinished:
     if (next === lesson.slides.length - 1) onFinished();
   };
   return (
-    <Animated.View entering={FadeIn.duration(220)}>
-      <Animated.View key={slide.id} entering={FadeIn.duration(260)}>
+    <View>
+      <Animated.View key={slide.id} entering={i ? FadeIn.duration(160) : undefined}>
         <GlassCard variant="accent" padding={spacing.xxl} style={{ minHeight: 300 }}>
           <Text variant="micro" tone="secondary">
             СЛАЙД {i + 1} / {lesson.slides.length}
@@ -290,9 +290,9 @@ export function SlidesView({ lesson, onFinished }: { lesson: Lesson; onFinished:
         </View>
         <GlassIconButton icon={ChevronRight} label="Келесі слайд" onPress={() => go(i + 1)} disabled={i === lesson.slides.length - 1} testID="slide-next" />
       </View>
-    </Animated.View>
+    </View>
   );
-}
+});
 
 // ───────────────────────────── Mandatory test ─────────────────────────────
 
@@ -316,7 +316,7 @@ export function LessonTestPanel({
   const test = useContent((s) => s.tests[lesson.testId]);
   const passed = !!progress?.testPassed;
   return (
-    <Animated.View entering={FadeIn.duration(220)}>
+    <View>
       <GlassCard variant={passed ? 'glass' : 'accent'} padding={spacing.xl}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
           <ProgressRing value={(progress?.bestScore ?? 0) / 100} size={84} stroke={8} label={progress?.bestScore != null ? `${progress.bestScore}%` : '—'} sublabel="үздік" color={passed ? colors.success : undefined} />
@@ -360,7 +360,7 @@ export function LessonTestPanel({
           </GlassCard>
         </>
       ) : null}
-    </Animated.View>
+    </View>
   );
 }
 

@@ -51,7 +51,8 @@ export default function RootLayout() {
   if (!hydrated) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
+    // Clipped, so a page sliding in from the side never makes a mobile browser zoom out to fit it.
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg, overflow: 'hidden' }}>
       <ThemeProvider value={theme}>
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <AppStack transitions={TRANSITIONS}>

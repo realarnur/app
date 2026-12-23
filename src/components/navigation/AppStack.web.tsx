@@ -65,6 +65,14 @@ function optionsFor(kind: StackTransition, reduce: boolean): StackNavigationOpti
   };
 }
 
+/**
+ * `flex` + `overflow` pin every card to the window. Without them, when the stack fills the browser
+ * window (always the case on a phone) React Navigation only gives the card `min-height: 100%` and
+ * expects the document to scroll. Ours doesn't (`body { overflow: hidden }`), so a long page would
+ * grow past the screen and its ScrollView would have nothing to scroll.
+ */
+const CARD = { backgroundColor: 'transparent', flex: 1, overflow: 'hidden' } as const;
+
 type Props = {
   /** Transition for routes not listed in `transitions`. */
   initial?: StackTransition;
@@ -78,7 +86,7 @@ export function AppStack({ initial = 'push', transitions, children }: Props) {
     <Stack
       screenOptions={({ route }) => ({
         headerShown: false,
-        cardStyle: { backgroundColor: 'transparent' },
+        cardStyle: CARD,
         ...optionsFor(transitions?.[route.name] ?? initial, reduce),
       })}
     >
