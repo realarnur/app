@@ -6,25 +6,8 @@ import React from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Polygon, Rect, Stop } from 'react-native-svg';
 import type { CoverTheme } from '@/types/models';
+import { colors, coverColors } from '@/theme/tokens';
 
-const palette: Record<CoverTheme, [string, string, string]> = {
-  stone: ['#3B3226', '#1A1714', '#C4A574'],
-  bronze: ['#4A3020', '#1C1410', '#D49A6A'],
-  saka: ['#4D3A12', '#18130A', '#E8C76A'],
-  turkic: ['#123548', '#0B141C', '#7DD3FC'],
-  silk: ['#3E2A4E', '#140F1C', '#E9B8F5'],
-  mongol: ['#3A2430', '#150E12', '#F0A6B8'],
-  khanate: ['#2A3342', '#0D1016', '#E9E5F6'],
-  jungar: ['#2F3446', '#0F1118', '#A5B4FC'],
-  empire: ['#462424', '#160C0C', '#FCA5A5'],
-  uprising: ['#4A2A14', '#170D06', '#FDBA74'],
-  xx: ['#2B3A3A', '#0D1414', '#99F6E4'],
-  alash: ['#1F3A5C', '#0B1220', '#93C5FD'],
-  soviet: ['#4A1F1F', '#160A0A', '#F87171'],
-  war: ['#3D2A1A', '#140E08', '#FBBF24'],
-  postwar: ['#25304A', '#0C0F18', '#A5B4FC'],
-  independence: ['#14435A', '#081820', '#67E8F9'],
-};
 
 function Motif({ theme, c }: { theme: CoverTheme; c: string }) {
   const s = { stroke: c, strokeWidth: 2.2, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -167,7 +150,7 @@ function Motif({ theme, c }: { theme: CoverTheme; c: string }) {
 }
 
 export function ModuleCover({ theme, style, compact }: { theme: CoverTheme; style?: StyleProp<ViewStyle>; compact?: boolean }) {
-  const [a, b, c] = palette[theme] ?? palette.khanate;
+  const [a, b, c] = coverColors[theme] ?? coverColors.khanate;
   const id = `mc-${theme}`;
   return (
     <View style={[{ overflow: 'hidden' }, style]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -178,8 +161,8 @@ export function ModuleCover({ theme, style, compact }: { theme: CoverTheme; styl
             <Stop offset="1" stopColor={b} />
           </LinearGradient>
           <LinearGradient id={`${id}-glow`} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.14} />
-            <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity={0} />
+            <Stop offset="0" stopColor={colors.onSolid} stopOpacity={0.14} />
+            <Stop offset="0.5" stopColor={colors.onSolid} stopOpacity={0} />
           </LinearGradient>
         </Defs>
         <Rect x="0" y="0" width="300" height="140" fill={`url(#${id}-bg)`} />
@@ -191,4 +174,4 @@ export function ModuleCover({ theme, style, compact }: { theme: CoverTheme; styl
   );
 }
 
-export const coverAccent = (theme: CoverTheme) => (palette[theme] ?? palette.khanate)[2];
+export const coverAccent = (theme: CoverTheme) => (coverColors[theme] ?? coverColors.khanate)[2];

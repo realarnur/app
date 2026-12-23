@@ -1,4 +1,4 @@
-import { DarkTheme, ThemeProvider } from 'expo-router';
+import { DefaultTheme, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
@@ -27,8 +27,8 @@ const TRANSITIONS: TransitionMap = {
 };
 
 const theme = {
-  ...DarkTheme,
-  colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bgSecondary, primary: colors.accentLight, text: colors.text, border: colors.border },
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: colors.bg, card: colors.bgSecondary, primary: colors.accent, text: colors.text, border: colors.border },
 };
 
 export default function RootLayout() {
@@ -52,7 +52,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
       <ThemeProvider value={theme}>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <AppStack transitions={TRANSITIONS}>
           <AppStack.Screen name="index" />
           <AppStack.Screen name="onboarding" />
@@ -82,6 +82,7 @@ export default function RootLayout() {
             <AppStack.Screen name="mistakes" />
             <AppStack.Screen name="module/[id]" />
             <AppStack.Screen name="notifications" />
+            <AppStack.Screen name="profile" />
             <AppStack.Screen name="profile-edit" />
             <AppStack.Screen name="quiz/index" />
             <AppStack.Screen name="quiz/result/[id]" />

@@ -37,12 +37,12 @@ export function GlassIconButton({ icon: Icon, onPress, label, size = 42, active,
       pressedScale={0.92}
     >
       <GlassView material={active ? 'accent' : 'control'} radius={radius.pill} interactive style={[styles.btn, { width: size, height: size }]}>
-        <Icon size={Math.round(size * 0.45)} color={color ?? (active ? '#fff' : colors.text)} strokeWidth={2.2} />
+        <Icon size={Math.round(size * 0.45)} color={color ?? (active ? colors.accentStrong : colors.text)} strokeWidth={2.2} />
       </GlassView>
       {badge ? (
         <View style={styles.badge}>
           {typeof badge === 'number' ? (
-            <Text variant="micro" color="#fff" style={{ fontSize: 9, lineHeight: 12 }}>
+            <Text variant="micro" color={colors.onSolid} style={{ fontSize: 9, lineHeight: 12 }}>
               {badge > 9 ? '9+' : badge}
             </Text>
           ) : null}

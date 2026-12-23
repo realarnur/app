@@ -102,7 +102,7 @@ export default function HomeworkDetail() {
               <Text variant="hero" tone="success">
                 {sub.grade}/{hw.maxGrade}
               </Text>
-              <MessageSquareQuote size={28} color={colors.accentPale} />
+              <MessageSquareQuote size={28} color={colors.accentStrong} />
             </Row>
             {sub.feedback ? (
               <Text variant="body" style={{ marginTop: spacing.sm }}>

@@ -62,7 +62,7 @@ export default function Chat() {
                 ) : null}
                 <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '82%' }}>
                   {!mine && conv.kind === 'group' ? (
-                    <Text variant="micro" tone="accentPale" style={{ marginLeft: 12, marginBottom: 2 }}>
+                    <Text variant="micro" tone="accentStrong" style={{ marginLeft: 12, marginBottom: 2 }}>
                       {sender?.fullName}
                     </Text>
                   ) : null}

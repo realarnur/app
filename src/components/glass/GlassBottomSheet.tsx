@@ -8,7 +8,7 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-g
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReduceMotion } from '@/theme/a11y';
-import { colors, layout, motion, radius, spacing } from '@/theme/tokens';
+import { colors, ink, layout, motion, radius, spacing } from '@/theme/tokens';
 import { Text } from '../ui/Text';
 import { GlassView } from './GlassView';
 
@@ -124,5 +124,5 @@ const styles = StyleSheet.create({
   sheetHost: { position: 'absolute', bottom: 0, alignSelf: 'center' },
   sheet: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0, flexShrink: 1 },
   grabArea: { alignItems: 'center', paddingTop: spacing.sm, paddingBottom: spacing.xs },
-  grabber: { width: 40, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.28)' },
+  grabber: { width: 40, height: 5, borderRadius: 3, backgroundColor: ink(0.28) },
 });

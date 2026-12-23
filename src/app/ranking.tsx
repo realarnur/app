@@ -139,7 +139,7 @@ function FormulaRow({ title, weight, text }: { title: string; weight: number; te
   return (
     <Row gap={spacing.md}>
       <View style={{ width: 54, height: 40, borderRadius: radius.sm, backgroundColor: alpha('accent', 0.22), alignItems: 'center', justifyContent: 'center' }}>
-        <Text variant="callout" weight="700" tone="accentPale">
+        <Text variant="callout" weight="700" tone="accentStrong">
           {Math.round(weight * 100)}%
         </Text>
       </View>

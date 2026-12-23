@@ -53,8 +53,9 @@ describe('highlighted tab', () => {
     expect(activeTabIndex('student', '/home')).toBe(0);
     expect(activeTabIndex('student', '/lesson/abc')).toBe(1);
     expect(activeTabIndex('student', '/quiz/result/r1')).toBe(2);
-    expect(activeTabIndex('student', '/streak')).toBe(3);
-    expect(activeTabIndex('student', '/settings')).toBe(4);
+    expect(activeTabIndex('student', '/history')).toBe(3);
+    expect(activeTabIndex('student', '/settings')).toBe(0);
+    expect(activeTabIndex('student', '/profile')).toBe(0);
     expect(activeTabIndex('teacher', '/teacher')).toBe(0);
     expect(activeTabIndex('teacher', '/teacher/group/g1')).toBe(1);
     expect(activeTabIndex('teacher', '/teacher/settings-anything')).toBe(4);

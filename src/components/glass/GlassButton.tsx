@@ -2,11 +2,11 @@ import type { LucideIcon } from 'lucide-react-native';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { haptic } from '@/services/haptics';
-import { colors, radius, spacing, touch } from '@/theme/tokens';
+import { colors, ink, radius, spacing, touch } from '@/theme/tokens';
 import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
 
-export type GlassButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
+export type GlassButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success' | 'sun';
 export type GlassButtonSize = 'sm' | 'md' | 'lg';
 
 export interface GlassButtonProps {
@@ -41,7 +41,7 @@ export function GlassButton({
   testID,
 }: GlassButtonProps) {
   const h = heights[size];
-  const fg = variant === 'primary' ? colors.onAccent : variant === 'danger' || variant === 'success' ? '#FFFFFF' : variant === 'ghost' ? colors.accentPale : colors.text;
+  const fg = variant === 'primary' ? colors.onAccent : variant === 'sun' ? colors.onSun : variant === 'danger' || variant === 'success' ? colors.onSolid : variant === 'ghost' ? colors.accentStrong : colors.text;
   const iconSize = size === 'sm' ? 16 : 18;
   const content = (
     <View style={[styles.row, { height: h, paddingHorizontal: size === 'sm' ? spacing.md : spacing.xl }]}>
@@ -60,7 +60,7 @@ export function GlassButton({
   );
 
   let surface: React.ReactNode;
-  if (variant === 'primary' || variant === 'danger' || variant === 'success') {
+  if (variant === 'primary' || variant === 'danger' || variant === 'success' || variant === 'sun') {
     // Flat fill: no gradient, sheen or glow.
     const fill = FILL[variant];
     surface = <View style={[styles.pill, { borderRadius: radius.pill, backgroundColor: fill }]}>{content}</View>;
@@ -90,11 +90,11 @@ export function GlassButton({
   );
 }
 
-/** Flat fills: the light lilac primary carries dark text; danger and success are deep enough for white text (≥ 4.5:1). */
-const FILL = { primary: colors.accentFill, danger: '#C23B3B', success: '#0F7F5D' } as const;
+/** Flat fills: deep enough for white text (≥ 4.5:1), except sun gold, which carries dark text. */
+const FILL = { primary: colors.accentFill, danger: colors.errorFill, success: colors.successFill, sun: colors.sun } as const;
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   pill: { overflow: 'hidden' },
-  secondary: { backgroundColor: 'rgba(255,255,255,0.07)' },
+  secondary: { backgroundColor: ink(0.07) },
 });

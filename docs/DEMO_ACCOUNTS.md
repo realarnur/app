@@ -19,7 +19,7 @@ The seed also has 2 more teachers (Б тобы, Интенсив · кешкі �
 
 ## Demo control panel (`/demo`)
 
-Open it from Профиль → «Демо мәзірі», Баптаулар → «Демо басқару панелі», or the admin sidebar.
+Open it from Профиль → Баптаулар → «Демо басқару панелі», or the admin sidebar.
 
 - **Role switch:** instantly become the demo student, teacher or admin. The stack is reset, so Back never returns to the previous role.
 - **Time simulation:** −1 day, +1 hour, +1 day, +7 days, «back to real time», **jump to 5 minutes before the next live lesson** (opens the waiting room), and **jump to the next scheduled lesson release**. The simulated Almaty time is shown with the offset.

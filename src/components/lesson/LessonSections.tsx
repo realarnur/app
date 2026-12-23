@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { relativeTime } from '@/domain/time';
 import { useContent } from '@/store';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, ink, radius, soft, spacing } from '@/theme/tokens';
 import type { HistoricalPerson, KeyDate, Lesson, LessonProgress, TestAttempt } from '@/types/models';
 import { GlassButton } from '../glass/GlassButton';
 import { GlassCard } from '../glass/GlassCard';
@@ -22,7 +22,7 @@ function DateList({ dates }: { dates: KeyDate[] }) {
     <View style={{ gap: 2 }}>
       {dates.map((d, i) => (
         <View key={`${d.year}-${i}`} style={styles.dateRow}>
-          <Text variant="callout" weight="700" tone="accentPale" style={{ width: 110 }}>
+          <Text variant="callout" weight="700" tone="accentStrong" style={{ width: 110 }}>
             {d.year}
           </Text>
           <Text variant="callout" style={{ flex: 1 }}>
@@ -117,7 +117,7 @@ export function TheoryView({ lesson, read, onRead }: { lesson: Lesson; read: boo
               <View key={t.id}>
                 {i ? <Divider /> : null}
                 <View style={{ paddingVertical: spacing.sm }}>
-                  <Text variant="callout" weight="700" tone="accentPale">
+                  <Text variant="callout" weight="700" tone="accentStrong">
                     {t.term}
                   </Text>
                   <Text variant="callout" tone="secondary" style={{ marginTop: 2 }}>
@@ -157,7 +157,7 @@ export function SummaryView({ lesson, read, onRead }: { lesson: Lesson; read: bo
   return (
     <Animated.View entering={FadeIn.duration(220)}>
       <GlassCard variant="solid">
-        <Text variant="micro" tone="accentPale">
+        <Text variant="micro" tone="accentStrong">
           НЕГІЗГІ ТҮЙІНДЕР
         </Text>
         {s.essentials.map((e, i) => (
@@ -183,7 +183,7 @@ export function SummaryView({ lesson, read, onRead }: { lesson: Lesson; read: bo
           <GlassCard variant="solid">
             {s.events.map((e, i) => (
               <View key={i} style={styles.bullet}>
-                <Text variant="caption" tone="accentPale" weight="700" style={{ width: 18 }}>
+                <Text variant="caption" tone="accentStrong" weight="700" style={{ width: 18 }}>
                   {i + 1}
                 </Text>
                 <Text variant="callout" style={{ flex: 1 }}>
@@ -205,8 +205,8 @@ export function SummaryView({ lesson, read, onRead }: { lesson: Lesson; read: bo
                 </Text>
                 <Text variant="callout">{c.cause}</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginVertical: 6 }}>
-                  <ArrowRight size={14} color={colors.accentLight} />
-                  <Text variant="micro" tone="accentPale">
+                  <ArrowRight size={14} color={colors.accent} />
+                  <Text variant="micro" tone="accentStrong">
                     САЛДАР
                   </Text>
                 </View>
@@ -254,7 +254,7 @@ export function SlidesView({ lesson, onFinished }: { lesson: Lesson; onFinished:
     <Animated.View entering={FadeIn.duration(220)}>
       <Animated.View key={slide.id} entering={FadeIn.duration(260)}>
         <GlassCard variant="accent" padding={spacing.xxl} style={{ minHeight: 300 }}>
-          <Text variant="micro" color="rgba(255,255,255,0.75)">
+          <Text variant="micro" tone="secondary">
             СЛАЙД {i + 1} / {lesson.slides.length}
           </Text>
           <Text variant="title" style={{ marginTop: spacing.md }} accessibilityRole="header">
@@ -263,7 +263,7 @@ export function SlidesView({ lesson, onFinished }: { lesson: Lesson; onFinished:
           <View style={{ marginTop: spacing.lg, gap: spacing.md }}>
             {slide.bullets.map((b, k) => (
               <View key={k} style={styles.bullet}>
-                <View style={[styles.dot, { backgroundColor: '#fff' }]} />
+                <View style={[styles.dot, { backgroundColor: colors.accent }]} />
                 <Text variant="body" style={{ flex: 1 }}>
                   {b}
                 </Text>
@@ -284,7 +284,7 @@ export function SlidesView({ lesson, onFinished }: { lesson: Lesson; onFinished:
         <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
           {lesson.slides.map((s, k) => (
             <PressableScale key={s.id} onPress={() => go(k)} accessibilityLabel={`${k + 1}-слайд`} hitSlop={6}>
-              <View style={[styles.slideDot, k === i && { width: 22, backgroundColor: colors.accentLight }]} />
+              <View style={[styles.slideDot, k === i && { width: 22, backgroundColor: colors.accent }]} />
             </PressableScale>
           ))}
         </View>
@@ -372,23 +372,23 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     padding: spacing.md,
     borderRadius: radius.md,
-    backgroundColor: 'rgba(251,191,36,0.08)',
+    backgroundColor: soft.sun,
     borderWidth: 1,
-    borderColor: 'rgba(251,191,36,0.25)',
+    borderColor: colors.sun,
   },
   bullet: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start', marginTop: spacing.sm },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.accentLight, marginTop: 8 },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.accent, marginTop: 8 },
   personRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.sm,
     borderRadius: radius.md,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: ink(0.04),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: ink(0.08),
   },
-  slideAccent: { marginTop: spacing.xl, padding: spacing.md, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.14)' },
-  slideDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.22)' },
+  slideAccent: { marginTop: spacing.xl, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.card },
+  slideDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: ink(0.22) },
   attemptRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, paddingHorizontal: spacing.sm },
 });

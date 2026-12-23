@@ -53,7 +53,7 @@ export default function Downloads() {
     <Screen title="Жүктеулер">
       <GlassCard variant="glass">
         <Row gap={spacing.md}>
-          <HardDrive size={28} color={colors.accentPale} />
+          <HardDrive size={28} color={colors.accentStrong} />
           <View style={{ flex: 1 }}>
             <Text variant="h3">{formatBytes(total)}</Text>
             <Text variant="caption" tone="secondary">
@@ -86,7 +86,7 @@ export default function Downloads() {
                   title={d.title}
                   subtitle={`${META[d.kind].label} · ${formatBytes(d.sizeBytes)} · ${formatDateTime(d.savedAt)}`}
                   icon={META[d.kind].icon}
-                  iconColor={colors.accentPale}
+                  iconColor={colors.accentStrong}
                   onPress={() => open(d)}
                   right={<GlassIconButton icon={Trash2} label="Жою" size={34} onPress={() => remove(d)} />}
                 />

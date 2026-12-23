@@ -7,6 +7,7 @@ import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
+import { colors } from '@/theme/tokens';
 
 export const localNotificationsSupported = Platform.OS === 'ios' || Platform.OS === 'android';
 
@@ -22,7 +23,7 @@ function ensureHandler() {
       name: 'Еске салғыштар',
       // eslint-disable-next-line import/namespace -- exported via `export *`; the resolver misses it
       importance: Notifications.AndroidImportance.DEFAULT,
-      lightColor: '#B3A8D9',
+      lightColor: colors.accent,
     }).catch(() => undefined);
   }
 }

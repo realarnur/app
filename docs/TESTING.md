@@ -41,7 +41,7 @@ The QA scripts sign in through the real UI (onboarding → welcome → demo card
 | Teacher actions | 390×844 | create homework (and validation error), grade a submission, create a live lesson, build and save a test, announcement, new question, remove and re-add a group student, `/admin` blocked |
 | Admin actions | 1280×900 | create and delete a user (self-delete refused), edit a question (correct answer kept), create a matching question, delete a question, create and delete a lesson, create and delete a group, change the default pass mark, broadcast, demo reset restores content |
 | Phone sign-up | 390×844 | phone → demo code → profile → home; new student saved |
-| Bottom menu | 390×844 and 1280×900 | the menu shows on inner pages with the parent tab highlighted (lesson → Курс, settings → Профиль, streak → Талдау, teacher group → Топтар); a tab opens from a lesson, from settings, from a two-page-deep homework item and after a deep link (`/streak`, `/ranking`); a running test has no menu; teacher group → «Басты бет», teacher settings → «Кесте» |
+| Bottom menu | 390×844 and 1280×900 | the menu shows on inner pages with the parent tab highlighted (lesson → Курс, settings → Басты бет, history → Нәтиже, teacher group → Топтар); a tab opens from a lesson, from settings, from a two-page-deep homework item and after a deep link (`/streak`, `/ranking`); a running test has no menu; teacher group → «Басты бет», teacher settings → «Кесте» |
 | Auth and role gating | 390×844 | signed-out deep links `/history`, `/admin/users`, `/lesson/l01a` → onboarding/welcome; student → `/admin/users` redirected to `/home`; demo-panel role switch → `/teacher`, `/admin`; sign-out → `/welcome` |
 
 ### Problems the QA found and fixed
@@ -85,6 +85,9 @@ The QA scripts sign in through the real UI (onboarding → welcome → demo card
   - Saved data is not reset: stores saved at version 5 are kept and only the Graphite avatar colours are recoloured (seed version 6, checked in the browser by downgrading saved data and reloading: progress kept, avatars recoloured, still signed in). Older data is rebuilt as before.
   - The demo lesson video, PDF styles, certificate and `app.json` colours were updated. Found on the way: on the web, switched-on toggles had a teal thumb (react-native-web's default); it is now white.
   - Re-checked: tsc, lint, 44 jest tests, route sweeps (student 30 routes at 390 px, teacher 18 at 390 px, admin 15 at 1280 px), action flows (student 28, teacher 12, admin 20, bottom menu 17 + 7, registration) with 0 console errors.
+- «Көк пен күн» palette and simpler student screens (December 23, on request):
+  - Four tabs instead of five, one hero action per screen, profile cut from ten links to six (downloads, certificate and the demo panel are in Settings). Nothing was removed from storage: progress saved by the previous build opens unchanged (checked in the browser).
+  - Checked in the static web export: lesson, ҰБТ test with exit and resume, result, results tab, topic sheet, and the main student, teacher and admin pages. The light native materials on iOS and Android have not been checked on a device.
 - Lint fixes (React Compiler rules):
   - setState is no longer called synchronously inside effects.
   - Reanimated shared values use `get()`/`set()`.

@@ -1,12 +1,12 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, ClipboardCheck, Download, FileText, Lock, Presentation, ScrollText, Video } from 'lucide-react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Download, FileText, Lock } from 'lucide-react-native';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { openLesson } from '@/components/course/CourseBits';
 import { GlassButton, GlassIconButton, GlassSegmentedControl } from '@/components/glass';
 import { LessonTestPanel, SlidesView, SummaryView, TheoryView } from '@/components/lesson/LessonSections';
 import { LessonVideo } from '@/components/lesson/LessonVideo';
-import { Chip, EmptyState } from '@/components/ui/primitives';
+import { EmptyState } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { passingScoreFor } from '@/domain/unlocking';
@@ -58,11 +58,11 @@ export default function LessonScreen() {
 
   const segments = useMemo(
     () => [
-      { key: 'video' as const, label: 'Видеосабақ', icon: Video, done: progress?.videoWatched },
-      { key: 'theory' as const, label: 'Толық теория', icon: ScrollText, done: progress?.theoryRead },
-      { key: 'summary' as const, label: 'Қысқаша конспект', icon: FileText, done: progress?.summaryRead },
-      { key: 'slides' as const, label: 'Презентация', icon: Presentation, done: progress?.slidesViewed },
-      { key: 'test' as const, label: 'Міндетті тест', icon: ClipboardCheck, done: progress?.testPassed },
+      { key: 'video' as const, label: 'Видео', done: progress?.videoWatched },
+      { key: 'theory' as const, label: 'Теория', done: progress?.theoryRead },
+      { key: 'summary' as const, label: 'Конспект', done: progress?.summaryRead },
+      { key: 'slides' as const, label: 'Слайд', done: progress?.slidesViewed },
+      { key: 'test' as const, label: 'Тест', done: progress?.testPassed },
     ],
     [progress],
   );
@@ -131,16 +131,11 @@ export default function LessonScreen() {
         </>
       }
     >
-      <View style={{ flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap', marginBottom: spacing.sm }}>
-        {module ? <Chip label={`${module.order}-модуль`} tone="accent" size="sm" onPress={() => router.push(`/module/${module.id}`)} /> : null}
-        <Chip label={`${lesson.durationMin} мин`} tone="muted" size="sm" />
-        {!isStudent ? <Chip label="Алдын ала қарау" tone="warning" size="sm" /> : null}
-      </View>
       <Text variant="title" accessibilityRole="header">
         {lesson.title}
       </Text>
       <Text variant="caption" tone="secondary" style={{ marginTop: 4, marginBottom: spacing.lg }}>
-        {module?.title}
+        {[module && `${module.order}-модуль: ${module.title}`, `${lesson.durationMin} мин`, !isStudent && 'Алдын ала қарау'].filter(Boolean).join(' · ')}
       </Text>
 
       <GlassSegmentedControl segments={segments} value={tab} onChange={setTab} scrollable accessibilityLabel="Сабақ бөлімдері" style={{ marginBottom: spacing.xl }} />
@@ -172,27 +167,15 @@ export default function LessonScreen() {
       )}
 
       {tab !== 'test' ? (
-        <View style={{ flexDirection: 'row', gap: spacing.md, marginTop: spacing.xl }}>
-          <GlassButton title="PDF" icon={FileText} variant="secondary" onPress={pdf} style={{ flex: 1 }} full />
-          <GlassButton
-            title="Келесі бөлім"
-            iconRight={ChevronRight}
-            style={{ flex: 1 }}
-            full
-            onPress={() => setTab(segments[Math.min(segments.length - 1, segments.findIndex((s) => s.key === tab) + 1)].key)}
-          />
-        </View>
+        <GlassButton
+          title="Келесі бөлім"
+          iconRight={ChevronRight}
+          full
+          style={{ marginTop: spacing.xl }}
+          onPress={() => setTab(segments[Math.min(segments.length - 1, segments.findIndex((s) => s.key === tab) + 1)].key)}
+        />
       ) : null}
-
-      <View style={{ flexDirection: 'row', gap: spacing.md, marginTop: spacing.xxl }}>
-        {prev ? (
-          <GlassButton title="Алдыңғы сабақ" icon={ChevronLeft} variant="ghost" onPress={() => router.replace(`/lesson/${prev.id}`)} />
-        ) : (
-          <View />
-        )}
-        <View style={{ flex: 1 }} />
-        {next ? <GlassButton title="Келесі сабақ" iconRight={ChevronRight} variant="ghost" onPress={() => openLesson(next, summary.access[next.id])} /> : null}
-      </View>
+      {tab === 'theory' || tab === 'summary' ? <GlassButton title="PDF жүктеу" icon={FileText} variant="ghost" onPress={pdf} style={{ alignSelf: 'center', marginTop: spacing.sm }} /> : null}
     </Screen>
   );
 }

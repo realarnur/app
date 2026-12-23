@@ -44,11 +44,11 @@ export default function ModuleScreen() {
         <ModuleCover theme={module.cover} style={StyleSheet.absoluteFill} />
         <View style={styles.heroShade} />
         <View style={{ padding: spacing.lg }}>
-          <Chip label={`${module.order}-модуль`} tone="neutral" size="sm" />
-          <Text variant="title" style={{ marginTop: spacing.sm }}>
+          <Chip label={`${module.order}-модуль`} tone="accent" size="sm" />
+          <Text variant="title" color={colors.onHero} style={{ marginTop: spacing.sm }}>
             {module.title}
           </Text>
-          <Text variant="caption" tone="secondary">
+          <Text variant="caption" color={colors.onHeroMuted}>
             {module.period}
           </Text>
         </View>
@@ -64,20 +64,20 @@ export default function ModuleScreen() {
       </View>
 
       <SectionHeader title="Сабақтар" />
-      <View style={{ gap: spacing.sm }}>
+      <GlassCard padding={spacing.sm}>
         {module.lessonIds.map((lid, i) => {
           const l = lessons[lid];
           if (!l || !l.published) return null;
           return <LessonRow key={lid} lesson={l} access={summary.access[lid]} progress={progress[lid]} index={i + 1} />;
         })}
-      </View>
+      </GlassCard>
 
       {exam ? (
         <>
           <SectionHeader title="Модульдік емтихан" />
           <GlassCard variant={examUnlocked ? 'accent' : 'translucent'}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-              <Award size={26} color={examUnlocked ? '#fff' : colors.textMuted} />
+              <Award size={26} color={examUnlocked ? colors.accentStrong : colors.textMuted} />
               <View style={{ flex: 1 }}>
                 <Text variant="callout" weight="700">
                   {exam.title}
@@ -104,5 +104,5 @@ export default function ModuleScreen() {
 
 const styles = StyleSheet.create({
   hero: { height: 190, borderRadius: radius.xl, overflow: 'hidden', justifyContent: 'flex-end', borderWidth: 1, borderColor: colors.glassBorder },
-  heroShade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(11,10,16,0.35)' },
+  heroShade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.coverShade },
 });

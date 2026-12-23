@@ -10,7 +10,7 @@ import { addDays, dayKey, dayKeyToDate, MONTHS_SHORT_KK, startOfWeek, toAlmaty, 
 import { useNow } from '@/hooks/useNow';
 import { useActivity, useStudentSummary } from '@/hooks/useStudent';
 import { useCurrentUserId, useSettings } from '@/store';
-import { alpha, colors, radius, spacing } from '@/theme/tokens';
+import { alpha, colors, ink, radius, soft, spacing } from '@/theme/tokens';
 
 const MILESTONES = [3, 7, 14, 30, 60, 100];
 
@@ -35,8 +35,8 @@ export default function StreakScreen() {
     <Screen title="Оқу сериясы">
       <GlassCard variant="accent">
         <Row gap={spacing.lg}>
-          <View style={{ width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(251,191,36,0.15)' }}>
-            <Flame size={44} color={doneToday ? colors.warning : colors.textMuted} fill={doneToday ? colors.warning + '55' : 'transparent'} />
+          <View style={{ width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: soft.coral }}>
+            <Flame size={44} color={doneToday ? colors.flame : colors.textMuted} fill={doneToday ? colors.flame + '55' : 'transparent'} />
           </View>
           <View style={{ flex: 1 }}>
             <Text variant="hero">{summary.streak} күн</Text>
@@ -91,9 +91,9 @@ export default function StreakScreen() {
                     borderRadius: radius.xs,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    backgroundColor: future ? 'transparent' : on ? (strong ? colors.accent : alpha('accent', 0.38)) : 'rgba(255,255,255,0.04)',
+                    backgroundColor: future ? 'transparent' : on ? (strong ? colors.accent : alpha('accent', 0.38)) : ink(0.04),
                     borderWidth: d === today ? 1.5 : 0,
-                    borderColor: colors.accentPale,
+                    borderColor: colors.accentStrong,
                   }}
                 >
                   <Text variant="micro" tone={future ? 'muted' : on ? 'primary' : 'secondary'} color={on && strong && !future ? colors.onAccent : undefined} align="center">

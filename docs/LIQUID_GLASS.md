@@ -1,6 +1,6 @@
 # Liquid Glass design system
 
-TARIH 360 follows the visual language of Apple's iOS 26 Liquid Glass: translucent, light-bending controls that float above content. It is applied to a **Dusk Lilac, dark-only** palette: violet-tinted near-black surfaces and one muted lilac accent, after WGSN's *Future Dusk* (chosen by the owner on 2026-12-10 from eight rendered trend palettes; it replaces Graphite, which had replaced the original violet).
+TARIH 360 follows the visual language of Apple's iOS 26 Liquid Glass: translucent, light-bending controls that float above content. It is applied to a **light-only** palette, «Көк пен күн» (2026-12-23, replaces Dusk Lilac): white surfaces on a cool pale base, deep turquoise as the main colour, sun gold for the one thing to do next, coral and green only for meaning.
 
 This is an *interpretation* of that language. It does not copy Apple assets, and on platforms without native glass it degrades gracefully.
 
@@ -11,40 +11,29 @@ Source of truth: `src/theme/tokens.ts`, `src/components/glass/*`, `src/theme/a11
 ### Colour
 | Token | Value | Use |
 |---|---|---|
-| `bg` | `#0B0A10` | App background |
-| `bgSecondary` | `#121019` | Secondary background, navigation chrome |
-| `surface` | `#181621` | Grouped surfaces |
-| `card` | `#1E1B29` | Solid cards |
-| `elevated` | `#252131` | Raised solid surfaces |
-| `accent` | `#B3A8D9` | Primary accent: active tab capsule, focus |
-| `accentLight` | `#CEC6EA` | Icons, links, chart marks |
-| `accentPale` | `#E9E5F6` | Accent text on tinted chips |
-| `accentDeep` | `#6B5FA0` | Deep accent; solid fallback behind white text |
-| `accentFill` / `onAccent` | `#B3A8D9` / `#1C1730` | Primary button and FAB fill, and the dark text and icons on it (also on chat bubbles, the picked answer letter, the selected schedule day) |
-| `text` / `textSecondary` / `textMuted` | `#F5F5F7` / `#A1A1AA` / `#8C899C` | Text hierarchy |
-| `border` | `#363145` | Hairlines on solid surfaces |
-| `glassBorder` | `rgba(255,255,255,0.12)` | Luminous glass edge |
-| `glassSurface` | `rgba(255,255,255,0.06)` | Glass fill |
-| `glassHighlight` | `rgba(255,255,255,0.18)` | Specular top highlight |
-| `success` / `error` / `warning` | `#34D399` / `#F87171` / `#FBBF24` | Status (always paired with an icon and a label, never colour alone) |
+| `bg` / `bgSecondary` | `#F3F7F8` / `#E8F0F2` | Page background, map background |
+| `surface` / `card` / `elevated` | `#FFFFFF` | Cards, fields, charts |
+| `accent`, `accentFill` / `onAccent` | `#0B7285` / `#FFFFFF` | Links, icons, chart marks; solid buttons with white text |
+| `accentStrong` | `#084C59` | Text and icons on pale turquoise |
+| `hero` / `onHero` / `onHeroMuted` | `#0A4F5D` / `#FFFFFF` / `#BFE0E5` | `HeroCard`: at most one per screen |
+| `sun` / `onSun` | `#FFC145` / `#3A2600` | The button on a hero panel, always with dark text |
+| `text` / `textSecondary` / `textMuted` | `#12262B` / `#475E65` / `#5C7077` | Text hierarchy |
+| `success` / `error` / `warning` | `#0B7A4B` / `#C2362B` / `#8F5600` | Status (always paired with an icon or a label) |
+| `soft.*` | pale tints | Fill behind text or an icon of the matching strong colour (`Chip`, `IconTile`) |
+| `ink(opacity)` | translucent dark | Hairlines, tracks, quiet fills |
 
-### Glass materials (`glass` in tokens)
-| Material | Tint | Fallback (opaque) | Blur | Used for |
-|---|---|---|---|---|
-| `chrome` | `rgba(30,27,41,0.52)` | `rgba(24,22,33,0.94)` | 28 | Tab bar, headers, toolbars |
-| `control` | `rgba(255,255,255,0.07)` | `rgba(37,33,49,0.96)` | 20 | Buttons, segmented controls, search |
-| `panel` | `rgba(24,22,33,0.74)` | `rgba(24,22,33,0.98)` | 36 | Sheets, modals |
-| `accent` | `alpha('accent', 0.34)` | `alpha('accentFallback', 0.96)` | 22 | Active capsule, primary FAB |
+### Glass materials
+See `glass` in tokens: `chrome` (tab bar, headers), `control` (segmented controls, search), `panel` (sheets, dialogs) and `accent` (pale turquoise with dark text: active capsule, highlights). Each has a tint, an opaque fallback and an Android layer.
 
-Translucent accent tints are never written as raw `rgba(...)` in screens: use `alpha('accent' | 'accentLight' | 'accentPale' | 'accentFallback', opacity)` from `theme/tokens`. To change the accent, edit the hex values, `accentFill` / `onAccent` and `accentRgb` in `tokens.ts`; screens and components read every theme colour from there. Outside the app code the palette also appears in `app.json` (splash, web theme colour, notification colour), the PDF styles in `services/pdf.ts` and the demo lesson video.
+Every colour of the app is defined in `tokens.ts`, including module covers, period and person colours, avatars and the PDF styles; components never contain raw hex or `rgba(...)`. Outside it the palette only appears in `app.json`, and the demo users' saved avatar colours in `src/data` (old lilac ones are shown in the new palette by `avatarTint`, without touching stored data).
 
-Contrast (WCAG): `accentLight` on `bg` 12.1:1, `accentPale` on `card` 13.7:1, `textMuted` on `card` 5.0:1 and on `elevated` 4.6:1, `onAccent` on the primary fill 7.8:1, white on the tab capsule 8.3:1 and on its solid fallback 5.6:1, white on the danger `#C23B3B` and success `#0F7F5D` fills 5.3:1 and 5.0:1.
+Contrast (WCAG): `textMuted` on `bg` 4.8:1, `accent` on `bg` 5.2:1, white on `accent` 5.6:1, `onSun` on `sun` 8.9:1, `onHeroMuted` on `hero` 6.6:1, `accentStrong` / `success` / `error` / `warning` on their soft tints 8.1 / 4.7 / 4.5 / 5.3:1.
 
 ### Minimal style
-- Pages sit on a **flat** near-black backdrop (`AmbientBackground` no longer draws light pools).
-- Surfaces are flat: no specular sheen (`GlassView` `highlight` defaults to `false`), no top gradient on cards, hairline edges at 8 % white.
-- Buttons and the floating action button are **flat fills** (no gradient, glow or edge): the primary one is light lilac with dark text. Secondary buttons are a 7 % white pill.
-- List rows show a bare 20 pt line icon (no tinted tile); stat tiles show the number with a small icon beside the label; section headers are muted semibold labels; notices are a faint panel with the colour only on warnings, errors and successes; chips have no border; progress bars and rings are a single flat colour.
+- Pages sit on a **flat** pale backdrop (`AmbientBackground` no longer draws light pools).
+- Surfaces are flat: no specular sheen (`GlassView` `highlight` defaults to `false`), no top gradient on cards, hairline edges at 10 % ink.
+- Buttons and the floating action button are **flat fills** (no gradient, glow or edge): the primary one is turquoise with white text. Secondary buttons are a 7 % ink pill.
+- Student lists use `RowGroup` with a coloured `IconTile`; other list rows show a bare 20 pt line icon; stat tiles show the number with a small icon beside the label; section headers are muted semibold labels; notices are a faint panel with the colour only on warnings, errors and successes; chips have no border; progress bars and rings are a single flat colour.
 
 ### Type, spacing, radius, motion
 - **Type scale:** hero 34/40, title 28/34, h2, h3, body 16/24, **reading 17/28** (long-form theory), callout 15/21, caption 13/18, micro 11/14. The font is the platform system font (SF Pro on iOS).
@@ -61,7 +50,7 @@ Contrast (WCAG): `accentLight` on `bg` 12.1:1, `accentPale` on `card` 13.7:1, `t
 | Platform | Mode | Implementation |
 |---|---|---|
 | iOS 26+ (Liquid Glass API available) | `native` | `GlassView` from **expo-glass-effect** (interactive variant on touchable controls) |
-| iOS < 26 | `blur` | **expo-blur** `BlurView` (`systemChromeMaterialDark`) + material tint + edge (specular gradient only where `highlight` is set) |
+| iOS < 26 | `blur` | **expo-blur** `BlurView` (`systemChromeMaterialLight`) + material tint + edge (specular gradient only where `highlight` is set) |
 | Web (backdrop-filter supported) | `backdrop` | CSS `backdrop-filter: blur() saturate()` + tint + edge |
 | Web (no backdrop-filter) | `solid` | Opaque fallback colour |
 | Android | `layered` | Translucent tint layers + edge, **no real-time blur** (keeps scrolling smooth on mid-range devices) |

@@ -88,7 +88,7 @@ export default function AdminTests() {
         {list.map((t) => (
           <GlassCard key={t.id} padding={spacing.md}>
             <Row style={{ alignItems: 'flex-start' }}>
-              <ListChecks size={18} color={colors.accentPale} style={{ marginTop: 2 }} />
+              <ListChecks size={18} color={colors.accentStrong} style={{ marginTop: 2 }} />
               <View style={{ flex: 1 }}>
                 <Text variant="callout" weight="600">
                   {t.title}

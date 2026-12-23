@@ -7,6 +7,7 @@ import {
   CalendarClock,
   ClipboardList,
   Contrast,
+  Download,
   Flame,
   Info,
   LogOut,
@@ -84,7 +85,7 @@ export default function SettingsScreen() {
           <SectionHeader title="Оқу" />
           <GlassCard>
             <Row gap={spacing.md}>
-              <Timer size={20} color={colors.accentPale} />
+              <Timer size={20} color={colors.accentStrong} />
               <Text variant="callout" weight="600" style={{ flex: 1 }}>
                 Күнделікті мақсат
               </Text>
@@ -138,7 +139,7 @@ export default function SettingsScreen() {
       <SectionHeader title="Қолжетімділік" />
       <GlassCard>
         <Row gap={spacing.md} style={{ marginBottom: spacing.sm }}>
-          <Accessibility size={20} color={colors.accentPale} />
+          <Accessibility size={20} color={colors.accentStrong} />
           <View style={{ flex: 1 }}>
             <Text variant="callout" weight="600">
               Қозғалысты азайту
@@ -150,7 +151,7 @@ export default function SettingsScreen() {
         </Row>
         {a11ySeg(s.reduceMotion, s.setReduceMotion)}
         <Row gap={spacing.md} style={{ marginTop: spacing.xl, marginBottom: spacing.sm }}>
-          <Contrast size={20} color={colors.accentPale} />
+          <Contrast size={20} color={colors.accentStrong} />
           <View style={{ flex: 1 }}>
             <Text variant="callout" weight="600">
               Мөлдірлікті азайту
@@ -167,6 +168,13 @@ export default function SettingsScreen() {
       <GlassCard padding={spacing.sm}>
         {user?.role === 'student' ? (
           <>
+            <ListRow
+              title="Жүктелген материалдар"
+              icon={Download}
+              onPress={() => router.push('/downloads')}
+              testID="settings-downloads"
+            />
+            <ListRow title="Сертификат" icon={Award} onPress={() => router.push('/certificate')} testID="settings-certificate" />
             <ListRow
               title="Іздеу тарихын тазалау"
               icon={Search}
@@ -197,7 +205,7 @@ export default function SettingsScreen() {
         <ListRow title="Демо басқару панелі" subtitle="Рөл ауыстыру, уақыт симуляциясы" icon={Wand2} chevron onPress={() => router.push('/demo')} />
         <ListRow title="TARIH 360 · прототип 1.0" subtitle={`Платформа: ${Platform.OS} · барлық деректер құрылғыда сақталады`} icon={Info} />
       </GlassCard>
-      <GlassButton title="Шығу" icon={LogOut} variant="danger" full style={{ marginTop: spacing.xl }} onPress={signOutFlow} />
+      <GlassButton title="Шығу" icon={LogOut} variant="secondary" full style={{ marginTop: spacing.xl }} onPress={signOutFlow} />
     </Screen>
   );
 }

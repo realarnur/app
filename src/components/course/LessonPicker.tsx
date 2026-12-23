@@ -40,7 +40,7 @@ export function LessonPicker({ label, value, onChange }: { label: string; value:
                     key={lid}
                     title={l.title}
                     icon={BookOpen}
-                    iconColor={lid === value ? colors.success : colors.accentPale}
+                    iconColor={lid === value ? colors.success : colors.accentStrong}
                     onPress={() => {
                       onChange(lid);
                       setOpen(false);

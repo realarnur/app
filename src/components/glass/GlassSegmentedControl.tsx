@@ -93,10 +93,10 @@ export function GlassSegmentedControl<K extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             accessibilityLabel={s.label}
-            style={[styles.seg, !scrollable && { flex: 1 }, { paddingHorizontal: scrollable ? (size === 'sm' ? spacing.md : spacing.lg) : spacing.xs }]}
+            style={[styles.seg, !scrollable && { flex: 1 }, { paddingHorizontal: scrollable ? spacing.md : spacing.xs }]}
           >
-            {Icon ? <Icon size={size === 'sm' ? 14 : 16} color={active ? '#fff' : colors.textSecondary} strokeWidth={2.2} /> : null}
-            <Text variant="caption" weight={active ? '700' : '500'} color={active ? '#fff' : colors.textSecondary} numberOfLines={1}>
+            {Icon ? <Icon size={size === 'sm' ? 14 : 16} color={active ? colors.accentStrong : colors.textSecondary} strokeWidth={2.2} /> : null}
+            <Text variant="caption" weight={active ? '700' : '500'} color={active ? colors.accentStrong : colors.textSecondary} numberOfLines={1}>
               {s.label}
             </Text>
             {s.done ? <View style={styles.dot} /> : null}

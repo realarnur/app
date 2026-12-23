@@ -94,7 +94,7 @@ export default function SearchScreen() {
               <SectionHeader title={`${g.label} · ${g.items.length}`} />
               <GlassCard padding={spacing.sm}>
                 {g.items.slice(0, 12).map((r) => (
-                  <ListRow key={r.category + r.id} title={r.title} subtitle={r.subtitle} icon={g.icon} iconColor={colors.accentPale} chevron onPress={() => open(r)} />
+                  <ListRow key={r.category + r.id} title={r.title} subtitle={r.subtitle} icon={g.icon} iconColor={colors.accentStrong} chevron onPress={() => open(r)} />
                 ))}
               </GlassCard>
             </View>

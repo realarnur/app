@@ -12,7 +12,7 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 import { haptic } from '@/services/haptics';
 import { useContent } from '@/store';
 import { useReduceMotion } from '@/theme/a11y';
-import { alpha, colors, radius, spacing } from '@/theme/tokens';
+import { alpha, colors, ink, radius, soft, spacing } from '@/theme/tokens';
 import type { ID, Question, TestResponse } from '@/types/models';
 import { GlassIconButton } from '../glass/GlassIconButton';
 import { Illustration } from '../illustrations/Illustration';
@@ -49,15 +49,16 @@ export function QuestionView({ question: q, order, response, onChange, review, s
 
   return (
     <View>
-      <View style={{ flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md, flexWrap: 'wrap' }}>
-        <Chip label={questionTypeLabel[q.type]} size="sm" tone="accent" />
-        <Chip label={['', 'Жеңіл', 'Орташа', 'Күрделі'][q.difficulty]} size="sm" tone="muted" />
-        {q.points > 1 ? <Chip label={`${q.points} балл`} size="sm" tone="muted" /> : null}
-      </View>
+      {q.type !== 'single' || q.points > 1 ? (
+        <View style={{ flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md, flexWrap: 'wrap' }}>
+          {q.type !== 'single' ? <Chip label={questionTypeLabel[q.type]} size="sm" tone="accent" /> : null}
+          {q.points > 1 ? <Chip label={`${q.points} балл`} size="sm" tone="muted" /> : null}
+        </View>
+      ) : null}
 
       {q.context ? (
         <View style={styles.context}>
-          <Text variant="micro" tone="accentPale" style={{ marginBottom: 6 }}>
+          <Text variant="micro" tone="accentStrong" style={{ marginBottom: 6 }}>
             ДЕРЕККӨЗ ҮЗІНДІСІ
           </Text>
           <Text variant="reading" style={{ fontStyle: 'italic' }}>
@@ -89,7 +90,7 @@ export function QuestionView({ question: q, order, response, onChange, review, s
 
       {showExplanation ? (
         <View style={styles.explanation}>
-          <Text variant="micro" tone="accentPale" style={{ marginBottom: 4 }}>
+          <Text variant="micro" tone="accentStrong" style={{ marginBottom: 4 }}>
             ТҮСІНДІРМЕ
           </Text>
           <Text variant="callout">{q.explanation}</Text>
@@ -120,19 +121,19 @@ function OptionsInput({ q, order, response, onChange, review }: Omit<QuestionVie
       {options.map((o, i) => {
         const isSel = selected.includes(o.id);
         const isCorrect = correct.has(o.id);
-        let border: string = 'rgba(255,255,255,0.12)';
-        let bg: string = 'rgba(255,255,255,0.04)';
+        let border: string = ink(0.12);
+        let bg: string = colors.card;
         if (review) {
           if (isCorrect) {
             border = colors.success;
-            bg = 'rgba(52,211,153,0.12)';
+            bg = soft.success;
           } else if (isSel) {
             border = colors.error;
-            bg = 'rgba(248,113,113,0.12)';
+            bg = soft.error;
           }
         } else if (isSel) {
-          border = colors.accentLight;
-          bg = alpha('accent', 0.22);
+          border = colors.accent;
+          bg = soft.accent;
         }
         return (
           <Pressable
@@ -202,7 +203,7 @@ function MatchingInput({ q, order, response, onChange, review }: Omit<QuestionVi
             onPress={() => setActive(p.id)}
             style={[
               styles.matchRow,
-              isActive && { borderColor: colors.accentLight, backgroundColor: alpha('accent', 0.16) },
+              isActive && { borderColor: colors.accent, backgroundColor: alpha('accent', 0.16) },
               review && { borderColor: ok ? colors.success : colors.error },
             ]}
             accessibilityRole="button"
@@ -211,7 +212,7 @@ function MatchingInput({ q, order, response, onChange, review }: Omit<QuestionVi
             <Text variant="callout" weight="600" style={{ flex: 1 }}>
               {i + 1}. {p.left}
             </Text>
-            <View style={[styles.matchSlot, chosenText && { borderStyle: 'solid', borderColor: alpha('accentLight', 0.5) }]}>
+            <View style={[styles.matchSlot, chosenText && { borderStyle: 'solid', borderColor: alpha('accent', 0.5) }]}>
               <Text variant="caption" tone={chosenText ? 'primary' : 'muted'} numberOfLines={2}>
                 {chosenText ?? '— таңдаңыз —'}
               </Text>
@@ -324,7 +325,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.card,
     borderLeftWidth: 3,
-    borderLeftColor: colors.accentLight,
+    borderLeftColor: colors.accent,
     marginBottom: spacing.lg,
   },
   option: {
@@ -341,7 +342,7 @@ const styles = StyleSheet.create({
     height: 28,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.22)',
+    borderColor: ink(0.22),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -351,7 +352,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: alpha('accent', 0.12),
     borderWidth: 1,
-    borderColor: alpha('accentLight', 0.3),
+    borderColor: alpha('accent', 0.3),
   },
   matchRow: {
     flexDirection: 'row',
@@ -360,8 +361,8 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     borderRadius: radius.md,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderColor: ink(0.12),
+    backgroundColor: ink(0.04),
   },
   matchSlot: {
     flex: 1,
@@ -371,7 +372,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: ink(0.2),
   },
   orderRow: {
     flexDirection: 'row',
@@ -380,8 +381,8 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     borderRadius: radius.md,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderColor: ink(0.12),
+    backgroundColor: ink(0.04),
   },
   orderIdx: { width: 28, height: 28, borderRadius: 14, backgroundColor: alpha('accent', 0.25), alignItems: 'center', justifyContent: 'center' },
 });

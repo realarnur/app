@@ -1,75 +1,114 @@
 /**
- * Centralised design tokens for TARIH 360.
- * Dusk Lilac palette: violet-tinted near-black surfaces and one muted lilac accent (after WGSN's Future Dusk).
- * Minimal style: flat surfaces, hairline edges, no gradients or glows. Dark mode only. Change the accent here (hex, `accentFill`/`onAccent` and `accentRgb`) and every screen follows.
+ * Centralised design tokens for TARIH 360: the only place where colours are defined.
+ * «Көк пен күн» palette: a light, airy base with deep turquoise as the main colour and sun gold for
+ * the one thing to do next. Coral and green only carry meaning (mistakes, streak, success).
+ * Minimal style: flat white surfaces and hairline edges. Light mode only.
  */
 import { Platform } from 'react-native';
+import type { CoverTheme, PersonKind } from '@/types/models';
+
+const INK_RGB = '18,38,43';
+
+/** Translucent ink for hairlines, tracks and quiet fills on light surfaces. */
+export function ink(opacity: number): string {
+  return `rgba(${INK_RGB},${opacity})`;
+}
 
 export const colors = {
-  bg: '#0B0A10',
-  bgSecondary: '#121019',
-  surface: '#181621',
-  card: '#1E1B29',
-  elevated: '#252131',
+  bg: '#F3F7F8',
+  bgSecondary: '#E8F0F2',
+  surface: '#FFFFFF',
+  card: '#FFFFFF',
+  elevated: '#FFFFFF',
 
-  /** Accent: selected tab capsule, primary actions, focus. */
-  accent: '#B3A8D9',
-  /** Lighter accent for icons, links and chart marks on dark surfaces. */
-  accentLight: '#CEC6EA',
-  /** Palest accent for text on tinted chips. */
-  accentPale: '#E9E5F6',
-  accentDeep: '#6B5FA0',
+  /** Turquoise: links, icons, chart marks, focus, solid fills with white text. */
+  accent: '#0B7285',
+  /** Text and icons on pale turquoise surfaces. */
+  accentStrong: '#084C59',
   /** Solid fill of primary buttons and the floating action button. */
-  accentFill: '#B3A8D9',
-  /** Text and icons drawn on a solid accent fill (dark: the lilac is light). */
-  onAccent: '#1C1730',
+  accentFill: '#0B7285',
+  /** Text and icons drawn on a solid accent fill. */
+  onAccent: '#FFFFFF',
 
-  text: '#F5F5F7',
-  textSecondary: '#A1A1AA',
-  /** Lilac-grey, ≥ 4.5:1 on cards and raised surfaces. */
-  textMuted: '#8C899C',
+  /** The one dark panel of a page: the next step, the exam, the predicted score. */
+  hero: '#0A4F5D',
+  onHero: '#FFFFFF',
+  onHeroMuted: '#BFE0E5',
+  heroTrack: 'rgba(255,255,255,0.18)',
+  /** Sun gold: the main action on a hero panel. Always with dark text. */
+  sun: '#FFC145',
+  onSun: '#3A2600',
+  flame: '#EE6C3A',
 
-  border: '#363145',
-  glassBorder: 'rgba(255,255,255,0.08)',
-  glassSurface: 'rgba(255,255,255,0.06)',
-  glassHighlight: 'rgba(255,255,255,0.18)',
+  text: '#12262B',
+  textSecondary: '#475E65',
+  /** ≥ 4.5:1 on the page background and on white. */
+  textMuted: '#5C7077',
 
-  success: '#34D399',
-  error: '#F87171',
-  warning: '#FBBF24',
+  border: '#D5E0E3',
+  glassBorder: ink(0.1),
+  glassHighlight: 'rgba(255,255,255,0.7)',
 
-  gold: '#E8C76A',
-  silver: '#C9CED6',
-  bronze: '#D49A6A',
+  success: '#0B7A4B',
+  error: '#C2362B',
+  warning: '#8F5600',
+  /** Deep fills that carry white text. */
+  successFill: '#0B7A4B',
+  errorFill: '#C2362B',
+  onSolid: '#FFFFFF',
 
-  overlay: 'rgba(6,5,9,0.62)',
+  /** Lakes and seas on the schematic maps. */
+  water: '#CDE7F2',
+  waterEdge: '#86BDD3',
+
+  overlay: ink(0.45),
+  videoBackdrop: '#000000',
+  coverShade: 'rgba(8,24,28,0.35)',
+} as const;
+
+/** Pale fills behind text or an icon of the matching strong colour. */
+export const soft = {
+  accent: '#DCEFF2',
+  sun: '#FFF0CC',
+  coral: '#FDE6DC',
+  success: '#DFF3E8',
+  error: '#FBE5E2',
+  warning: '#FFF0CC',
 } as const;
 
 /** RGB triplets of the accent colours, for translucent tints. */
 const accentRgb = {
-  accent: '179,168,217',
-  accentLight: '206,198,234',
-  accentPale: '233,229,246',
-  /** Deep accent for solid fallbacks behind glass (white text stays ≥ 4.5:1). */
-  accentFallback: '107,95,160',
+  accent: '11,114,133',
+  accentStrong: '8,76,89',
 } as const;
 
-/** Translucent accent colour, e.g. `alpha('accent', 0.2)` → `rgba(179,168,217,0.2)`. */
+/** Translucent accent colour, e.g. `alpha('accent', 0.2)` → `rgba(11,114,133,0.2)`. */
 export function alpha(key: keyof typeof accentRgb, opacity: number): string {
   return `rgba(${accentRgb[key]},${opacity})`;
 }
 
+export const shadows = {
+  floating: `0px 8px 24px ${ink(0.12)}`,
+} as const;
+
 /** Adaptive glass tints: different materials use different opacities on purpose. */
 export const glass = {
   /** Floating chrome (tab bar, toolbars): most translucent. */
-  chrome: { tint: 'rgba(30,27,41,0.52)', fallback: 'rgba(24,22,33,0.94)', blur: 28 },
+  chrome: { tint: 'rgba(255,255,255,0.82)', fallback: 'rgba(255,255,255,0.98)', layered: 'rgba(255,255,255,0.96)', blur: 28 },
   /** Interactive controls (buttons, segmented). */
-  control: { tint: 'rgba(255,255,255,0.07)', fallback: 'rgba(37,33,49,0.96)', blur: 20 },
+  control: { tint: ink(0.05), fallback: '#E8F0F2', layered: '#E8F0F2', blur: 20 },
   /** Panels (sheets, modals): denser for readability. */
-  panel: { tint: 'rgba(24,22,33,0.74)', fallback: 'rgba(24,22,33,0.98)', blur: 36 },
-  /** Accent glass: accent-tinted, used for the active capsule / primary CTA. */
-  accent: { tint: alpha('accent', 0.34), fallback: alpha('accentFallback', 0.96), blur: 22 },
+  panel: { tint: 'rgba(255,255,255,0.94)', fallback: '#FFFFFF', layered: '#FFFFFF', blur: 36 },
+  /** Accent glass: pale turquoise with dark text, used for the active capsule and highlights. */
+  accent: { tint: soft.accent, fallback: soft.accent, layered: soft.accent, blur: 22 },
 } as const;
+
+/** Avatar colours offered to new accounts and in the admin's user editor. */
+export const avatarColors = ['#0B7285', '#E0912F', '#EE6C3A', '#2F8F5B', '#3E6FB0', '#B4476A', '#7A6A3A'] as const;
+
+/** Avatars saved with an earlier lilac palette are shown in the current one; stored data is untouched. */
+const legacyAvatar: Record<string, string> = { '#B3A8D9': '#0B7285', '#CEC6EA': '#3E6FB0', '#E9E5F6': '#E0912F' };
+export const avatarTint = (saved: string): string => legacyAvatar[saved.toUpperCase()] ?? saved;
 
 export type GlassMaterial = keyof typeof glass;
 
@@ -139,12 +178,54 @@ export const layout = {
   sidebarWidth: 260,
 } as const;
 
+/** Dark enough to be read as text on white (≥ 4.5:1). */
 export const periodColors: Record<string, string> = {
-  ancient: '#C4A574',
-  turkic: '#7DD3FC',
-  medieval: '#CEC6EA',
-  khanate: '#F0ABFC',
-  empire: '#FCA5A5',
-  soviet: '#FDBA74',
-  independent: '#6EE7B7',
+  ancient: '#80601F',
+  turkic: '#0B7285',
+  medieval: '#3E63A0',
+  khanate: '#9A3F74',
+  empire: '#B23A33',
+  soviet: '#A64B12',
+  independent: '#0B7A4B',
 };
+
+export const personColors: Record<PersonKind, string> = {
+  khan: '#0B7285',
+  ruler: '#9A3F74',
+  batyr: '#B23A33',
+  biy: '#80601F',
+  political: '#3E63A0',
+  scientist: '#0B7A4B',
+  poet: '#B4476A',
+  hero: '#A64B12',
+};
+
+/** Module covers stay deep and saturated: [gradient start, gradient end, motif]. White text sits on them. */
+export const coverColors: Record<CoverTheme, [string, string, string]> = {
+  stone: ['#3B3226', '#1A1714', '#C4A574'],
+  bronze: ['#4A3020', '#1C1410', '#D49A6A'],
+  saka: ['#4D3A12', '#18130A', '#E8C76A'],
+  turkic: ['#123548', '#0B141C', '#7DD3FC'],
+  silk: ['#3E2A4E', '#140F1C', '#E9B8F5'],
+  mongol: ['#3A2430', '#150E12', '#F0A6B8'],
+  khanate: ['#0A4F5D', '#0B1A1F', '#BFE0E5'],
+  jungar: ['#2F3446', '#0F1118', '#A5B4FC'],
+  empire: ['#462424', '#160C0C', '#FCA5A5'],
+  uprising: ['#4A2A14', '#170D06', '#FDBA74'],
+  xx: ['#2B3A3A', '#0D1414', '#99F6E4'],
+  alash: ['#1F3A5C', '#0B1220', '#93C5FD'],
+  soviet: ['#4A1F1F', '#160A0A', '#F87171'],
+  war: ['#3D2A1A', '#140E08', '#FBBF24'],
+  postwar: ['#25304A', '#0C0F18', '#A5B4FC'],
+  independence: ['#14435A', '#081820', '#67E8F9'],
+};
+
+/** Printed lesson notes and the certificate (HTML → PDF). */
+export const print = {
+  text: colors.text,
+  heading: colors.accentStrong,
+  accent: colors.accent,
+  muted: colors.textSecondary,
+  line: colors.border,
+  fact: soft.accent,
+} as const;

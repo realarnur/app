@@ -3,14 +3,14 @@ import { Text as RNText, type TextProps, type TextStyle } from 'react-native';
 import { colors, fonts, type as typeScale } from '@/theme/tokens';
 
 export type TextVariant = keyof typeof typeScale;
-export type TextTone = 'primary' | 'secondary' | 'muted' | 'accent' | 'accentPale' | 'success' | 'error' | 'warning' | 'inverse';
+export type TextTone = 'primary' | 'secondary' | 'muted' | 'accent' | 'accentStrong' | 'success' | 'error' | 'warning' | 'inverse';
 
 const toneColor: Record<TextTone, string> = {
   primary: colors.text,
   secondary: colors.textSecondary,
   muted: colors.textMuted,
-  accent: colors.accentLight,
-  accentPale: colors.accentPale,
+  accent: colors.accent,
+  accentStrong: colors.accentStrong,
   success: colors.success,
   error: colors.error,
   warning: colors.warning,

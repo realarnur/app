@@ -54,10 +54,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     borderRadius: radius.sm,
                     backgroundColor: active ? alpha('accent', 0.24) : 'transparent',
                     borderWidth: 1,
-                    borderColor: active ? alpha('accentLight', 0.35) : 'transparent',
+                    borderColor: active ? alpha('accent', 0.35) : 'transparent',
                   }}
                 >
-                  <item.icon size={18} color={active ? colors.accentPale : colors.textSecondary} />
+                  <item.icon size={18} color={active ? colors.accentStrong : colors.textSecondary} />
                   <Text variant="callout" weight={active ? '700' : '500'} tone={active ? 'primary' : 'secondary'}>
                     {item.title}
                   </Text>

@@ -3,7 +3,7 @@
  * page, so pages slide and fade underneath it and «Басты бет» is one tap away from anywhere.
  */
 import type { LucideIcon } from 'lucide-react-native';
-import { BookOpen, CalendarDays, ChartColumn, CircleUserRound, ClipboardList, Ellipsis, House, LayoutDashboard, ListChecks, Users } from 'lucide-react-native';
+import { BookOpen, CalendarDays, ChartColumn, ClipboardList, Ellipsis, House, LayoutDashboard, ListChecks, Users } from 'lucide-react-native';
 import type { Role } from '@/types/models';
 
 export interface RoleTab {
@@ -18,8 +18,7 @@ export const STUDENT_TABS: RoleTab[] = [
   { name: 'home', href: '/home', label: 'Басты бет', icon: House },
   { name: 'course', href: '/course', label: 'Курс', icon: BookOpen },
   { name: 'tests', href: '/tests', label: 'Тест', icon: ListChecks },
-  { name: 'analytics', href: '/analytics', label: 'Талдау', icon: ChartColumn },
-  { name: 'profile', href: '/profile', label: 'Профиль', icon: CircleUserRound },
+  { name: 'analytics', href: '/analytics', label: 'Нәтиже', icon: ChartColumn },
 ];
 
 export const TEACHER_TABS: RoleTab[] = [
@@ -38,13 +37,9 @@ const STUDENT_PARENT: [string, string][] = [
   ['/timeline', 'course'],
   ['/encyclopedia', 'course'],
   ['/quiz', 'tests'],
-  ['/history', 'tests'],
+  ['/history', 'analytics'],
   ['/mistakes', 'tests'],
-  ['/ranking', 'analytics'],
-  ['/streak', 'analytics'],
-  ['/search', 'home'],
-  ['/notifications', 'home'],
-  ['/live', 'home'],
+  ['/search', 'course'],
 ];
 
 const TEACHER_PARENT: [string, string][] = [
@@ -64,13 +59,13 @@ export function tabsForRole(role: Role | undefined): RoleTab[] | null {
   return null;
 }
 
-/** The tab to highlight for a sub-screen path; everything unlisted lives under the last tab. */
+/** The tab to highlight for a sub-screen path; unlisted pages open from Home (student) or «Тағы» (teacher). */
 export function parentTab(role: Role | undefined, path: string): string | null {
   const table = role === 'student' ? STUDENT_PARENT : role === 'teacher' ? TEACHER_PARENT : null;
   if (!table) return null;
   const hit = table.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}-`));
   if (hit) return hit[1];
-  return role === 'student' ? 'profile' : 'more';
+  return role === 'student' ? 'home' : 'more';
 }
 
 /**

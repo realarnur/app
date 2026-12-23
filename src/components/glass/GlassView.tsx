@@ -3,7 +3,7 @@
  *
  * Rendering strategy (chosen once per platform, see docs/LIQUID_GLASS.md):
  *  • iOS 26+ with the Liquid Glass API → native `GlassView` from expo-glass-effect.
- *  • older iOS → expo-blur `BlurView` (system dark chrome material) + tint, highlight and edge.
+ *  • older iOS → expo-blur `BlurView` (system light chrome material) + tint, highlight and edge.
  *  • web → CSS `backdrop-filter` (blur + saturate) + tint, highlight and edge;
  *          solid fallback when the browser does not support backdrop-filter.
  *  • Android → layered translucent approximation (no real-time blur, for performance).
@@ -84,8 +84,8 @@ export function GlassView({
     return (
       <NativeGlassView
         glassEffectStyle="regular"
-        tintColor={tint ?? (material === 'accent' ? alpha('accent', 0.45) : undefined)}
-        colorScheme="dark"
+        tintColor={tint ?? (material === 'accent' ? alpha('accent', 0.22) : undefined)}
+        colorScheme="light"
         isInteractive={interactive}
         style={[shape, style]}
         {...rest}
@@ -98,7 +98,7 @@ export function GlassView({
   const layers: React.ReactNode[] = [];
   if (mode === 'blur') {
     layers.push(
-      <BlurView key="blur" tint="systemChromeMaterialDark" intensity={Math.min(100, spec.blur * 2.4)} style={StyleSheet.absoluteFill} />,
+      <BlurView key="blur" tint="systemChromeMaterialLight" intensity={Math.min(100, spec.blur * 2.4)} style={StyleSheet.absoluteFill} />,
       <View key="tint" style={[StyleSheet.absoluteFill, { backgroundColor: tint ?? spec.tint }]} />,
     );
   } else if (mode === 'backdrop') {
@@ -117,7 +117,7 @@ export function GlassView({
   } else if (mode === 'layered') {
     // Android: denser tint + gradient sheen simulates depth without a blur pass.
     layers.push(
-      <View key="base" style={[StyleSheet.absoluteFill, { backgroundColor: material === 'accent' ? spec.fallback : layeredTint(material) }]} />,
+      <View key="base" style={[StyleSheet.absoluteFill, { backgroundColor: spec.layered }]} />,
     );
   } else {
     layers.push(<View key="solid" style={[StyleSheet.absoluteFill, { backgroundColor: spec.fallback }]} />);
@@ -131,8 +131,7 @@ export function GlassView({
       {highlight && mode !== 'solid' ? (
         <LinearGradient
           pointerEvents="none"
-          colors={[colors.glassHighlight, 'rgba(255,255,255,0.03)', 'rgba(255,255,255,0)']}
-          locations={[0, 0.35, 1]}
+          colors={[colors.glassHighlight, 'transparent']}
           style={[StyleSheet.absoluteFill, styles.under, { height: '70%' }]}
         />
       ) : null}
@@ -140,17 +139,6 @@ export function GlassView({
       {bordered ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, shape, styles.edge, mode === 'solid' && styles.edgeSolid]} /> : null}
     </View>
   );
-}
-
-function layeredTint(material: GlassMaterial): string {
-  switch (material) {
-    case 'chrome':
-      return 'rgba(30,27,41,0.90)';
-    case 'panel':
-      return 'rgba(24,22,33,0.96)';
-    default:
-      return 'rgba(54,49,69,0.78)';
-  }
 }
 
 const styles = StyleSheet.create({

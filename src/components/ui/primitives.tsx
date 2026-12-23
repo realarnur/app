@@ -2,7 +2,7 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { alpha, colors, radius, spacing } from '@/theme/tokens';
+import { avatarTint, colors, ink, radius, soft, spacing } from '@/theme/tokens';
 import { CountUp } from './CountUp';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
@@ -19,7 +19,7 @@ export function SectionHeader({ title, action, onAction, style }: { title: strin
           <Text variant="caption" tone="accent" weight="600">
             {action}
           </Text>
-          <ChevronRight size={14} color={colors.accentLight} />
+          <ChevronRight size={14} color={colors.accent} />
         </PressableScale>
       ) : null}
     </View>
@@ -29,12 +29,12 @@ export function SectionHeader({ title, action, onAction, style }: { title: strin
 // ── Chip / badge ───────────────────────────────────────────────
 export type ChipTone = 'neutral' | 'accent' | 'success' | 'error' | 'warning' | 'muted';
 const chipColors: Record<ChipTone, { bg: string; fg: string }> = {
-  neutral: { bg: 'rgba(255,255,255,0.07)', fg: colors.text },
-  accent: { bg: alpha('accent', 0.20), fg: colors.accentPale },
-  success: { bg: 'rgba(52,211,153,0.14)', fg: colors.success },
-  error: { bg: 'rgba(248,113,113,0.14)', fg: colors.error },
-  warning: { bg: 'rgba(251,191,36,0.14)', fg: colors.warning },
-  muted: { bg: 'rgba(255,255,255,0.04)', fg: colors.textSecondary },
+  neutral: { bg: ink(0.07), fg: colors.text },
+  accent: { bg: soft.accent, fg: colors.accentStrong },
+  success: { bg: soft.success, fg: colors.success },
+  error: { bg: soft.error, fg: colors.error },
+  warning: { bg: soft.warning, fg: colors.warning },
+  muted: { bg: ink(0.04), fg: colors.textSecondary },
 };
 
 export function Chip({
@@ -59,13 +59,13 @@ export function Chip({
     <View
       style={[
         styles.chip,
-        { backgroundColor: selected ? alpha('accent', 0.42) : c.bg },
+        { backgroundColor: selected ? colors.accentFill : c.bg },
         size === 'sm' && { paddingVertical: 4, paddingHorizontal: 8 },
         !onPress && style,
       ]}
     >
-      {Icon ? <Icon size={size === 'sm' ? 12 : 14} color={selected ? '#fff' : c.fg} strokeWidth={2.2} /> : null}
-      <Text variant={size === 'sm' ? 'micro' : 'caption'} weight="600" color={selected ? '#fff' : c.fg} numberOfLines={1}>
+      {Icon ? <Icon size={size === 'sm' ? 12 : 14} color={selected ? colors.onAccent : c.fg} strokeWidth={2.2} /> : null}
+      <Text variant={size === 'sm' ? 'micro' : 'caption'} weight="600" color={selected ? colors.onAccent : c.fg} numberOfLines={1}>
         {label}
       </Text>
     </View>
@@ -89,7 +89,8 @@ export function initials(name: string): string {
   return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || '•';
 }
 
-export function Avatar({ name, color = colors.accent, size = 40, ring }: { name: string; color?: string; size?: number; ring?: boolean }) {
+export function Avatar({ name, color: savedColor = colors.accent, size = 40, ring }: { name: string; color?: string; size?: number; ring?: boolean }) {
+  const color = avatarTint(savedColor);
   return (
     <View
       accessibilityLabel={name}
@@ -99,7 +100,7 @@ export function Avatar({ name, color = colors.accent, size = 40, ring }: { name:
         borderRadius: size / 2,
         backgroundColor: color + '33',
         borderWidth: ring ? 2 : 1,
-        borderColor: ring ? colors.accentLight : color + '66',
+        borderColor: ring ? colors.accent : color + '66',
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -194,7 +195,7 @@ export function ListRow({
 }
 
 export function Divider({ inset = 0 }: { inset?: number }) {
-  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.10)', marginLeft: inset }} />;
+  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: ink(0.10), marginLeft: inset }} />;
 }
 
 // ── Stat tile ──────────────────────────────────────────────────
@@ -290,11 +291,11 @@ const styles = StyleSheet.create({
     minWidth: 140,
     padding: spacing.lg,
     borderRadius: radius.lg,
-    backgroundColor: 'rgba(255,255,255,0.035)',
+    backgroundColor: colors.card,
     borderWidth: StyleSheet.hairlineWidth * 2,
     borderColor: colors.glassBorder,
   },
   statLabel: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
   empty: { alignItems: 'center', paddingVertical: spacing.huge, paddingHorizontal: spacing.xl },
-  notice: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.035)' },
+  notice: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: ink(0.035) },
 });

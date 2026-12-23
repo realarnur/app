@@ -11,7 +11,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } fr
 import Svg, { Circle, G, Path, Polygon, Rect, Text as SvgText } from 'react-native-svg';
 import { KZ_OUTLINE, MAP_VIEW, WATER } from '@/data/maps';
 import type { HistoricalMap, MapMarker } from '@/types/models';
-import { colors, fonts, motion, radius, spacing } from '@/theme/tokens';
+import { colors, fonts, ink, motion, radius, spacing } from '@/theme/tokens';
 import { useReduceMotion } from '@/theme/a11y';
 import { GlassIconButton } from '../glass/GlassIconButton';
 
@@ -31,7 +31,7 @@ export const markerKindLabel: Record<MapMarker['kind'], string> = { city: 'Қа�
 
 function MarkerShape({ m, active, mystery }: { m: MapMarker; active: boolean; mystery?: boolean }) {
   const [x, y] = project(m.lon, m.lat);
-  const fill = mystery ? colors.warning : active ? '#FFFFFF' : colors.accentPale;
+  const fill = mystery ? colors.warning : active ? colors.text : colors.accentStrong;
   const r = active || mystery ? 6.5 : 4.8;
   if (m.kind === 'event') {
     return <Polygon points={`${x},${y - r - 1} ${x + r + 1},${y} ${x},${y + r + 1} ${x - r - 1},${y}`} fill={fill} stroke={colors.bg} strokeWidth={2} />;
@@ -136,7 +136,7 @@ export function SchematicMap({
     <Svg width="100%" height="100%" viewBox={`0 0 ${MAP_W.toFixed(0)} ${MAP_H.toFixed(0)}`} preserveAspectRatio="xMidYMid meet">
       <Rect x={0} y={0} width={MAP_W} height={MAP_H} fill={colors.bgSecondary} />
       {/* graticule */}
-      <G stroke="rgba(255,255,255,0.05)" strokeWidth={0.8}>
+      <G stroke={ink(0.05)} strokeWidth={0.8}>
         {[50, 55, 60, 65, 70, 75, 80, 85].map((lon) => {
           const [x] = project(lon, 0);
           return <Path key={`lo${lon}`} d={`M${x},0 L${x},${MAP_H}`} />;
@@ -146,9 +146,9 @@ export function SchematicMap({
           return <Path key={`la${lat}`} d={`M0,${y} L${MAP_W},${y}`} />;
         })}
       </G>
-      <Polygon points={toPoints(KZ_OUTLINE)} fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.28)" strokeWidth={1.2} strokeDasharray="4 3" />
+      <Polygon points={toPoints(KZ_OUTLINE)} fill={colors.card} stroke={ink(0.28)} strokeWidth={1.2} strokeDasharray="4 3" />
       {Object.entries(WATER).map(([k, poly]) => (
-        <Polygon key={k} points={toPoints(poly)} fill="#16304A" stroke="#2B5A85" strokeWidth={1} />
+        <Polygon key={k} points={toPoints(poly)} fill={colors.water} stroke={colors.waterEdge} strokeWidth={1} />
       ))}
       {map.regions.map((r) => {
         const active = selectedRegionId === r.id;
@@ -169,7 +169,7 @@ export function SchematicMap({
         ? map.regions.map((r) => {
             const [x, y] = centroid(r.polygon);
             return (
-              <SvgText key={`t-${r.id}`} x={x} y={y} fontSize={10.5} fontWeight="700" fill="#FFFFFF" fillOpacity={0.85} textAnchor="middle" fontFamily={fonts.family} pointerEvents="none">
+              <SvgText key={`t-${r.id}`} x={x} y={y} fontSize={10.5} fontWeight="700" fill={colors.text} fillOpacity={0.85} textAnchor="middle" fontFamily={fonts.family} pointerEvents="none">
                 {r.name.length > 22 ? `${r.name.slice(0, 21)}…` : r.name}
               </SvgText>
             );

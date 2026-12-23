@@ -1,25 +1,32 @@
 import { router } from 'expo-router';
-import { Bell, ChevronRight, ClipboardList, Flame, Radio, Search, Target } from 'lucide-react-native';
+import { Bell, CirclePlay, ClipboardList, Flame, Radio, RefreshCcw, Timer } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { openLesson } from '@/components/course/CourseBits';
-import { GlassCard, GlassIconButton, ProgressBar, ProgressRing } from '@/components/glass';
+import { GlassCard, GlassIconButton, ProgressBar } from '@/components/glass';
+import { HeroCard } from '@/components/ui/HeroCard';
+import { IconTile } from '@/components/ui/IconTile';
 import { Avatar, SectionHeader } from '@/components/ui/primitives';
 import { PressableScale } from '@/components/ui/PressableScale';
+import { RowGroup } from '@/components/ui/RowGroup';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { formatCountdown, formatDateTime, greetingFor, relativeTime } from '@/domain/time';
+import { DAY_MS, formatCountdown, greetingFor, relativeTime } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
 import { useStudentSummary } from '@/hooks/useStudent';
+import { useTestOverview } from '@/hooks/useTests';
+import { resumeActive, startDaily } from '@/services/testing';
 import { useCommunity, useContent, useCurrentUser, useSettings, useStudentProfile, useUserProgress } from '@/store';
 import { colors, spacing } from '@/theme/tokens';
 
+/** Home answers one question: what should I do now? The next lesson, then today's short list. */
 export default function Home() {
   const user = useCurrentUser();
-  const profile = useStudentProfile(user?.id);
-  const now = useNow(1000);
   const userId = user?.id ?? '';
+  const profile = useStudentProfile(user?.id);
+  const now = useNow();
   const summary = useStudentSummary(userId, now);
+  const tests = useTestOverview(userId, now);
   const progress = useUserProgress(userId);
   const modules = useContent((s) => s.modules);
   const liveLessons = useCommunity((s) => s.liveLessons);
@@ -30,10 +37,14 @@ export default function Home() {
 
   const unread = notifications.filter((n) => n.userId === userId && !n.read).length;
   const groupId = profile?.groupId;
+  /** Only a lesson that is on now or starts within a day belongs in today's list. */
   const nextLive = useMemo(
     () =>
       liveLessons
-        .filter((l) => l.groupId === groupId && l.status === 'scheduled' && new Date(l.startsAt).getTime() + l.durationMin * 60_000 > now)
+        .filter((l) => {
+          const start = new Date(l.startsAt).getTime();
+          return l.groupId === groupId && l.status === 'scheduled' && start + l.durationMin * 60_000 > now && start - now < DAY_MS;
+        })
         .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0],
     [liveLessons, groupId, now],
   );
@@ -44,147 +55,122 @@ export default function Home() {
         .sort((a, b) => a.dueAt.localeCompare(b.dueAt)),
     [homework, submissions, groupId, userId],
   );
+
   const next = summary.next;
   const nextModule = next ? modules.find((m) => m.id === next.moduleId) : undefined;
-  const nextProgress = next ? progress[next.id] : undefined;
-  const sectionsDone = nextProgress ? [nextProgress.videoWatched, nextProgress.theoryRead, nextProgress.summaryRead, nextProgress.slidesViewed, nextProgress.testPassed].filter(Boolean).length : 0;
-  const goalRatio = Math.min(1, summary.todayMinutes / Math.max(1, dailyGoal));
+  const p = next ? progress[next.id] : undefined;
+  const sectionsDone = p ? [p.videoWatched, p.theoryRead, p.summaryRead, p.slidesViewed, p.testPassed].filter(Boolean).length : 0;
 
-  const header = (
-    <View style={styles.topBar}>
-      <PressableScale onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Профиль">
-        <Avatar name={user?.fullName ?? ''} color={user?.avatarColor} size={44} />
-      </PressableScale>
-      <View style={{ flex: 1 }}>
-        <Text variant="caption" tone="secondary">
-          {greetingFor(now)},
-        </Text>
-        <Text variant="h2" numberOfLines={1}>
-          {user?.displayName ?? 'Оқушы'}
-        </Text>
-      </View>
-      <GlassIconButton icon={Search} label="Іздеу" onPress={() => router.push('/search')} testID="home-search" />
-      <GlassIconButton icon={Bell} label={`Хабарландырулар, ${unread} оқылмаған`} badge={unread} onPress={() => router.push('/notifications')} testID="home-bell" />
-    </View>
-  );
-
-  const continueCard = next ? (
-    <GlassCard variant="glass" onPress={() => openLesson(next, summary.access[next.id])} accessibilityLabel={`Оқуды жалғастыру: ${next.title}`} testID="continue-card">
-      <View style={{ flexDirection: 'row', gap: spacing.lg, alignItems: 'center' }}>
-        <View style={{ flex: 1 }}>
-          <Text variant="micro" tone="muted">
-            ОҚУДЫ ЖАЛҒАСТЫРУ
-          </Text>
-          <Text variant="h3" style={{ marginTop: 4 }} numberOfLines={2}>
-            {next.title}
-          </Text>
-          <Text variant="caption" tone="secondary" style={{ marginTop: 2 }} numberOfLines={1}>
-            {nextModule ? `${nextModule.order}-модуль · ` : ''}
-            {sectionsDone}/5 бөлім
-          </Text>
-        </View>
-        <ProgressRing value={sectionsDone / 5} size={56} stroke={6} label={`${Math.round((sectionsDone / 5) * 100)}%`} />
-      </View>
-    </GlassCard>
-  ) : (
-    <GlassCard variant="glass">
-      <Text variant="h3">{summary.totalLessons === 0 ? 'Сабақтар әлі жүктелмеген' : 'Қолжетімді сабақтар аяқталды'}</Text>
-      <Text variant="callout" tone="secondary" style={{ marginTop: 4 }}>
-        {summary.totalLessons === 0 ? 'Курс қосылғанда, бірінші сабақ осы жерде көрінеді.' : 'Келесі сабақ ашылғанша тест тапсырып, қайталаңыз.'}
-      </Text>
-    </GlassCard>
-  );
-
-  const todayRow = (
-    <View style={styles.row2}>
-      <GlassCard style={{ flex: 1 }} onPress={() => router.push('/streak')} accessibilityLabel={`Оқу сериясы ${summary.streak} күн`}>
-        <View style={styles.tileHead}>
-          <Flame size={18} color={colors.warning} />
-          <Text variant="caption" tone="secondary">
-            Серия
-          </Text>
-        </View>
-        <Text variant="title" style={{ marginTop: spacing.sm }}>
-          {summary.streak} <Text variant="callout" tone="secondary">күн</Text>
-        </Text>
-      </GlassCard>
-      <GlassCard style={{ flex: 1 }} accessibilityLabel={`Бүгін: ${summary.todayMinutes} / ${dailyGoal} минут`}>
-        <View style={styles.tileHead}>
-          <Target size={18} color={colors.accentLight} />
-          <Text variant="caption" tone="secondary">
-            Бүгін
-          </Text>
-        </View>
-        <Text variant="title" style={{ marginTop: spacing.sm }}>
-          {summary.todayMinutes}
-          <Text variant="callout" tone="secondary">
-            /{dailyGoal} мин
-          </Text>
-        </Text>
-        <ProgressBar value={goalRatio} height={5} style={{ marginTop: 6 }} />
-      </GlassCard>
-    </View>
-  );
-
-  const liveStart = nextLive ? new Date(nextLive.startsAt).getTime() : 0;
-  const liveNow = nextLive ? now >= liveStart - 10 * 60_000 : false;
-  const liveCard = nextLive ? (
-    <GlassCard variant={liveNow ? 'accent' : 'translucent'} onPress={() => router.push(`/live/${nextLive.id}`)} accessibilityLabel={`Тікелей сабақ: ${nextLive.title}`}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-        <Radio size={20} color={liveNow ? '#fff' : colors.error} />
-        <View style={{ flex: 1 }}>
-          <Text variant="callout" weight="700" numberOfLines={1}>
-            {nextLive.title}
-          </Text>
-          <Text variant="caption" tone={liveNow ? 'primary' : 'secondary'} style={{ fontVariant: ['tabular-nums'] }}>
-            {now >= liveStart ? 'Тікелей эфир жүріп жатыр' : `${formatDateTime(nextLive.startsAt)} · ${formatCountdown(liveStart - now)}`}
-          </Text>
-        </View>
-        <ChevronRight size={18} color={liveNow ? '#fff' : colors.textMuted} />
-      </View>
-    </GlassCard>
-  ) : null;
-
-  const hwBlock = pendingHw.length ? (
-    <>
-      <SectionHeader title="Үй жұмысы" action="Барлығы" onAction={() => router.push('/homework')} />
-      <View style={{ gap: spacing.sm }}>
-        {pendingHw.slice(0, 2).map((h) => {
-          const overdue = new Date(h.dueAt).getTime() < now;
-          return (
-            <GlassCard key={h.id} onPress={() => router.push(`/homework/${h.id}`)} padding={spacing.md}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-                <ClipboardList size={20} color={overdue ? colors.error : colors.accentPale} />
-                <View style={{ flex: 1 }}>
-                  <Text variant="callout" weight="600" numberOfLines={1}>
-                    {h.title}
-                  </Text>
-                  <Text variant="caption" tone={overdue ? 'error' : 'secondary'}>
-                    {overdue ? 'Мерзімі өтті' : `Мерзімі: ${relativeTime(h.dueAt, now)}`}
-                  </Text>
-                </View>
-              </View>
-            </GlassCard>
-          );
-        })}
-      </View>
-    </>
-  ) : null;
+  const rows: React.ComponentProps<typeof RowGroup>['rows'] = [];
+  if (tests.session) {
+    rows.push({
+      key: 'session',
+      left: <IconTile icon={CirclePlay} tone="sun" />,
+      title: 'Аяқталмаған тест',
+      subtitle: `${Object.keys(tests.session.responses).length}/${tests.session.questionIds.length} жауап берілді`,
+      onPress: resumeActive,
+      testID: 'today-session',
+    });
+  }
+  if (nextLive) {
+    const start = new Date(nextLive.startsAt).getTime();
+    rows.push({
+      key: 'live',
+      left: <IconTile icon={Radio} tone="coral" />,
+      title: nextLive.title,
+      subtitle: now >= start ? 'Тікелей эфир жүріп жатыр' : `${formatCountdown(start - now)} кейін басталады`,
+      onPress: () => router.push(`/live/${nextLive.id}`),
+      testID: 'today-live',
+    });
+  }
+  if (pendingHw.length) {
+    const h = pendingHw[0];
+    const due = new Date(h.dueAt).getTime() < now ? 'Мерзімі өтті' : `Мерзімі: ${relativeTime(h.dueAt, now)}`;
+    rows.push({
+      key: 'homework',
+      left: <IconTile icon={ClipboardList} />,
+      title: pendingHw.length > 1 ? `Үй жұмысы: ${pendingHw.length} тапсырма` : h.title,
+      subtitle: due,
+      onPress: () => (pendingHw.length > 1 ? router.push('/homework') : router.push(`/homework/${h.id}`)),
+      testID: 'today-homework',
+    });
+  }
+  if (!tests.dailyDone && tests.pool) {
+    rows.push({
+      key: 'daily',
+      left: <IconTile icon={Timer} tone="sun" />,
+      title: 'Күнделікті тест',
+      subtitle: `${Math.min(10, tests.pool)} сұрақ · 10 мин`,
+      onPress: startDaily,
+      testID: 'today-daily',
+    });
+  }
+  if (tests.openMistakes) {
+    rows.push({
+      key: 'mistakes',
+      left: <IconTile icon={RefreshCcw} tone="coral" />,
+      title: 'Қатемен жұмыс',
+      subtitle: `${tests.openMistakes} қатені түзету керек`,
+      onPress: () => router.push('/mistakes'),
+      testID: 'today-mistakes',
+    });
+  }
 
   return (
     <Screen noHeader tabBarSpace testID="home-screen">
-      {header}
-      {continueCard}
-      <View style={{ height: spacing.md }} />
-      {todayRow}
-      {liveCard ? <View style={{ marginTop: spacing.md }}>{liveCard}</View> : null}
-      {hwBlock}
+      <View style={styles.topBar}>
+        <PressableScale onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Профиль" style={styles.person} testID="home-profile">
+          <Avatar name={user?.fullName ?? ''} color={user?.avatarColor} size={44} />
+          <View style={{ flex: 1 }}>
+            <Text variant="caption" tone="secondary">
+              {greetingFor(now)}
+            </Text>
+            <Text variant="h3" numberOfLines={1}>
+              {user?.displayName ?? 'Оқушы'}
+            </Text>
+          </View>
+        </PressableScale>
+        <GlassIconButton icon={Bell} label={`Хабарландырулар, ${unread} оқылмаған`} badge={unread} onPress={() => router.push('/notifications')} testID="home-bell" />
+      </View>
+
+      {next ? (
+        <HeroCard
+          eyebrow={sectionsDone ? 'Жалғастыру' : 'Келесі сабақ'}
+          title={next.title}
+          meta={`${nextModule ? `${nextModule.order}-модуль · ` : ''}${sectionsDone}/5 бөлім`}
+          progress={sectionsDone / 5}
+          action={{ label: sectionsDone ? 'Оқуды жалғастыру' : 'Сабақты бастау', onPress: () => openLesson(next, summary.access[next.id]), testID: 'continue-card' }}
+        />
+      ) : (
+        <HeroCard
+          eyebrow="Сабақ"
+          title={summary.totalLessons === 0 ? 'Сабақтар әлі жүктелмеген' : 'Қолжетімді сабақтар аяқталды'}
+          meta={summary.totalLessons === 0 ? 'Курс қосылғанда, бірінші сабақ осы жерде көрінеді.' : 'Келесі сабақ ашылғанша тест тапсырып, қайталаңыз.'}
+          action={summary.totalLessons === 0 ? undefined : { label: 'Тестке өту', onPress: () => router.push('/tests') }}
+        />
+      )}
+
+      <GlassCard style={{ marginTop: spacing.md }} onPress={() => router.push('/streak')} accessibilityLabel={`Бүгін ${summary.todayMinutes} / ${dailyGoal} минут, оқу сериясы ${summary.streak} күн`} testID="home-goal">
+        <View style={styles.goalRow}>
+          <Text variant="callout" weight="600" style={{ flex: 1 }}>
+            Бүгін {summary.todayMinutes}/{dailyGoal} мин
+          </Text>
+          <Flame size={18} color={colors.flame} fill={summary.streak ? colors.flame : 'transparent'} />
+          <Text variant="callout" weight="600">
+            {summary.streak} күн
+          </Text>
+        </View>
+        <ProgressBar value={summary.todayMinutes / Math.max(1, dailyGoal)} height={6} style={{ marginTop: spacing.md }} />
+      </GlassCard>
+
+      {rows.length ? <SectionHeader title="Бүгінге" /> : null}
+      {rows.length ? <RowGroup rows={rows} /> : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.xl },
-  row2: { flexDirection: 'row', gap: spacing.md },
-  tileHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  person: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  goalRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
 });

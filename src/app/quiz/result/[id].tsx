@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { CircleCheck, CircleMinus, CircleX, Clock, ListChecks, RefreshCcw, RotateCcw, Sparkles } from 'lucide-react-native';
+import { CircleCheck, CircleMinus, CircleX, Clock, ListChecks, RotateCcw, Sparkles } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
@@ -50,7 +50,6 @@ export default function ResultScreen() {
     if (attempt.kind === 'mixed') return startMixed();
     if (attempt.kind === 'topic') return startTopic(attempt.testId.replace('topic-', ''));
   };
-  const wrong = attempt.incorrectCount + attempt.unansweredCount;
 
   return (
     <Screen title="Тест нәтижесі" largeTitle={false}>
@@ -120,7 +119,6 @@ export default function ResultScreen() {
       <SectionHeader title="Келесі қадам" />
       <View style={{ gap: spacing.md }}>
         <GlassButton title="Жауаптарды талдау" icon={ListChecks} full onPress={() => router.push(`/quiz/review/${attempt.id}`)} testID="result-review" />
-        {wrong > 0 ? <GlassButton title={`Қатемен жұмыс (${wrong})`} icon={RefreshCcw} variant="secondary" full onPress={() => router.push('/mistakes')} /> : null}
         <GlassButton title="Қайта тапсыру" icon={RotateCcw} variant="secondary" full onPress={retry} />
         {attempt.kind === 'lesson' && test?.lessonId ? <GlassButton title="Сабаққа оралу" variant="ghost" onPress={() => router.dismissTo(`/lesson/${test.lessonId}`)} style={{ alignSelf: 'center' }} /> : null}
       </View>
