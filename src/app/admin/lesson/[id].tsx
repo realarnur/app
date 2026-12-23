@@ -6,6 +6,7 @@ import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 import { z } from 'zod';
 import { GlassButton, GlassCard, GlassIconButton } from '@/components/glass';
+import { SlideFileEditor } from '@/components/slides/SlideFileEditor';
 import { DateTimeChips } from '@/components/ui/DateTimeChips';
 import { Chip, ListRow, Notice, Row, SectionHeader } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
@@ -15,6 +16,7 @@ import { ToggleRow } from '@/components/ui/ToggleRow';
 import { makeLesson } from '@/data/lessonFactory';
 import { uid } from '@/domain/random';
 import { goBackOr } from '@/services/session';
+import { deleteSlideFiles } from '@/services/slides';
 import { nowMs, useContent, useSettings } from '@/store';
 import { confirm, toast } from '@/store/ui';
 import { spacing } from '@/theme/tokens';
@@ -32,7 +34,6 @@ const schema = z.object({
   essentials: z.string(),
   dates: z.string(),
   examTips: z.string(),
-  slides: z.array(z.object({ id: z.string(), title: z.string(), bullets: z.string() })),
   terms: z.string(),
 });
 type Form = z.infer<typeof schema>;
@@ -70,12 +71,10 @@ export default function AdminLessonEdit() {
       essentials: lesson?.summary.essentials.join('\n') ?? '',
       dates: lesson?.summary.dates.map((d) => `${d.year} — ${d.text}`).join('\n') ?? '',
       examTips: lesson?.summary.examTips.join('\n') ?? '',
-      slides: lesson?.slides.map((s) => ({ id: s.id, title: s.title, bullets: s.bullets.join('\n') })) ?? [],
       terms: lesson?.terms.map((t) => `${t.term} — ${t.definition}`).join('\n') ?? '',
     },
   });
   const sections = useFieldArray({ control, name: 'sections' });
-  const slides = useFieldArray({ control, name: 'slides' });
   const releaseAt = useWatch({ control, name: 'releaseAt' });
   const passing = useWatch({ control, name: 'passingScore' });
   const duration = useWatch({ control, name: 'durationMin' });
@@ -121,7 +120,6 @@ export default function AdminLessonEdit() {
           .filter(Boolean),
       })),
       summary: { ...base.summary, essentials: lines(v.essentials), dates, examTips: lines(v.examTips) },
-      slides: v.slides.filter((s) => s.title.trim()).map((s) => ({ id: s.id, title: s.title.trim(), bullets: lines(s.bullets) })),
       terms: lines(v.terms).map((l, i) => {
         const [term, definition] = splitDash(l);
         return { id: base.terms[i]?.id ?? uid('term'), term, definition, moduleId };
@@ -136,6 +134,7 @@ export default function AdminLessonEdit() {
     if (!lesson) return;
     if (!(await confirm({ title: 'Сабақты жою', message: `«${lesson.title}» және оның міндетті тесті жойылады. Оқушылардың прогресі тарихта қалады.`, confirmLabel: 'Жою', destructive: true }))) return;
     useContent.getState().deleteLesson(lesson.id);
+    void deleteSlideFiles([lesson]);
     toast('Сабақ жойылды', 'info');
     goBackOr('/admin/course');
   };
@@ -218,24 +217,8 @@ export default function AdminLessonEdit() {
         <Controller control={control} name="terms" render={({ field }) => <TextField label="Терминдер (термин — анықтама)" multiline value={field.value} onChangeText={field.onChange} />} />
       </View>
 
-      <SectionHeader title="Презентация слайдтары" />
-      <View style={{ gap: spacing.md }}>
-        {slides.fields.map((f, i) => (
-          <GlassCard key={f.id} variant="solid" padding={spacing.md}>
-            <Row style={{ justifyContent: 'space-between', marginBottom: spacing.sm }}>
-              <Text variant="micro" tone="muted">
-                {i + 1}-СЛАЙД
-              </Text>
-              <GlassIconButton icon={X} label="Слайдты жою" size={30} onPress={() => slides.remove(i)} />
-            </Row>
-            <View style={{ gap: spacing.sm }}>
-              <Controller control={control} name={`slides.${i}.title`} render={({ field }) => <TextField label="Тақырып" value={field.value} onChangeText={field.onChange} />} />
-              <Controller control={control} name={`slides.${i}.bullets`} render={({ field }) => <TextField label="Тармақтар (әр жол — бір тармақ)" multiline value={field.value} onChangeText={field.onChange} />} />
-            </View>
-          </GlassCard>
-        ))}
-        <GlassButton title="Слайд қосу" icon={Plus} variant="ghost" size="sm" style={{ alignSelf: 'flex-start' }} onPress={() => slides.append({ id: uid('sl'), title: '', bullets: '' })} />
-      </View>
+      <SectionHeader title="Слайд" />
+      {lesson ? <SlideFileEditor lesson={lesson} /> : <Notice tone="muted" text="Сабақты сақтағаннан кейін PPTX немесе PDF слайдын жүктеуге болады." />}
 
       {lesson ? (
         <>

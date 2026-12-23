@@ -123,6 +123,15 @@ export interface Slide {
   accent?: string;
 }
 
+/** A ready-made presentation uploaded to a lesson. The bytes live in `services/slideFiles`, under `id`. */
+export interface SlideFile {
+  id: ID;
+  name: string;
+  kind: 'pdf' | 'pptx';
+  sizeBytes: number;
+  addedAt: ISODate;
+}
+
 export type ResourceKind = 'pdf' | 'summary' | 'slides';
 
 export interface LessonResource {
@@ -156,7 +165,9 @@ export interface Lesson {
   intro: string;
   theory: TheorySection[];
   summary: SummaryBlock;
+  /** Built-in text slides of the starter lessons, shown only while no `slideFile` is uploaded. */
   slides: Slide[];
+  slideFile?: SlideFile;
   testId: ID;
   personIds: ID[];
   terms: Term[];

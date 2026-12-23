@@ -16,6 +16,7 @@ Target: Expo SDK 58 (React Native 0.88, React 19.3), on iOS, Android and the web
 | Haptics | expo-haptics | Same | No-op | — |
 | Local notifications (reminders) | expo-notifications, permission prompt | Same + `reminders` channel | **Not available**: in-app notification centre only (`notifications.web.ts`) | Web fallback |
 | Offline downloads | expo-file-system (`Paths.document/offline`) | Same | AsyncStorage/localStorage | Web |
+| Uploaded slides (PPTX, PDF) | Document picker, file in the documents directory, viewer in Expo's web view | Same | File input, IndexedDB, viewer in the page | Web (phone-size window); the Android bundle was built but not run on a device |
 | PDF (lesson, summary, certificate) | expo-print → share sheet (expo-sharing) | Same | Hidden-iframe print → browser "Save as PDF" | — (opens the system print dialog, which headless runs don't render) |
 | Persistence | AsyncStorage | AsyncStorage | localStorage | Web (all 5 stores written on first load) |
 | Keyboard handling (chat, forms) | `KeyboardAvoidingView` padding | Window resize | n/a | Web |

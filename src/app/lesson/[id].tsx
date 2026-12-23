@@ -6,6 +6,7 @@ import { openLesson } from '@/components/course/CourseBits';
 import { GlassButton, GlassIconButton, GlassSegmentedControl } from '@/components/glass';
 import { LessonTestPanel, SlidesView, SummaryView, TheoryView } from '@/components/lesson/LessonSections';
 import { LessonVideo } from '@/components/lesson/LessonVideo';
+import { SlideFileView } from '@/components/slides/SlideFileView';
 import { EmptyState } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -185,7 +186,11 @@ export default function LessonScreen() {
       ) : null}
       {shown === 'slides' || prepared ? (
         <View style={shown === 'slides' ? null : styles.hidden}>
-          <SlidesView lesson={lesson} onFinished={onSlidesViewed} />
+          {lesson.slideFile ? (
+            <SlideFileView key={lesson.slideFile.id} file={lesson.slideFile} visible={shown === 'slides'} onFinished={onSlidesViewed} />
+          ) : (
+            <SlidesView lesson={lesson} onFinished={onSlidesViewed} />
+          )}
         </View>
       ) : null}
       {shown === 'test' ? (

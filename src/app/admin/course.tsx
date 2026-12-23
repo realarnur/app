@@ -10,6 +10,7 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { ToggleRow } from '@/components/ui/ToggleRow';
 import { uid } from '@/domain/random';
+import { deleteSlideFiles } from '@/services/slides';
 import { useContent } from '@/store';
 import { confirm, toast } from '@/store/ui';
 import { colors, spacing } from '@/theme/tokens';
@@ -57,7 +58,9 @@ export default function AdminCourse() {
   };
   const removeModule = async (m: Module) => {
     if (!(await confirm({ title: 'Модульді жою', message: `«${m.title}» және оның ${m.lessonIds.length} сабағы жойылады.`, confirmLabel: 'Жою', destructive: true }))) return;
+    const removed = m.lessonIds.map((id) => lessons[id]);
     useContent.getState().deleteModule(m.id);
+    void deleteSlideFiles(removed);
     toast('Модуль жойылды', 'info');
   };
 

@@ -66,6 +66,8 @@ export const colors = {
 
   overlay: 'rgba(3,14,16,0.6)',
   videoBackdrop: '#000000',
+  /** Uploaded slides are drawn on white, as in PowerPoint and PDF readers. */
+  paper: '#FFFFFF',
   coverShade: 'rgba(8,24,28,0.35)',
 } as const;
 
