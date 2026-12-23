@@ -8,6 +8,7 @@ import { colors, radius, spacing } from '@/theme/tokens';
 import type { SlideFile } from '@/types/models';
 import { GlassIconButton } from '../glass/GlassIconButton';
 import { Notice } from '../ui/primitives';
+import { SectionBody } from '../ui/SectionBody';
 import { Text } from '../ui/Text';
 import type { SlideDeckProps } from './SlideDeck';
 
@@ -107,7 +108,7 @@ export function SlideFileView({ file, visible, onFinished }: { file: SlideFile; 
     if (n === count - 1) onFinished();
   };
   return (
-    <View>
+    <SectionBody tone="slides">
       <View style={[styles.frame, { aspectRatio: info?.ratio ?? 16 / 9 }]}>
         <Deck
           file={file}
@@ -131,7 +132,7 @@ export function SlideFileView({ file, visible, onFinished }: { file: SlideFile; 
         <GlassIconButton icon={Expand} label="Толық экран" onPress={() => setFull(true)} disabled={!info} testID="slide-file-full" />
       </View>
       {full ? <SlideFullScreen file={file} page={page} onPage={show} onClose={() => setFull(false)} /> : null}
-    </View>
+    </SectionBody>
   );
 }
 
