@@ -16,6 +16,7 @@ import { TabBarView } from '@/components/glass';
 import { haptic } from '@/services/haptics';
 import { useCurrentUser, useSession } from '@/store';
 import { useReduceMotion } from '@/theme/a11y';
+import { ToneProvider } from '@/theme/tone';
 import { motion, tabBar } from '@/theme/tokens';
 import { activeTabIndex, hidesTabBar, tabsForRole, type RoleTab } from './roleTabs';
 
@@ -64,6 +65,7 @@ export function GlobalTabBar() {
 
   return (
     <Animated.View pointerEvents={visible ? 'box-none' : 'none'} aria-hidden={!visible} style={[styles.dock, { height: hideBy }, style]}>
+      <ToneProvider name={tabs[index]?.tone ?? 'home'}>
       <TabBarView
         items={items}
         activeIndex={index}
@@ -76,6 +78,7 @@ export function GlobalTabBar() {
           else router.dismissTo(tab.href as never);
         }}
       />
+      </ToneProvider>
     </Animated.View>
   );
 }

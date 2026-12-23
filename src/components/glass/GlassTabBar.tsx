@@ -11,7 +11,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useReduceMotion } from '@/theme/a11y';
-import { colors, motion, radius, shadows, tabBar } from '@/theme/tokens';
+import { useTone } from '@/theme/tone';
+import { colors, fade, motion, radius, shadows, tabBar } from '@/theme/tokens';
 import { Text } from '../ui/Text';
 import { GlassView } from './GlassView';
 
@@ -48,6 +49,7 @@ export function TabBarView({
   bottomInset: number;
 }) {
   const reduceMotion = useReduceMotion();
+  const tone = useTone();
   const { width: screenW } = useWindowDimensions();
   const shown = activeIndex >= 0;
   const idx = Math.max(0, activeIndex);
@@ -87,7 +89,7 @@ export function TabBarView({
       >
         {shown ? (
           <Animated.View pointerEvents="none" style={[styles.capsuleWrap, capsule]}>
-            <GlassView material="accent" radius={radius.pill} style={StyleSheet.absoluteFill} />
+            <View style={[StyleSheet.absoluteFill, styles.capsule, { backgroundColor: tone.soft, borderColor: fade(tone.accent, 0.45) }]} />
           </Animated.View>
         ) : null}
         {items.map((item, i) => (
@@ -122,6 +124,7 @@ function TabButton({
   onPress: () => void;
   onLongPress?: () => void;
 }) {
+  const tone = useTone();
   const Icon = item.icon;
   const pop = useSharedValue(1);
   const lift = useSharedValue(focused ? 1 : 0);
@@ -156,7 +159,7 @@ function TabButton({
       style={({ pressed }) => [styles.item, pressed ? styles.pressed : null]}
     >
       <Animated.View style={iconStyle}>
-        <Icon size={22} color={focused ? colors.accentStrong : colors.textSecondary} strokeWidth={focused ? 2.3 : 1.9} />
+        <Icon size={22} color={focused ? tone.accentStrong : colors.textSecondary} strokeWidth={focused ? 2.3 : 1.9} />
         {item.badge ? (
           <View style={styles.badge}>
             <Text variant="micro" color={colors.onSolid} style={{ fontSize: 9, lineHeight: 12 }}>
@@ -166,7 +169,7 @@ function TabButton({
         ) : null}
       </Animated.View>
       <Animated.View style={labelStyle}>
-        <Text variant="micro" numberOfLines={1} color={focused ? colors.accentStrong : colors.textSecondary} style={{ marginTop: 3, fontSize: 10.5, letterSpacing: 0.1 }}>
+        <Text variant="micro" numberOfLines={1} color={focused ? tone.accentStrong : colors.textSecondary} style={{ marginTop: 3, fontSize: 10.5, letterSpacing: 0.1 }}>
           {item.label}
         </Text>
       </Animated.View>
@@ -183,6 +186,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: PAD,
     boxShadow: shadows.floating,
   },
+  capsule: { borderRadius: radius.pill, borderWidth: 1 },
   capsuleWrap: { position: 'absolute', top: PAD, bottom: PAD, borderRadius: radius.pill, overflow: 'hidden' },
   item: { flex: 1, height: '100%', alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.6 },

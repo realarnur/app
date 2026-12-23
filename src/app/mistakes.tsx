@@ -11,7 +11,7 @@ import { relativeTime } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
 import { startMistakes } from '@/services/testing';
 import { useContent, useCurrentUserId, useLearning } from '@/store';
-import { colors, spacing } from '@/theme/tokens';
+import { sectionTones, spacing } from '@/theme/tokens';
 
 export default function Mistakes() {
   const userId = useCurrentUserId();
@@ -36,7 +36,7 @@ export default function Mistakes() {
     <Screen title="Қатемен жұмыс">
       <GlassCard variant="glass" style={{ marginBottom: spacing.lg }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-          <RefreshCcw size={24} color={colors.accentStrong} />
+          <RefreshCcw size={24} color={sectionTones.tests.accentStrong} />
           <View style={{ flex: 1 }}>
             <Text variant="h3">{openCount} түзетілмеген қате</Text>
             <Text variant="caption" tone="secondary">

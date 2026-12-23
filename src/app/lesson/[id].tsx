@@ -19,12 +19,15 @@ import { startTest } from '@/services/testing';
 import { goBackOr } from '@/services/session';
 import { useContent, useCurrentUserId, useLearning, useSession, useSettings, useUserAttempts } from '@/store';
 import { toast } from '@/store/ui';
-import { spacing } from '@/theme/tokens';
+import { spacing, type ToneName } from '@/theme/tokens';
 
 /** Wait for the page's own opening animation before building the hidden sections. */
 const PREPARE_MS = 600;
 
 type Section = 'video' | 'theory' | 'summary' | 'slides' | 'test';
+
+/** Each section has its own colours; the section bodies in `LessonSections` use the same ones. */
+const TONES: Record<Section, ToneName> = { video: 'course', theory: 'home', summary: 'results', slides: 'slides', test: 'tests' };
 
 export default function LessonScreen() {
   const { id, section } = useLocalSearchParams<{ id: string; section?: Section }>();
@@ -70,11 +73,11 @@ export default function LessonScreen() {
 
   const segments = useMemo(
     () => [
-      { key: 'video' as const, label: 'Видео', done: progress?.videoWatched },
-      { key: 'theory' as const, label: 'Теория', done: progress?.theoryRead },
-      { key: 'summary' as const, label: 'Конспект', done: progress?.summaryRead },
-      { key: 'slides' as const, label: 'Слайд', done: progress?.slidesViewed },
-      { key: 'test' as const, label: 'Тест', done: progress?.testPassed },
+      { key: 'video' as const, label: 'Видео', tone: TONES.video, done: progress?.videoWatched },
+      { key: 'theory' as const, label: 'Теория', tone: TONES.theory, done: progress?.theoryRead },
+      { key: 'summary' as const, label: 'Конспект', tone: TONES.summary, done: progress?.summaryRead },
+      { key: 'slides' as const, label: 'Слайд', tone: TONES.slides, done: progress?.slidesViewed },
+      { key: 'test' as const, label: 'Тест', tone: TONES.test, done: progress?.testPassed },
     ],
     [progress],
   );
@@ -137,6 +140,7 @@ export default function LessonScreen() {
     <Screen
       title={lesson.title}
       largeTitle={false}
+      tone={TONES[shown ?? tab]}
       scrollKey={shown ?? tab}
       headerRight={
         <>

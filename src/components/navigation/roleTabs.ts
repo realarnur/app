@@ -4,6 +4,7 @@
  */
 import type { LucideIcon } from 'lucide-react-native';
 import { BookOpen, CalendarDays, ChartColumn, ClipboardList, Ellipsis, House, LayoutDashboard, ListChecks, Users } from 'lucide-react-native';
+import type { ToneName } from '@/theme/tokens';
 import type { Role } from '@/types/models';
 
 export interface RoleTab {
@@ -12,21 +13,23 @@ export interface RoleTab {
   href: string;
   label: string;
   icon: LucideIcon;
+  /** The section's colours, shared by the tab, its page and every page opened from it. */
+  tone: ToneName;
 }
 
 export const STUDENT_TABS: RoleTab[] = [
-  { name: 'home', href: '/home', label: 'Басты бет', icon: House },
-  { name: 'course', href: '/course', label: 'Курс', icon: BookOpen },
-  { name: 'tests', href: '/tests', label: 'Тест', icon: ListChecks },
-  { name: 'analytics', href: '/analytics', label: 'Нәтиже', icon: ChartColumn },
+  { name: 'home', href: '/home', label: 'Басты бет', icon: House, tone: 'home' },
+  { name: 'course', href: '/course', label: 'Курс', icon: BookOpen, tone: 'course' },
+  { name: 'tests', href: '/tests', label: 'Тест', icon: ListChecks, tone: 'tests' },
+  { name: 'analytics', href: '/analytics', label: 'Нәтиже', icon: ChartColumn, tone: 'results' },
 ];
 
 export const TEACHER_TABS: RoleTab[] = [
-  { name: 'index', href: '/teacher', label: 'Басты бет', icon: LayoutDashboard },
-  { name: 'groups', href: '/teacher/groups', label: 'Топтар', icon: Users },
-  { name: 'work', href: '/teacher/work', label: 'Тапсырма', icon: ClipboardList },
-  { name: 'schedule', href: '/teacher/schedule', label: 'Кесте', icon: CalendarDays },
-  { name: 'more', href: '/teacher/more', label: 'Тағы', icon: Ellipsis },
+  { name: 'index', href: '/teacher', label: 'Басты бет', icon: LayoutDashboard, tone: 'home' },
+  { name: 'groups', href: '/teacher/groups', label: 'Топтар', icon: Users, tone: 'course' },
+  { name: 'work', href: '/teacher/work', label: 'Тапсырма', icon: ClipboardList, tone: 'tests' },
+  { name: 'schedule', href: '/teacher/schedule', label: 'Кесте', icon: CalendarDays, tone: 'results' },
+  { name: 'more', href: '/teacher/more', label: 'Тағы', icon: Ellipsis, tone: 'slides' },
 ];
 
 /** Which tab a sub-screen belongs to: the first matching path prefix wins. */
@@ -95,4 +98,16 @@ export function activeTabIndex(role: Role | undefined, path: string): number {
   if (own >= 0) return own;
   const parent = parentTab(role, path);
   return tabs.findIndex((t) => t.name === parent);
+}
+
+/** The colours of a page, from its route name (`lesson/[id]`, or the bare tab name), matching the highlighted tab. */
+export function toneForRoute(role: Role | undefined, route: string): ToneName {
+  const tabs = tabsForRole(role);
+  if (!tabs) return 'home';
+  const own = tabs.find((t) => t.name === route);
+  if (own) return own.tone;
+  const paths = role === 'teacher' ? [`/${route}`, `/teacher/${route}`] : [`/${route}`];
+  const fallback = parentTab(role, '/');
+  const parent = paths.map((p) => parentTab(role, p)).find((name) => name !== fallback) ?? fallback;
+  return tabs.find((t) => t.name === parent)?.tone ?? 'home';
 }

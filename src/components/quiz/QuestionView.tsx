@@ -12,7 +12,8 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 import { haptic } from '@/services/haptics';
 import { useContent } from '@/store';
 import { useReduceMotion } from '@/theme/a11y';
-import { alpha, colors, ink, radius, soft, spacing } from '@/theme/tokens';
+import { useTone } from '@/theme/tone';
+import { colors, fade, ink, radius, soft, spacing } from '@/theme/tokens';
 import type { ID, Question, TestResponse } from '@/types/models';
 import { GlassIconButton } from '../glass/GlassIconButton';
 import { Illustration } from '../illustrations/Illustration';
@@ -44,6 +45,7 @@ export interface QuestionViewProps {
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
 export function QuestionView({ question: q, order, response, onChange, review, showExplanation = review }: QuestionViewProps) {
+  const tone = useTone();
   const maps = useContent((s) => s.maps);
   const map = q.map ? maps.find((m) => m.id === q.map!.mapId) : undefined;
 
@@ -57,7 +59,7 @@ export function QuestionView({ question: q, order, response, onChange, review, s
       ) : null}
 
       {q.context ? (
-        <View style={styles.context}>
+        <View style={[styles.context, { backgroundColor: tone.soft, borderLeftColor: tone.accent }]}>
           <Text variant="micro" tone="accentStrong" style={{ marginBottom: 6 }}>
             ДЕРЕККӨЗ ҮЗІНДІСІ
           </Text>
@@ -89,7 +91,7 @@ export function QuestionView({ question: q, order, response, onChange, review, s
       )}
 
       {showExplanation ? (
-        <View style={styles.explanation}>
+        <View style={[styles.explanation, { backgroundColor: fade(tone.accent, 0.12), borderColor: fade(tone.accent, 0.3) }]}>
           <Text variant="micro" tone="accentStrong" style={{ marginBottom: 4 }}>
             ТҮСІНДІРМЕ
           </Text>
@@ -101,6 +103,7 @@ export function QuestionView({ question: q, order, response, onChange, review, s
 }
 
 function OptionsInput({ q, order, response, onChange, review }: Omit<QuestionViewProps, 'question'> & { q: Question }) {
+  const tone = useTone();
   const options = useMemo(() => {
     const byId = new Map((q.options ?? []).map((o) => [o.id, o]));
     const ids = order?.length ? order : (q.options ?? []).map((o) => o.id);
@@ -122,7 +125,7 @@ function OptionsInput({ q, order, response, onChange, review }: Omit<QuestionVie
         const isSel = selected.includes(o.id);
         const isCorrect = correct.has(o.id);
         let border: string = ink(0.12);
-        let bg: string = colors.card;
+        let bg: string = tone.card;
         if (review) {
           if (isCorrect) {
             border = colors.success;
@@ -132,8 +135,8 @@ function OptionsInput({ q, order, response, onChange, review }: Omit<QuestionVie
             bg = soft.error;
           }
         } else if (isSel) {
-          border = colors.accent;
-          bg = soft.accent;
+          border = tone.accent;
+          bg = tone.soft;
         }
         return (
           <Pressable
@@ -154,14 +157,14 @@ function OptionsInput({ q, order, response, onChange, review }: Omit<QuestionVie
             <Animated.View
               key={isSel ? 'on' : 'off'}
               entering={isSel && !review && !reduceMotion ? ZoomIn.duration(200) : undefined}
-              style={[styles.letter, isSel && !review && { backgroundColor: colors.accent, borderColor: colors.accent }, multi && { borderRadius: 7 }]}
+              style={[styles.letter, isSel && !review && { backgroundColor: tone.accent, borderColor: tone.accent }, multi && { borderRadius: 7 }]}
             >
               {review && isCorrect ? (
                 <Check size={14} color={colors.success} strokeWidth={3} />
               ) : review && isSel ? (
                 <X size={14} color={colors.error} strokeWidth={3} />
               ) : (
-                <Text variant="micro" color={isSel ? colors.onAccent : colors.textSecondary}>
+                <Text variant="micro" color={isSel && !review ? tone.onAccent : colors.textSecondary}>
                   {LETTERS[i]}
                 </Text>
               )}
@@ -177,6 +180,7 @@ function OptionsInput({ q, order, response, onChange, review }: Omit<QuestionVie
 }
 
 function MatchingInput({ q, order, response, onChange, review }: Omit<QuestionViewProps, 'question'> & { q: Question }) {
+  const tone = useTone();
   const pairs = q.pairs ?? [];
   const rightOrder = order?.length ? order : pairs.map((p) => p.id);
   const rights = rightOrder.map((id) => pairs.find((p) => p.id === id)).filter((p): p is NonNullable<typeof p> => !!p);
@@ -203,7 +207,7 @@ function MatchingInput({ q, order, response, onChange, review }: Omit<QuestionVi
             onPress={() => setActive(p.id)}
             style={[
               styles.matchRow,
-              isActive && { borderColor: colors.accent, backgroundColor: alpha('accent', 0.16) },
+              isActive && { borderColor: tone.accent, backgroundColor: fade(tone.accent, 0.16) },
               review && { borderColor: ok ? colors.success : colors.error },
             ]}
             accessibilityRole="button"
@@ -212,7 +216,7 @@ function MatchingInput({ q, order, response, onChange, review }: Omit<QuestionVi
             <Text variant="callout" weight="600" style={{ flex: 1 }}>
               {i + 1}. {p.left}
             </Text>
-            <View style={[styles.matchSlot, chosenText && { borderStyle: 'solid', borderColor: alpha('accent', 0.5) }]}>
+            <View style={[styles.matchSlot, chosenText && { borderStyle: 'solid', borderColor: fade(tone.accent, 0.5) }]}>
               <Text variant="caption" tone={chosenText ? 'primary' : 'muted'} numberOfLines={2}>
                 {chosenText ?? '— таңдаңыз —'}
               </Text>
@@ -258,6 +262,7 @@ function MatchingInput({ q, order, response, onChange, review }: Omit<QuestionVi
 }
 
 function OrderingInput({ q, order, response, onChange, review }: Omit<QuestionViewProps, 'question'> & { q: Question }) {
+  const tone = useTone();
   const items = q.orderItems ?? [];
   const current = response?.order ?? order ?? items.map((i) => i.id);
   const byId = new Map(items.map((i) => [i.id, i]));
@@ -282,7 +287,7 @@ function OrderingInput({ q, order, response, onChange, review }: Omit<QuestionVi
         const ok = review ? items[idx]?.id === id : undefined;
         return (
           <View key={id} style={[styles.orderRow, review && { borderColor: ok ? colors.success : colors.error }]} accessibilityLabel={`${idx + 1}-орын: ${it.text}`}>
-            <View style={styles.orderIdx}>
+            <View style={[styles.orderIdx, { backgroundColor: fade(tone.accent, 0.25) }]}>
               <Text variant="caption" weight="700">
                 {idx + 1}
               </Text>
@@ -323,9 +328,7 @@ const styles = StyleSheet.create({
   context: {
     padding: spacing.lg,
     borderRadius: radius.md,
-    backgroundColor: colors.card,
     borderLeftWidth: 3,
-    borderLeftColor: colors.accent,
     marginBottom: spacing.lg,
   },
   option: {
@@ -350,9 +353,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     padding: spacing.lg,
     borderRadius: radius.md,
-    backgroundColor: alpha('accent', 0.12),
     borderWidth: 1,
-    borderColor: alpha('accent', 0.3),
   },
   matchRow: {
     flexDirection: 'row',
@@ -384,5 +385,5 @@ const styles = StyleSheet.create({
     borderColor: ink(0.12),
     backgroundColor: ink(0.04),
   },
-  orderIdx: { width: 28, height: 28, borderRadius: 14, backgroundColor: alpha('accent', 0.25), alignItems: 'center', justifyContent: 'center' },
+  orderIdx: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
 });

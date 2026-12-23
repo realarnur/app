@@ -40,7 +40,7 @@ export default function Results() {
           eyebrow="Болжамды ҰБТ балы"
           title="Алдымен бір тест тапсырыңыз"
           meta="Содан кейін мұнда болжамды балыңыз бен әлсіз тақырыптарыңыз көрінеді."
-          action={{ label: 'Сынақ тестін бастау', onPress: startUnt, testID: 'results-start' }}
+          action={{ label: 'Сынақ тестін бастау', onPress: startUnt, testID: 'results-start', exam: true }}
         />
       </Screen>
     );

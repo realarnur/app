@@ -90,16 +90,60 @@ export function alpha(key: keyof typeof accentRgb, opacity: number): string {
   return `rgba(${accentRgb[key]},${opacity})`;
 }
 
+/** One colour family per section of the app, so pages of different sections never look the same. */
+export interface SectionTone {
+  bg: string;
+  card: string;
+  accent: string;
+  /** Text and icons on `soft`. */
+  accentStrong: string;
+  /** Text and icons on a solid `accent` fill. */
+  onAccent: string;
+  /** Quiet fill: the active capsule, highlighted cards. */
+  soft: string;
+  hero: string;
+  onHeroMuted: string;
+}
+
+export const sectionTones = {
+  /** Басты бет; sign-in, profile and the admin's pages too. */
+  home: { bg: colors.bg, card: colors.card, accent: colors.accent, accentStrong: colors.accentStrong, onAccent: colors.onAccent, soft: soft.accent, hero: colors.hero, onHeroMuted: colors.onHeroMuted },
+  /** Курс, the lesson's video. */
+  course: { bg: '#101D35', card: '#1B2C4C', accent: '#8DBBFF', accentStrong: '#DCE9FF', onAccent: '#0A1A33', soft: '#27426F', hero: '#2B5BA8', onHeroMuted: '#DCE8FB' },
+  /** Everything about tests. */
+  tests: { bg: '#251B0C', card: '#392B16', accent: '#FFCB5C', accentStrong: '#FFEBC0', onAccent: '#2E1F00', soft: '#58421B', hero: '#7D540F', onHeroMuted: '#FBE8C4' },
+  /** Нәтиже, the lesson's summary. */
+  results: { bg: '#15240F', card: '#22381B', accent: '#ABDF7B', accentStrong: '#E2F6CF', onAccent: '#152A05', soft: '#365626', hero: '#3E7424', onHeroMuted: '#E0F2D3' },
+  /** The lesson's slides. */
+  slides: { bg: '#2A131B', card: '#40212C', accent: '#FFA3B8', accentStrong: '#FFE1E8', onAccent: '#3A0A18', soft: '#653244', hero: '#96395A', onHeroMuted: '#FBDFE7' },
+} as const satisfies Record<string, SectionTone>;
+
+export type ToneName = keyof typeof sectionTones;
+
+/** A `#RRGGBB` token with opacity. */
+export function fade(hex: string, opacity: number): string {
+  return `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(',')},${opacity})`;
+}
+
+/**
+ * Buttons that start something, the most important ones on a page: a lighter rim and a halo set
+ * them apart from every other button. Gold starts a lesson, coral starts a test.
+ */
+export const startButtons = {
+  sun: { fill: colors.sun, rim: '#FFE7AE', halo: '0px 0px 0px 4px rgba(255,193,69,0.24)', on: colors.onSun },
+  exam: { fill: '#FF9468', rim: '#FFD3BF', halo: '0px 0px 0px 4px rgba(255,148,104,0.26)', on: '#381204' },
+} as const;
+
 export const shadows = {
   floating: '0px 8px 24px rgba(3,14,16,0.35)',
 } as const;
 
 /** Adaptive glass tints: different materials use different opacities on purpose. */
 export const glass = {
-  /** Floating chrome (tab bar, toolbars): most translucent. */
+  /** Floating chrome (tab bar, toolbars): most translucent. `GlassView` tints it with the section's card colour. */
   chrome: { tint: 'rgba(25,62,67,0.88)', fallback: '#193E43', layered: '#193E43', blur: 28 },
   /** Interactive controls (buttons, segmented). */
-  control: { tint: ink(0.08), fallback: '#244C50', layered: '#244C50', blur: 20 },
+  control: { tint: ink(0.08), fallback: '#244C50', layered: ink(0.1), blur: 20 },
   /** Panels (sheets, modals): denser for readability. */
   panel: { tint: 'rgba(25,62,67,0.96)', fallback: '#193E43', layered: '#193E43', blur: 36 },
   /** Accent glass: a tinted surface with pale text, used for the active capsule and highlights. */

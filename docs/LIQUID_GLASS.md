@@ -16,7 +16,8 @@ Source of truth: `src/theme/tokens.ts`, `src/components/glass/*`, `src/theme/a11
 | `accent`, `accentFill` / `onAccent` | `#6FD6CB` / `#06231F` | Links, icons, chart marks; solid buttons with dark text |
 | `accentStrong` | `#CFF5EF` | Text and icons on `soft.accent` |
 | `hero` / `onHero` / `onHeroMuted` | `#0E716E` / `#FFFFFF` / `#D2F1EC` | `HeroCard`: at most one per screen |
-| `sun` / `onSun` | `#FFC145` / `#3A2600` | The button on a hero panel, always with dark text |
+| `sun` / `onSun` | `#FFC145` / `#3A2600` | Starts or continues a lesson, always with dark text |
+| `startButtons.exam` | `#FF9468` / `#381204` | Starts a test |
 | `text` / `textSecondary` / `textMuted` | `#EFF8F6` / `#BCD4D2` / `#9FBDBA` | Text hierarchy |
 | `success` / `error` / `warning` | `#A3E27F` / `#FFA596` / `#FFCF70` | Status (always paired with an icon or a label) |
 | `soft.*` | muted dark tints | Fill behind text or an icon of the matching bright colour (`Chip`, `IconTile`) |
@@ -27,7 +28,23 @@ See `glass` in tokens: `chrome` (tab bar, headers), `control` (segmented control
 
 Every colour of the app is defined in `tokens.ts`, including module covers, period and person colours, avatars and the PDF styles; components never contain raw hex or `rgba(...)`. Outside it the palette only appears in `app.json`, and the demo users' saved avatar colours in `src/data` (old lilac ones are shown in the new palette by `avatarTint`, without touching stored data).
 
-Contrast (WCAG): `textMuted` on `bg` 7.7:1 and on `card` 5.8:1, `accent` on `card` 6.7:1, `onAccent` on `accentFill` 9.6:1, `onSun` on `sun` 8.9:1, `onHeroMuted` on `hero` 4.9:1, `accentStrong` / `success` / `error` / `warning` on their soft tints 7.5 / 5.6 / 5.2 / 6.5:1.
+### Section colours
+
+Each section has its own family in `sectionTones` (tokens): background, card, accent, soft tint and hero panel. `Screen` picks it from the tab the page belongs to (`toneForRoute` in `roleTabs.ts`); shared components read it with `useTone()`. In page code outside `Screen`'s children use `sectionTones.<name>`.
+
+| Tone | Student | In a lesson | Teacher |
+| --- | --- | --- | --- |
+| `home` turquoise | Басты бет, profile, settings | Теория | Басты бет |
+| `course` blue | Курс, atlas, timeline, search | Видео | Топтар |
+| `tests` amber | Тест, a running test, mistakes | Тест | Тапсырма |
+| `results` green | Нәтиже, history | Конспект | Кесте |
+| `slides` rose | | Слайд | Тағы |
+
+`success`, `error`, `warning` stay the same everywhere. On every tone body text is at least 5.3:1, white on the hero panel at least 5.6:1.
+
+Buttons that start something (`GlassButton` `sun` and `exam`, colours in `startButtons`) have a lighter 2 px rim and a soft halo, so they differ from every other button: gold with a play icon for a lesson, coral with a checklist icon for a test.
+
+Contrast on the home tone (WCAG): `textMuted` on `bg` 7.7:1 and on `card` 5.8:1, `accent` on `card` 6.7:1, `onAccent` on `accentFill` 9.6:1, `onSun` on `sun` 8.9:1, `onHeroMuted` on `hero` 4.9:1, `accentStrong` / `success` / `error` / `warning` on their soft tints 7.5 / 5.6 / 5.2 / 6.5:1.
 
 ### Minimal style
 - Pages sit on a **flat** deep blue-green backdrop (`AmbientBackground` no longer draws light pools).
@@ -81,8 +98,9 @@ Layering detail (web): the glass container has `zIndex: 0` and its background la
 | Where | What moves | Code |
 |---|---|---|
 | Opening a page | The new page fades in while sliding 28 pt from the right; the page underneath dims and recedes slightly. A running test rises from the bottom instead; switching area (sign-in, role homes, onboarding) cross-fades with a slight zoom. Going back reverses it. | `components/navigation/AppStack.tsx` (native stack on iOS/Android) and `AppStack.web.tsx` (JavaScript stack on the web, where the native stack has no transitions) |
-| Switching tabs | A plain 150 ms cross-fade; the pages share one background, so nothing goes blank halfway. The other tabs are rendered in the background, one at a time, shortly after the first screen appears, so a switch never waits for a page to be built | `components/navigation/tabTransitions.ts`, `usePreloadTabs.ts` |
+| Switching tabs | A 200 ms cross-fade from one section's colours to the next, with a 24 pt move from the side the tab is on; nothing goes blank halfway. The other tabs are rendered in the background, one at a time, shortly after the first screen appears, so a switch never waits for a page to be built | `components/navigation/tabTransitions.ts`, `usePreloadTabs.ts` |
 | Bottom menu | One bar above every student and teacher page, so pages move underneath it while it stays still; the capsule glides to the new tab; on a running test, chat or edit form the bar slides down out of the way | `components/navigation/GlobalTabBar.tsx` |
+| Lesson sections | The background eases to the section's colour (220 ms) and the content slides in 18 pt (200 ms). Both are CSS animations, off the main thread | `SectionBody`, `AmbientBackground` |
 | Page content | Blocks rise in one after another (25 pt, 35 ms apart, at most 6 steps) the first time a page opens (iOS and Android only; in a browser just the page moves); content that appears later fades in | `Screen` + `components/ui/enter.ts` |
 | Numbers | Stat tiles count up to their value (whole numbers only) | `components/ui/CountUp.tsx` |
 | Lists you edit | Removed notifications, saved items, downloads and mistakes fade out and the rest glide up | `components/ui/MotionItem.tsx` |

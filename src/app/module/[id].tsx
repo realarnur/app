@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { Award, Lock, PlayCircle } from 'lucide-react-native';
+import { Award, Lock, ListChecks } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { LessonRow } from '@/components/course/CourseBits';
@@ -13,7 +13,7 @@ import { useNow } from '@/hooks/useNow';
 import { useStudentSummary } from '@/hooks/useStudent';
 import { startTest } from '@/services/testing';
 import { useContent, useCurrentUserId, useUserAttempts, useUserProgress } from '@/store';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, radius, sectionTones, spacing } from '@/theme/tokens';
 
 export default function ModuleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -77,7 +77,7 @@ export default function ModuleScreen() {
           <SectionHeader title="Модульдік емтихан" />
           <GlassCard variant={examUnlocked ? 'accent' : 'translucent'}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-              <Award size={26} color={examUnlocked ? colors.accentStrong : colors.textMuted} />
+              <Award size={26} color={examUnlocked ? sectionTones.course.accentStrong : colors.textMuted} />
               <View style={{ flex: 1 }}>
                 <Text variant="callout" weight="700">
                   {exam.title}
@@ -89,7 +89,7 @@ export default function ModuleScreen() {
               </View>
             </View>
             {examUnlocked ? (
-              <GlassButton title={examBest != null ? 'Қайта тапсыру' : 'Емтиханды бастау'} icon={PlayCircle} style={{ marginTop: spacing.md }} onPress={() => startTest(exam.id)} />
+              <GlassButton title={examBest != null ? 'Қайта тапсыру' : 'Емтиханды бастау'} icon={ListChecks} variant="exam" style={{ marginTop: spacing.md }} onPress={() => startTest(exam.id)} />
             ) : (
               <Text variant="micro" tone="muted" style={{ marginTop: spacing.sm }}>
                 Емтихан модульдің барлық сабақтары аяқталғанда ашылады.

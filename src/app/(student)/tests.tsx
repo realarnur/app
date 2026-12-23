@@ -42,14 +42,14 @@ export default function Tests() {
           title={session.title}
           meta={`${answered}/${session.questionIds.length} жауап берілді`}
           progress={answered / Math.max(1, session.questionIds.length)}
-          action={{ label: 'Жалғастыру', onPress: resumeActive, testID: 'test-resume' }}
+          action={{ label: 'Жалғастыру', onPress: resumeActive, testID: 'test-resume', exam: true }}
         />
       ) : (
         <HeroCard
           eyebrow="Демо формат"
           title="ҰБТ сынақ тесті"
           meta={`${Math.min(untConfig.questionCount, pool)} сұрақ · ${untConfig.timeLimitMin} мин`}
-          action={{ label: 'Сынақты бастау', onPress: startUnt, testID: 'test-cat-unt' }}
+          action={{ label: 'Сынақты бастау', onPress: startUnt, testID: 'test-cat-unt', exam: true }}
         />
       )}
 

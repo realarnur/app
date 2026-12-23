@@ -16,7 +16,8 @@ import { GlassView as NativeGlassView, isGlassEffectAPIAvailable } from 'expo-gl
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
-import { alpha, colors, glass, scheme, type GlassMaterial } from '@/theme/tokens';
+import { useTone } from '@/theme/tone';
+import { colors, fade, glass, scheme, type GlassMaterial, type SectionTone } from '@/theme/tokens';
 import { useReduceTransparency } from '@/theme/a11y';
 
 export type GlassMode = 'native' | 'blur' | 'backdrop' | 'layered' | 'solid';
@@ -58,6 +59,12 @@ export function platformGlassMode(reduceTransparency = false): GlassMode {
   return 'layered';
 }
 
+/** Chrome, panels and accent surfaces take the colours of the section they are in. */
+function toned(material: GlassMaterial, tone: SectionTone) {
+  if (material === 'accent') return { tint: tone.soft, layered: tone.soft, fallback: tone.soft };
+  return { tint: fade(tone.card, material === 'chrome' ? 0.88 : 0.96), layered: tone.card, fallback: tone.card };
+}
+
 export interface GlassViewProps extends ViewProps {
   material?: GlassMaterial;
   radius?: number;
@@ -87,13 +94,15 @@ export function GlassView({
   const reduceTransparency = useReduceTransparency();
   const mode = platformGlassMode(reduceTransparency);
   const spec = glass[material];
+  const tone = useTone();
+  const base = material === 'control' ? spec : toned(material, tone);
   const shape: ViewStyle = { borderRadius: radius };
 
   if (mode === 'native') {
     return (
       <NativeGlassView
         glassEffectStyle="regular"
-        tintColor={tint ?? (material === 'accent' ? alpha('accent', 0.22) : undefined)}
+        tintColor={tint ?? (material === 'accent' ? fade(tone.accent, 0.22) : undefined)}
         colorScheme={scheme}
         isInteractive={interactive}
         style={[shape, style]}
@@ -108,7 +117,7 @@ export function GlassView({
   if (mode === 'blur') {
     layers.push(
       <BlurView key="blur" tint={scheme === 'dark' ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'} intensity={Math.min(100, spec.blur * 2.4)} style={StyleSheet.absoluteFill} />,
-      <View key="tint" style={[StyleSheet.absoluteFill, { backgroundColor: tint ?? spec.tint }]} />,
+      <View key="tint" style={[StyleSheet.absoluteFill, { backgroundColor: tint ?? base.tint }]} />,
     );
   } else if (mode === 'backdrop') {
     // Extra saturation turns dark blue surfaces neon at the capsule corners, so only a light scheme gets it.
@@ -118,7 +127,7 @@ export function GlassView({
         key="backdrop"
         style={[
           StyleSheet.absoluteFill,
-          { backgroundColor: tint ?? spec.tint },
+          { backgroundColor: tint ?? base.tint },
           // react-native-web forwards these to CSS.
           { backdropFilter: filter, WebkitBackdropFilter: filter } as unknown as ViewStyle,
         ]}
@@ -127,10 +136,10 @@ export function GlassView({
   } else if (mode === 'layered') {
     // Android and touch browsers: denser tint + gradient sheen simulates depth without a blur pass.
     layers.push(
-      <View key="base" style={[StyleSheet.absoluteFill, { backgroundColor: spec.layered }]} />,
+      <View key="base" style={[StyleSheet.absoluteFill, { backgroundColor: base.layered }]} />,
     );
   } else {
-    layers.push(<View key="solid" style={[StyleSheet.absoluteFill, { backgroundColor: spec.fallback }]} />);
+    layers.push(<View key="solid" style={[StyleSheet.absoluteFill, { backgroundColor: base.fallback }]} />);
   }
 
   return (

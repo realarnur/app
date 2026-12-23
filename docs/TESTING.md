@@ -88,6 +88,9 @@ The QA scripts sign in through the real UI (onboarding → welcome → demo card
 - Phone scrolling and smoothness (December 23, reported from an Android phone):
   - Pages could not be scrolled by touch: when the stack fills the browser window, React Navigation gives each card only `min-height: 100%`, so the page grew past the screen and its ScrollView had nothing to scroll. Cards are now pinned to the window (`AppStack.web.tsx`). Checked with touch swipes at 412×839 on 32 student, teacher and admin pages.
   - Longest freeze with a 6× slower CPU: opening «Теория» 317 → 83 ms, opening a lesson 517 → 317 ms. Lesson sections are built in the background, touch browsers use no live blur, tabs cross-fade without a blank middle, and an unmoved video position is no longer saved again.
+- Section colours and start buttons (December 23, on request):
+  - Home, Курс, Тест and Нәтиже, and the five sections of a lesson, each have their own background, cards and accent (`sectionTones`). Buttons that start a lesson or a test have a rim, a halo and their own colour.
+  - With a 6× slower CPU no switch between tabs or lesson sections got clearly slower than before the change (tabs 50–267 ms against 150–283 ms, lesson sections 133–183 ms against 117–200 ms, longest frame, one run each). Checked in the web export at phone size, not on a device.
 - «Терең көл» palette and simpler student screens (December 23, on request):
   - Four tabs instead of five, one hero action per screen, profile cut from ten links to six (downloads, certificate and the demo panel are in Settings). Nothing was removed from storage: progress saved by the previous build opens unchanged (checked in the browser).
   - Checked in the static web export: lesson, ҰБТ test with exit and resume, result, results tab, topic sheet, and the main student, teacher and admin pages. The dark native materials on iOS and Android have not been checked on a device.
