@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { toast } from '@/store/ui';
 import { formatDateTime } from '@/domain/time';
 import type { LessonAccess } from '@/domain/unlocking';
+import { useTone } from '@/theme/tone';
 import { colors, ink, soft, spacing } from '@/theme/tokens';
 import type { Lesson, LessonProgress, LessonStatus } from '@/types/models';
 import { Chip, type ChipTone } from '../ui/primitives';
@@ -44,6 +45,7 @@ export function LessonRow({
   progress?: LessonProgress;
   index: number;
 }) {
+  const section = useTone();
   const status = access?.status ?? 'locked';
   const locked = status === 'locked' || status === 'scheduled';
   const m = statusMeta[status];
@@ -66,8 +68,8 @@ export function LessonRow({
       pressedScale={0.985}
       testID={`lesson-row-${lesson.id}`}
     >
-      <View style={[styles.lessonIcon, { backgroundColor: status === 'completed' ? soft.success : locked ? ink(0.06) : soft.accent }]}>
-        <Icon size={18} color={status === 'completed' ? colors.success : locked ? colors.textMuted : colors.accentStrong} />
+      <View style={[styles.lessonIcon, { backgroundColor: status === 'completed' ? soft.success : locked ? ink(0.06) : section.soft }]}>
+        <Icon size={18} color={status === 'completed' ? colors.success : locked ? colors.textMuted : section.accentStrong} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text variant="callout" weight="600" numberOfLines={2}>

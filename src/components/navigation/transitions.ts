@@ -15,4 +15,4 @@ export type StackTransition = 'push' | 'fade' | 'up' | 'none';
 /** Route name → transition. Routes not listed use the stack's default. */
 export type TransitionMap = Record<string, StackTransition>;
 
-export const TRANSITION_MS = { open: 300, close: 240, fade: 220, tab: 150, reduced: 120 } as const;
+export const TRANSITION_MS = { open: 300, close: 240, fade: 220, tab: 200, reduced: 120 } as const;

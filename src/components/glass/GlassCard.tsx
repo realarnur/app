@@ -6,6 +6,7 @@
  */
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useTone } from '@/theme/tone';
 import { colors, radius as R, spacing } from '@/theme/tokens';
 import { PressableScale } from '../ui/PressableScale';
 import { GlassView } from './GlassView';
@@ -39,6 +40,7 @@ export function GlassCard({
   accessibilityHint,
   testID,
 }: GlassCardProps) {
+  const tone = useTone();
   let body: React.ReactNode;
 
   if (variant === 'glass' || variant === 'accent') {
@@ -52,7 +54,7 @@ export function GlassCard({
       <View
         style={[
           styles.base,
-          { borderRadius: radius, padding, backgroundColor: colors.card },
+          { borderRadius: radius, padding, backgroundColor: tone.card },
           onPress ? null : style,
         ]}
       >

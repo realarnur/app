@@ -16,7 +16,7 @@ import { goBackOr } from '@/services/session';
 import { useCommunity, useContent, useCurrentUserId, useLearning } from '@/store';
 import { confirm, toast } from '@/store/ui';
 import { useReduceMotion } from '@/theme/a11y';
-import { alpha, colors, ink, radius, soft, spacing } from '@/theme/tokens';
+import { colors, fade, ink, radius, sectionTones, soft, spacing } from '@/theme/tokens';
 import type { Question } from '@/types/models';
 
 export default function QuizSession() {
@@ -30,6 +30,7 @@ export default function QuizSession() {
   const submitSession = useLearning((s) => s.submitSession);
   const notify = useCommunity((s) => s.notify);
   const now = useNow(1000);
+  const tone = sectionTones.tests;
   const [navOpen, setNavOpen] = useState(false);
   const submitting = useRef(false);
   const reduceMotion = useReduceMotion();
@@ -142,7 +143,7 @@ export default function QuizSession() {
         <View style={{ flex: 1 }} />
         {remainingMs != null ? (
           <View style={[styles.timer, lowTime && { borderColor: colors.error, backgroundColor: soft.error }]} accessibilityLabel={`Қалған уақыт ${formatClock(Math.max(0, remainingMs / 1000))}`} accessibilityLiveRegion={lowTime ? 'polite' : 'none'}>
-            <Timer size={14} color={lowTime ? colors.error : colors.accentStrong} />
+            <Timer size={14} color={lowTime ? colors.error : tone.accentStrong} />
             <Text variant="callout" weight="700" color={lowTime ? colors.error : colors.text} style={{ fontVariant: ['tabular-nums'] }}>
               {formatClock(Math.max(0, Math.ceil(remainingMs / 1000)))}
             </Text>
@@ -180,7 +181,7 @@ export default function QuizSession() {
                 }}
                 style={[
                   styles.cell,
-                  a && { backgroundColor: soft.accent, borderColor: alpha('accent', 0.6) },
+                  a && { backgroundColor: tone.soft, borderColor: fade(tone.accent, 0.6) },
                   cur && { borderColor: colors.text, borderWidth: 2 },
                 ]}
                 accessibilityRole="button"
@@ -195,7 +196,7 @@ export default function QuizSession() {
           })}
         </View>
         <View style={styles.legend}>
-          <Legend color={soft.accent} label="Жауап берілген" />
+          <Legend color={tone.soft} label="Жауап берілген" />
           <Legend color={ink(0.05)} label="Жауапсыз" />
           <Legend color={colors.warning} label="Белгіленген" dot />
         </View>
@@ -226,8 +227,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: alpha('accent', 0.35),
-    backgroundColor: alpha('accent', 0.14),
+    borderColor: fade(sectionTones.tests.accent, 0.35),
+    backgroundColor: fade(sectionTones.tests.accent, 0.14),
   },
   footer: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: 6 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

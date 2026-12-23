@@ -6,11 +6,15 @@
 import React, { isValidElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Platform, RefreshControl, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import { useRoute } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSession } from '@/store';
 import { useReduceMotion } from '@/theme/a11y';
-import { colors, layout, spacing, tabBar } from '@/theme/tokens';
+import { ToneProvider } from '@/theme/tone';
+import { colors, layout, spacing, tabBar, type ToneName } from '@/theme/tokens';
 import { GlassHeader, HEADER_HEIGHT } from '../glass/GlassHeader';
 import { useRoleTabs } from '../navigation/GlobalTabBar';
+import { toneForRoute } from '../navigation/roleTabs';
 import { AmbientBackground } from './AmbientBackground';
 import { appear, rise } from './enter';
 import { Text } from './Text';
@@ -40,6 +44,8 @@ export interface ScreenProps {
   contentStyle?: StyleProp<ViewStyle>;
   /** Sticky bottom area (action bars). */
   footer?: React.ReactNode;
+  /** Colours of the page; by default those of the tab it belongs to. */
+  tone?: ToneName;
   /** When this value changes (another section of the same page), the page returns to its top. */
   scrollKey?: string;
   onRefresh?: () => void;
@@ -63,6 +69,7 @@ export function Screen({
   width = 'reading',
   contentStyle,
   footer,
+  tone,
   scrollKey,
   onRefresh,
   refreshing,
@@ -104,6 +111,9 @@ export function Screen({
       ))
     : children;
   const roleTabs = useRoleTabs();
+  const role = useSession((s) => s.role);
+  const route = useRoute();
+  const toneName = tone ?? toneForRoute(roleTabs ? (role ?? undefined) : undefined, route.name);
   const barSpace = !!tabBarSpace || (nav && !!roleTabs);
   const maxW = width === 'reading' ? layout.maxContentWidth : width === 'wide' ? 1180 : undefined;
   const hPad = winW >= layout.tabletBreakpoint ? spacing.xxl : spacing.lg;
@@ -129,6 +139,7 @@ export function Screen({
   );
 
   return (
+    <ToneProvider name={toneName}>
     <View style={styles.root} testID={testID}>
       <AmbientBackground />
       {scroll ? (
@@ -166,6 +177,7 @@ export function Screen({
         </View>
       ) : null}
     </View>
+    </ToneProvider>
   );
 }
 

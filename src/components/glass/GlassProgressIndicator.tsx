@@ -7,7 +7,8 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming, Easing } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { useReduceMotion } from '@/theme/a11y';
-import { colors, ink, radius } from '@/theme/tokens';
+import { useTone } from '@/theme/tone';
+import { ink, radius } from '@/theme/tokens';
 import { Text } from '../ui/Text';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -28,6 +29,7 @@ export interface ProgressRingProps {
 }
 
 export function ProgressRing({ value, size = 96, stroke = 9, color, trackColor = TRACK, label, sublabel, children, accessibilityLabel }: ProgressRingProps) {
+  const tone = useTone();
   const reduceMotion = useReduceMotion();
   const v = Math.max(0, Math.min(1, value || 0));
   const r = (size - stroke) / 2;
@@ -51,7 +53,7 @@ export function ProgressRing({ value, size = 96, stroke = 9, color, trackColor =
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={color ?? colors.accent}
+          stroke={color ?? tone.accent}
           strokeWidth={stroke}
           strokeLinecap="round"
           fill="none"
@@ -89,6 +91,7 @@ export interface ProgressBarProps {
 }
 
 export function ProgressBar({ value, height = 8, color, trackColor = TRACK, style, accessibilityLabel }: ProgressBarProps) {
+  const tone = useTone();
   const reduceMotion = useReduceMotion();
   const v = Math.max(0, Math.min(1, value || 0));
   const w = useSharedValue(reduceMotion ? v : 0);
@@ -104,7 +107,7 @@ export function ProgressBar({ value, height = 8, color, trackColor = TRACK, styl
       accessibilityLabel={accessibilityLabel}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(v * 100) }}
     >
-      <Animated.View style={[{ height: '100%', borderRadius: radius.pill, backgroundColor: color ?? colors.accent }, fill]} />
+      <Animated.View style={[{ height: '100%', borderRadius: radius.pill, backgroundColor: color ?? tone.accent }, fill]} />
     </View>
   );
 }

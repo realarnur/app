@@ -2,11 +2,12 @@ import type { LucideIcon } from 'lucide-react-native';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { haptic } from '@/services/haptics';
-import { colors, ink, radius, spacing, touch } from '@/theme/tokens';
+import { useTone } from '@/theme/tone';
+import { colors, ink, radius, spacing, startButtons, touch } from '@/theme/tokens';
 import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
 
-export type GlassButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success' | 'sun';
+export type GlassButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success' | 'sun' | 'exam';
 export type GlassButtonSize = 'sm' | 'md' | 'lg';
 
 export interface GlassButtonProps {
@@ -40,8 +41,10 @@ export function GlassButton({
   accessibilityHint,
   testID,
 }: GlassButtonProps) {
+  const tone = useTone();
+  const start = variant === 'sun' || variant === 'exam' ? startButtons[variant] : null;
   const h = heights[size];
-  const fg = variant === 'primary' ? colors.onAccent : variant === 'sun' ? colors.onSun : variant === 'danger' || variant === 'success' ? colors.onSolid : variant === 'ghost' ? colors.accentStrong : colors.text;
+  const fg = start ? start.on : variant === 'primary' ? tone.onAccent : variant === 'danger' || variant === 'success' ? colors.onSolid : variant === 'ghost' ? tone.accentStrong : colors.text;
   const iconSize = size === 'sm' ? 16 : 18;
   const content = (
     <View style={[styles.row, { height: h, paddingHorizontal: size === 'sm' ? spacing.md : spacing.xl }]}>
@@ -60,9 +63,11 @@ export function GlassButton({
   );
 
   let surface: React.ReactNode;
-  if (variant === 'primary' || variant === 'danger' || variant === 'success' || variant === 'sun') {
+  if (start) {
+    surface = <View style={[styles.pill, styles.start, { borderRadius: radius.pill, backgroundColor: start.fill, borderColor: start.rim, boxShadow: start.halo }]}>{content}</View>;
+  } else if (variant === 'primary' || variant === 'danger' || variant === 'success') {
     // Flat fill: no gradient, sheen or glow.
-    const fill = FILL[variant];
+    const fill = variant === 'primary' ? tone.accent : FILL[variant];
     surface = <View style={[styles.pill, { borderRadius: radius.pill, backgroundColor: fill }]}>{content}</View>;
   } else if (variant === 'secondary') {
     surface = <View style={[styles.pill, styles.secondary, { borderRadius: radius.pill }]}>{content}</View>;
@@ -90,11 +95,12 @@ export function GlassButton({
   );
 }
 
-/** Flat fills: deep enough for white text (≥ 4.5:1), except sun gold, which carries dark text. */
-const FILL = { primary: colors.accentFill, danger: colors.errorFill, success: colors.successFill, sun: colors.sun } as const;
+/** Deep enough for white text (≥ 4.5:1). */
+const FILL = { danger: colors.errorFill, success: colors.successFill } as const;
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   pill: { overflow: 'hidden' },
+  start: { borderWidth: 2 },
   secondary: { backgroundColor: ink(0.07) },
 });
