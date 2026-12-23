@@ -1,14 +1,13 @@
 /**
  * GlassCard — content container.
- *  • `translucent` (default): faint flat surface with a hairline edge, no blur (cheap in lists).
+ *  • `translucent` (default) and `solid`: flat white surface with a hairline edge, no blur.
  *  • `glass`: full Liquid Glass material (use sparingly: hero / floating panels).
- *  • `solid`: opaque surface for long reading text.
- *  • `accent`: accent-tinted glass for highlighted / primary content.
+ *  • `accent`: pale accent surface for highlighted / primary content.
  */
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useTone } from '@/theme/tone';
 import { colors, radius as R, spacing } from '@/theme/tokens';
-import { useReduceTransparency } from '@/theme/a11y';
 import { PressableScale } from '../ui/PressableScale';
 import { GlassView } from './GlassView';
 
@@ -41,7 +40,7 @@ export function GlassCard({
   accessibilityHint,
   testID,
 }: GlassCardProps) {
-  const reduceTransparency = useReduceTransparency();
+  const tone = useTone();
   let body: React.ReactNode;
 
   if (variant === 'glass' || variant === 'accent') {
@@ -51,12 +50,11 @@ export function GlassCard({
       </GlassView>
     );
   } else {
-    const solid = variant === 'solid' || reduceTransparency;
     body = (
       <View
         style={[
           styles.base,
-          { borderRadius: radius, padding, backgroundColor: solid ? colors.card : 'rgba(255,255,255,0.035)' },
+          { borderRadius: radius, padding, backgroundColor: tone.card },
           onPress ? null : style,
         ]}
       >

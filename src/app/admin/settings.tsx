@@ -26,7 +26,7 @@ export default function AdminSettings() {
       <SectionHeader title="Сабақтарды ашу ережелері" style={{ marginTop: 0 }} />
       <GlassCard>
         <Row gap={spacing.sm}>
-          <Lock size={18} color={colors.accentPale} />
+          <Lock size={18} color={colors.accentStrong} />
           <Text variant="callout" weight="600">
             Әдепкі өту шегі (міндетті тест)
           </Text>
@@ -44,7 +44,7 @@ export default function AdminSettings() {
       <SectionHeader title="Рейтинг формуласы" />
       <GlassCard>
         <Row gap={spacing.sm}>
-          <Scale size={18} color={colors.accentPale} />
+          <Scale size={18} color={colors.accentStrong} />
           <Text variant="callout" weight="600">
             Салмақтар (автоматты түрде 100%-ға келтіріледі)
           </Text>
@@ -73,7 +73,7 @@ export default function AdminSettings() {
       <SectionHeader title="Сертификат ережелері" />
       <GlassCard>
         <Row gap={spacing.sm}>
-          <Award size={18} color={colors.accentPale} />
+          <Award size={18} color={colors.accentStrong} />
           <Text variant="callout" weight="600">
             Курсты аяқтау шегі
           </Text>

@@ -8,7 +8,8 @@ import { Pressable, ScrollView, StyleSheet, View, type LayoutRectangle, type Scr
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { haptic } from '@/services/haptics';
 import { useReduceMotion } from '@/theme/a11y';
-import { colors, motion, radius, spacing } from '@/theme/tokens';
+import { useTone } from '@/theme/tone';
+import { colors, fade, motion, radius, sectionTones, spacing, type ToneName } from '@/theme/tokens';
 import { Text } from '../ui/Text';
 import { GlassView } from './GlassView';
 
@@ -16,6 +17,8 @@ export interface Segment<K extends string> {
   key: K;
   label: string;
   icon?: LucideIcon;
+  /** Colours of the section this segment opens; the page's own by default. */
+  tone?: ToneName;
   /** Small completion tick / dot. */
   done?: boolean;
 }
@@ -69,10 +72,14 @@ export function GlassSegmentedControl<K extends string>({
 
   const capsule = useAnimatedStyle(() => ({ left: left.value, width: Math.max(0, right.value - left.value) }));
 
+  const pageTone = useTone();
+  const activeTone = segments.find((s) => s.key === value)?.tone;
+  const tone = activeTone ? sectionTones[activeTone] : pageTone;
+
   const row = (
     <View style={[styles.row, { height: h }, !scrollable && { flex: 1 }]} accessibilityRole="tablist" accessibilityLabel={accessibilityLabel}>
       <Animated.View pointerEvents="none" style={[styles.capsule, capsule]}>
-        <GlassView material="accent" radius={radius.pill} style={StyleSheet.absoluteFill} />
+        <View style={[StyleSheet.absoluteFill, styles.fill, { backgroundColor: tone.soft, borderColor: fade(tone.accent, 0.45) }]} />
       </Animated.View>
       {segments.map((s) => {
         const active = s.key === value;
@@ -93,10 +100,10 @@ export function GlassSegmentedControl<K extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             accessibilityLabel={s.label}
-            style={[styles.seg, !scrollable && { flex: 1 }, { paddingHorizontal: scrollable ? (size === 'sm' ? spacing.md : spacing.lg) : spacing.xs }]}
+            style={[styles.seg, !scrollable && { flex: 1 }, { paddingHorizontal: scrollable ? spacing.md : spacing.xs }]}
           >
-            {Icon ? <Icon size={size === 'sm' ? 14 : 16} color={active ? '#fff' : colors.textSecondary} strokeWidth={2.2} /> : null}
-            <Text variant="caption" weight={active ? '700' : '500'} color={active ? '#fff' : colors.textSecondary} numberOfLines={1}>
+            {Icon ? <Icon size={size === 'sm' ? 14 : 16} color={active ? tone.accentStrong : colors.textSecondary} strokeWidth={2.2} /> : null}
+            <Text variant="caption" weight={active ? '700' : '500'} color={active ? tone.accentStrong : colors.textSecondary} numberOfLines={1}>
               {s.label}
             </Text>
             {s.done ? <View style={styles.dot} /> : null}
@@ -120,6 +127,7 @@ export function GlassSegmentedControl<K extends string>({
 }
 
 const styles = StyleSheet.create({
+  fill: { borderRadius: radius.pill, borderWidth: 1 },
   row: { flexDirection: 'row', alignItems: 'center' },
   capsule: { position: 'absolute', top: 0, bottom: 0 },
   seg: { height: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },

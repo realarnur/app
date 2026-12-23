@@ -256,7 +256,7 @@ export function QuestionEditor({
           <View style={{ gap: spacing.sm }}>
             {order.fields.map((f, i) => (
               <Row key={f.key} gap={spacing.sm}>
-                <Text variant="callout" weight="700" tone="accentPale" style={{ width: 20 }}>
+                <Text variant="callout" weight="700" tone="accentStrong" style={{ width: 20 }}>
                   {i + 1}
                 </Text>
                 <View style={{ flex: 1 }}>

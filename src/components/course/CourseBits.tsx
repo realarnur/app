@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { CalendarClock, CheckCircle2, CirclePlay, Clock, Lock, PlayCircle } from 'lucide-react-native';
+import { CalendarClock, CheckCircle2, CirclePlay, Lock, PlayCircle } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { toast } from '@/store/ui';
 import { formatDateTime } from '@/domain/time';
 import type { LessonAccess } from '@/domain/unlocking';
-import { alpha, colors, radius, spacing } from '@/theme/tokens';
+import { useTone } from '@/theme/tone';
+import { colors, ink, soft, spacing } from '@/theme/tokens';
 import type { Lesson, LessonProgress, LessonStatus } from '@/types/models';
 import { Chip, type ChipTone } from '../ui/primitives';
 import { PressableScale } from '../ui/PressableScale';
@@ -44,65 +45,45 @@ export function LessonRow({
   progress?: LessonProgress;
   index: number;
 }) {
+  const section = useTone();
   const status = access?.status ?? 'locked';
   const locked = status === 'locked' || status === 'scheduled';
   const m = statusMeta[status];
   const Icon = m.icon;
+  // One line under the title: the reason a lesson is locked is explained on tap (openLesson).
+  const detail =
+    status === 'scheduled' && access?.releaseAt
+      ? `Ашылады: ${formatDateTime(access.releaseAt)}`
+      : status === 'locked'
+        ? 'Алдыңғы сабақтан кейін ашылады'
+        : progress?.bestScore != null
+          ? `${lesson.durationMin} мин · тест ${progress.bestScore}%`
+          : `${lesson.durationMin} мин`;
   return (
     <PressableScale
       onPress={() => openLesson(lesson, access)}
       accessibilityRole="button"
       accessibilityLabel={`${index}-сабақ. ${lesson.title}. ${m.label}${locked && access?.reason ? `. ${access.reason}` : ''}`}
-      style={[styles.lessonRow, locked && { opacity: 0.72 }]}
+      style={[styles.lessonRow, locked && { opacity: 0.75 }]}
       pressedScale={0.985}
       testID={`lesson-row-${lesson.id}`}
     >
-      <View style={[styles.lessonIcon, { backgroundColor: status === 'completed' ? 'rgba(52,211,153,0.16)' : locked ? 'rgba(255,255,255,0.06)' : alpha('accent', 0.2) }]}>
-        <Icon size={18} color={status === 'completed' ? colors.success : locked ? colors.textMuted : colors.accentPale} />
+      <View style={[styles.lessonIcon, { backgroundColor: status === 'completed' ? soft.success : locked ? ink(0.06) : section.soft }]}>
+        <Icon size={18} color={status === 'completed' ? colors.success : locked ? colors.textMuted : section.accentStrong} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text variant="callout" weight="600" numberOfLines={2}>
           {index}. {lesson.title}
         </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 4, flexWrap: 'wrap' }}>
-          <LessonStatusChip status={status} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Clock size={12} color={colors.textMuted} />
-            <Text variant="micro" tone="muted">
-              {lesson.durationMin} мин
-            </Text>
-          </View>
-          {progress?.bestScore != null ? (
-            <Text variant="micro" tone={progress.testPassed ? 'success' : 'warning'}>
-              Тест: {progress.bestScore}%
-            </Text>
-          ) : null}
-          {lesson.full ? <Chip label="Толық сабақ" size="sm" tone="neutral" /> : null}
-        </View>
-        {status === 'scheduled' && access?.releaseAt ? (
-          <Text variant="micro" tone="secondary" style={{ marginTop: 4 }}>
-            Ашылады: {formatDateTime(access.releaseAt)} (Алматы)
-          </Text>
-        ) : null}
-        {status === 'locked' && access?.reason ? (
-          <Text variant="micro" tone="muted" style={{ marginTop: 4 }} numberOfLines={3}>
-            {access.reason}
-          </Text>
-        ) : null}
+        <Text variant="caption" tone={status === 'completed' ? 'success' : 'secondary'} style={{ marginTop: 2 }}>
+          {detail}
+        </Text>
       </View>
     </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
-  lessonRow: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderWidth: StyleSheet.hairlineWidth * 2,
-    borderColor: 'rgba(255,255,255,0.09)',
-  },
+  lessonRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.sm, minHeight: 60 },
   lessonIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
 });

@@ -2,9 +2,9 @@
 import { uid } from '@/domain/random';
 import { toE164 } from '@/domain/phone';
 import { nowMs, useCommunity } from '@/store';
+import { avatarColors } from '@/theme/tokens';
 import type { ID, User } from '@/types/models';
 
-const AVATAR_COLORS = ['#CEC6EA', '#7DD3FC', '#F0ABFC', '#6EE7B7', '#FCA5A5', '#FDBA74'];
 
 export function createStudentAccount(opts: { phone?: string | null; fullName?: string }): ID {
   const id = uid('u');
@@ -15,7 +15,7 @@ export function createStudentAccount(opts: { phone?: string | null; fullName?: s
     fullName: name,
     displayName: name.split(' ')[0] ?? name,
     phone: opts.phone ? toE164(opts.phone) : undefined,
-    avatarColor: AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)],
+    avatarColor: avatarColors[Math.floor(Math.random() * avatarColors.length)],
     createdAt: new Date(nowMs()).toISOString(),
     demo: true,
   };

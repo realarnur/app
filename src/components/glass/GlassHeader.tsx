@@ -8,7 +8,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { goBackOr } from '@/services/session';
-import { spacing } from '@/theme/tokens';
+import { ink, spacing } from '@/theme/tokens';
 import { Text } from '../ui/Text';
 import { GlassIconButton } from './GlassIconButton';
 import { GlassView } from './GlassView';
@@ -65,5 +65,5 @@ const styles = StyleSheet.create({
   side: { minWidth: 40, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   right: { justifyContent: 'flex-end' },
   center: { flex: 1, alignItems: 'center' },
-  hairline: { position: 'absolute', left: 0, right: 0, bottom: 0, height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.10)' },
+  hairline: { position: 'absolute', left: 0, right: 0, bottom: 0, height: StyleSheet.hairlineWidth, backgroundColor: ink(0.10) },
 });

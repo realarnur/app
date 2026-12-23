@@ -1,6 +1,7 @@
 import { Search, X } from 'lucide-react-native';
 import React, { forwardRef } from 'react';
 import { Pressable, StyleSheet, TextInput, type StyleProp, type TextInputInstance, type TextInputProps, type ViewStyle } from 'react-native';
+import { useTone } from '@/theme/tone';
 import { colors, fonts, radius, spacing } from '@/theme/tokens';
 import { GlassView } from './GlassView';
 
@@ -16,6 +17,7 @@ export const GlassSearchBar = forwardRef<TextInputInstance, GlassSearchBarProps>
   { value, onChangeText, style, placeholder = 'Сабақ, тұлға, оқиға, термин…', onPressFake, ...rest },
   ref,
 ) {
+  const tone = useTone();
   const content = (
     <GlassView material="control" radius={radius.pill} style={[styles.bar, style]}>
       <Search size={18} color={colors.textSecondary} />
@@ -32,7 +34,7 @@ export const GlassSearchBar = forwardRef<TextInputInstance, GlassSearchBarProps>
         editable={!onPressFake}
         pointerEvents={onPressFake ? 'none' : 'auto'}
         accessibilityLabel="Іздеу"
-        selectionColor={colors.accentLight}
+        selectionColor={tone.accent}
         {...rest}
       />
       {value && !onPressFake ? (

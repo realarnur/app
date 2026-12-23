@@ -10,7 +10,7 @@ import { AmbientBackground } from '@/components/ui/AmbientBackground';
 import { Text } from '@/components/ui/Text';
 import { useSession } from '@/store';
 import { useReduceMotion } from '@/theme/a11y';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, ink, radius, spacing } from '@/theme/tokens';
 
 const pages = [
   {
@@ -108,6 +108,6 @@ const styles = StyleSheet.create({
   skip: { position: 'absolute', right: spacing.lg, zIndex: 5 },
   footer: { paddingHorizontal: spacing.xxl, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', maxWidth: 520, width: '100%', alignSelf: 'center' },
   dots: { flexDirection: 'row', gap: 8 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.2)' },
-  dotActive: { width: 26, backgroundColor: colors.accentLight },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: ink(0.2) },
+  dotActive: { width: 26, backgroundColor: colors.accent },
 });

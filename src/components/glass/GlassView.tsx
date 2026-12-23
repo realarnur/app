@@ -3,9 +3,11 @@
  *
  * Rendering strategy (chosen once per platform, see docs/LIQUID_GLASS.md):
  *  • iOS 26+ with the Liquid Glass API → native `GlassView` from expo-glass-effect.
- *  • older iOS → expo-blur `BlurView` (system dark chrome material) + tint, highlight and edge.
- *  • web → CSS `backdrop-filter` (blur + saturate) + tint, highlight and edge;
- *          solid fallback when the browser does not support backdrop-filter.
+ *  • older iOS → expo-blur `BlurView` (system chrome material) + tint, highlight and edge.
+ *  • web → CSS `backdrop-filter` (blur, plus saturate in a light scheme) + tint, highlight and edge;
+ *          only on floating chrome and panels, where something passes underneath. Touch browsers get
+ *          the Android approximation instead: blurring on every frame makes phones stutter.
+ *          Solid fallback when the browser does not support backdrop-filter.
  *  • Android → layered translucent approximation (no real-time blur, for performance).
  *  • Reduce Transparency (system or in-app) → opaque solid surface everywhere.
  */
@@ -14,7 +16,8 @@ import { GlassView as NativeGlassView, isGlassEffectAPIAvailable } from 'expo-gl
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
-import { alpha, colors, glass, type GlassMaterial } from '@/theme/tokens';
+import { useTone } from '@/theme/tone';
+import { colors, fade, glass, scheme, type GlassMaterial, type SectionTone } from '@/theme/tokens';
 import { useReduceTransparency } from '@/theme/a11y';
 
 export type GlassMode = 'native' | 'blur' | 'backdrop' | 'layered' | 'solid';
@@ -38,6 +41,12 @@ function detectNativeGlass(): boolean {
   }
 }
 
+/** Phones and tablets, where a live backdrop blur costs frames while pages scroll and slide. */
+function detectTouchBrowser(): boolean {
+  return Platform.OS === 'web' && typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+}
+
+const TOUCH_BROWSER = detectTouchBrowser();
 const NATIVE_GLASS = detectNativeGlass();
 const BACKDROP = detectBackdropSupport();
 
@@ -45,8 +54,15 @@ const BACKDROP = detectBackdropSupport();
 export function platformGlassMode(reduceTransparency = false): GlassMode {
   if (reduceTransparency) return 'solid';
   if (Platform.OS === 'ios') return NATIVE_GLASS ? 'native' : 'blur';
+  if (TOUCH_BROWSER) return 'layered';
   if (Platform.OS === 'web') return BACKDROP ? 'backdrop' : 'solid';
   return 'layered';
+}
+
+/** Chrome, panels and accent surfaces take the colours of the section they are in. */
+function toned(material: GlassMaterial, tone: SectionTone) {
+  if (material === 'accent') return { tint: tone.soft, layered: tone.soft, fallback: tone.soft };
+  return { tint: fade(tone.card, material === 'chrome' ? 0.88 : 0.96), layered: tone.card, fallback: tone.card };
 }
 
 export interface GlassViewProps extends ViewProps {
@@ -78,14 +94,16 @@ export function GlassView({
   const reduceTransparency = useReduceTransparency();
   const mode = platformGlassMode(reduceTransparency);
   const spec = glass[material];
+  const tone = useTone();
+  const base = material === 'control' ? spec : toned(material, tone);
   const shape: ViewStyle = { borderRadius: radius };
 
   if (mode === 'native') {
     return (
       <NativeGlassView
         glassEffectStyle="regular"
-        tintColor={tint ?? (material === 'accent' ? alpha('accent', 0.45) : undefined)}
-        colorScheme="dark"
+        tintColor={tint ?? (material === 'accent' ? fade(tone.accent, 0.22) : undefined)}
+        colorScheme={scheme}
         isInteractive={interactive}
         style={[shape, style]}
         {...rest}
@@ -98,29 +116,30 @@ export function GlassView({
   const layers: React.ReactNode[] = [];
   if (mode === 'blur') {
     layers.push(
-      <BlurView key="blur" tint="systemChromeMaterialDark" intensity={Math.min(100, spec.blur * 2.4)} style={StyleSheet.absoluteFill} />,
-      <View key="tint" style={[StyleSheet.absoluteFill, { backgroundColor: tint ?? spec.tint }]} />,
+      <BlurView key="blur" tint={scheme === 'dark' ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'} intensity={Math.min(100, spec.blur * 2.4)} style={StyleSheet.absoluteFill} />,
+      <View key="tint" style={[StyleSheet.absoluteFill, { backgroundColor: tint ?? base.tint }]} />,
     );
   } else if (mode === 'backdrop') {
-    const filter = `blur(${spec.blur}px) saturate(170%)`;
+    // Extra saturation turns dark blue surfaces neon at the capsule corners, so only a light scheme gets it.
+    const filter = material === 'control' || material === 'accent' ? 'none' : `blur(${spec.blur}px)${scheme === 'light' ? ' saturate(170%)' : ''}`;
     layers.push(
       <View
         key="backdrop"
         style={[
           StyleSheet.absoluteFill,
-          { backgroundColor: tint ?? spec.tint },
+          { backgroundColor: tint ?? base.tint },
           // react-native-web forwards these to CSS.
           { backdropFilter: filter, WebkitBackdropFilter: filter } as unknown as ViewStyle,
         ]}
       />,
     );
   } else if (mode === 'layered') {
-    // Android: denser tint + gradient sheen simulates depth without a blur pass.
+    // Android and touch browsers: denser tint + gradient sheen simulates depth without a blur pass.
     layers.push(
-      <View key="base" style={[StyleSheet.absoluteFill, { backgroundColor: material === 'accent' ? spec.fallback : layeredTint(material) }]} />,
+      <View key="base" style={[StyleSheet.absoluteFill, { backgroundColor: base.layered }]} />,
     );
   } else {
-    layers.push(<View key="solid" style={[StyleSheet.absoluteFill, { backgroundColor: spec.fallback }]} />);
+    layers.push(<View key="solid" style={[StyleSheet.absoluteFill, { backgroundColor: base.fallback }]} />);
   }
 
   return (
@@ -131,8 +150,7 @@ export function GlassView({
       {highlight && mode !== 'solid' ? (
         <LinearGradient
           pointerEvents="none"
-          colors={[colors.glassHighlight, 'rgba(255,255,255,0.03)', 'rgba(255,255,255,0)']}
-          locations={[0, 0.35, 1]}
+          colors={[colors.glassHighlight, 'transparent']}
           style={[StyleSheet.absoluteFill, styles.under, { height: '70%' }]}
         />
       ) : null}
@@ -140,17 +158,6 @@ export function GlassView({
       {bordered ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, shape, styles.edge, mode === 'solid' && styles.edgeSolid]} /> : null}
     </View>
   );
-}
-
-function layeredTint(material: GlassMaterial): string {
-  switch (material) {
-    case 'chrome':
-      return 'rgba(30,27,41,0.90)';
-    case 'panel':
-      return 'rgba(24,22,33,0.96)';
-    default:
-      return 'rgba(54,49,69,0.78)';
-  }
 }
 
 const styles = StyleSheet.create({

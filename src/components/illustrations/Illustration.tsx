@@ -7,7 +7,7 @@ import React from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, Polygon, Rect, Stop } from 'react-native-svg';
 import type { IllustrationKey } from '@/types/models';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, radius, soft, spacing } from '@/theme/tokens';
 import { Text } from '../ui/Text';
 
 export const illustrationTitles: Record<IllustrationKey, string> = {
@@ -174,13 +174,13 @@ export function Illustration({
         <Svg width="100%" height="100%" viewBox="0 0 200 140">
           <Defs>
             <LinearGradient id={`il-${name}`} x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor="#1D1A27" />
-              <Stop offset="1" stopColor="#100E16" />
+              <Stop offset="0" stopColor={colors.card} />
+              <Stop offset="1" stopColor={soft.accent} />
             </LinearGradient>
           </Defs>
           <Rect x="0" y="0" width="200" height="140" fill={`url(#il-${name})`} />
-          <Polygon points="0,140 200,140 200,128 0,132" fill="#CEC6EA" opacity={0.06} />
-          <Art k={name} c={colors.accentPale} c2={colors.accentLight} />
+          <Polygon points="0,140 200,140 200,128 0,132" fill={colors.accent} opacity={0.06} />
+          <Art k={name} c={colors.accentStrong} c2={colors.accent} />
         </Svg>
       </View>
       {caption ? (

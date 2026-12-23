@@ -6,20 +6,9 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
 import type { PersonKind } from '@/types/models';
-import { colors } from '@/theme/tokens';
+import { colors, personColors } from '@/theme/tokens';
 import { initials } from '../ui/primitives';
 import { Text } from '../ui/Text';
-
-const kindColor: Record<PersonKind, string> = {
-  khan: '#E9E5F6',
-  ruler: '#F0ABFC',
-  batyr: '#FCA5A5',
-  biy: '#FDE68A',
-  political: '#93C5FD',
-  scientist: '#99F6E4',
-  poet: '#F9A8D4',
-  hero: '#FBBF24',
-};
 
 export const personKindLabel: Record<PersonKind, string> = {
   khan: 'Хан',
@@ -33,7 +22,7 @@ export const personKindLabel: Record<PersonKind, string> = {
 };
 
 export function Portrait({ name, kind, size = 64 }: { name: string; kind: PersonKind; size?: number }) {
-  const c = kindColor[kind] ?? colors.accentPale;
+  const c = personColors[kind] ?? colors.accent;
   const id = `pt-${kind}-${size}`;
   return (
     <View
@@ -46,7 +35,7 @@ export function Portrait({ name, kind, size = 64 }: { name: string; kind: Person
         <Defs>
           <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor={c} stopOpacity={0.35} />
-            <Stop offset="1" stopColor="#181621" stopOpacity={1} />
+            <Stop offset="1" stopColor={colors.card} stopOpacity={1} />
           </LinearGradient>
         </Defs>
         <Circle cx="50" cy="50" r="48" fill={`url(#${id})`} stroke={c} strokeOpacity={0.6} strokeWidth={1.5} />

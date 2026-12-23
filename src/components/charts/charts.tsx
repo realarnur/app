@@ -8,14 +8,12 @@ import { Table2, ChartColumn } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
-import { alpha, colors, fonts, radius, spacing } from '@/theme/tokens';
+import { useTone } from '@/theme/tone';
+import { colors, fade, fonts, ink, radius, spacing } from '@/theme/tokens';
 import { Text } from '../ui/Text';
 
-const SURFACE = colors.surface;
-const GRID = 'rgba(255,255,255,0.08)';
+const GRID = ink(0.08);
 const AXIS_TEXT = colors.textMuted;
-const MARK = colors.accentLight;
-const MARK_DIM = alpha('accentLight', 0.38);
 
 export interface Datum {
   key: string;
@@ -59,6 +57,7 @@ export interface ColumnChartProps {
 }
 
 export function ColumnChart({ data, height = 160, format = (v) => String(Math.round(v)), emphasis, max, accessibilityLabel }: ColumnChartProps) {
+  const tone = useTone();
   const { w, onLayout } = useWidth();
   const [sel, setSel] = useState<number | null>(null);
   const left = 30;
@@ -93,7 +92,7 @@ export function ColumnChart({ data, height = 160, format = (v) => String(Math.ro
           const strong = sel === i || (sel === null && (emphasis === undefined || emphasis === i));
           return (
             <React.Fragment key={d.key}>
-              <Path d={columnPath(x, y, barW, h, 4)} fill={strong ? MARK : MARK_DIM} />
+              <Path d={columnPath(x, y, barW, h, 4)} fill={strong ? tone.accent : fade(tone.accent, 0.38)} />
               {i % labelEvery === 0 || i === data.length - 1 ? (
                 <SvgText x={x + barW / 2} y={height - 5} fontSize={10} fill={AXIS_TEXT} textAnchor="middle" fontFamily={fonts.family}>
                   {d.label}
@@ -149,6 +148,7 @@ export interface LineChartProps {
 }
 
 export function LineChart({ data, height = 170, max = 100, format = (v) => `${Math.round(v)}%`, reference, accessibilityLabel }: LineChartProps) {
+  const tone = useTone();
   const { w, onLayout } = useWidth();
   const [sel, setSel] = useState<number | null>(null);
   const left = 34;
@@ -172,8 +172,8 @@ export function LineChart({ data, height = 170, max = 100, format = (v) => `${Ma
       <Svg width={w} height={height}>
         <Defs>
           <LinearGradient id="lc-area" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={MARK} stopOpacity={0.16} />
-            <Stop offset="1" stopColor={MARK} stopOpacity={0.02} />
+            <Stop offset="0" stopColor={tone.accent} stopOpacity={0.16} />
+            <Stop offset="1" stopColor={tone.accent} stopOpacity={0.02} />
           </LinearGradient>
         </Defs>
         {[0, max / 2, max].map((t) => (
@@ -186,17 +186,17 @@ export function LineChart({ data, height = 170, max = 100, format = (v) => `${Ma
         ))}
         {reference ? (
           <>
-            <Line x1={left} x2={w - right} y1={yAt(reference.value)} y2={yAt(reference.value)} stroke="rgba(251,191,36,0.55)" strokeWidth={1} />
+            <Line x1={left} x2={w - right} y1={yAt(reference.value)} y2={yAt(reference.value)} stroke={colors.sun} strokeWidth={1} />
             <SvgText x={w - right + 4} y={yAt(reference.value) + 3.5} fontSize={10} fill={colors.textSecondary} fontFamily={fonts.family}>
               {reference.label}
             </SvgText>
           </>
         ) : null}
         <Path d={area} fill="url(#lc-area)" />
-        <Path d={line} stroke={MARK} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-        {sel !== null ? <Line x1={pts[sel][0]} x2={pts[sel][0]} y1={top} y2={top + plotH} stroke="rgba(255,255,255,0.25)" strokeWidth={1} /> : null}
+        <Path d={line} stroke={tone.accent} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+        {sel !== null ? <Line x1={pts[sel][0]} x2={pts[sel][0]} y1={top} y2={top + plotH} stroke={ink(0.25)} strokeWidth={1} /> : null}
         {(sel !== null ? [sel] : [n - 1]).map((i) => (
-          <Circle key={i} cx={pts[i][0]} cy={pts[i][1]} r={5} fill={MARK} stroke={SURFACE} strokeWidth={2} />
+          <Circle key={i} cx={pts[i][0]} cy={pts[i][1]} r={5} fill={tone.accent} stroke={tone.card} strokeWidth={2} />
         ))}
         {sel === null && last ? (
           <SvgText x={last[0] + 9} y={last[1] + 4} fontSize={11} fontWeight="700" fill={colors.text} fontFamily={fonts.family}>
@@ -240,6 +240,7 @@ export interface BarListRow extends Datum {
 }
 
 export function BarList({ rows, max = 100, format = (v) => `${Math.round(v)}%`, onPressRow }: { rows: BarListRow[]; max?: number; format?: (v: number) => string; onPressRow?: (key: string) => void }) {
+  const tone = useTone();
   return (
     <View style={{ gap: spacing.md }}>
       {rows.map((r) => {
@@ -255,8 +256,8 @@ export function BarList({ rows, max = 100, format = (v) => `${Math.round(v)}%`, 
                 {format(r.value)}
               </Text>
             </View>
-            <View style={styles.track}>
-              <View style={[styles.fill, { width: `${ratio * 100}%` }]} />
+            <View style={[styles.track, { backgroundColor: fade(tone.accent, 0.14) }]}>
+              <View style={[styles.fill, { backgroundColor: tone.accent, width: `${ratio * 100}%` }]} />
             </View>
             {r.note ? (
               <Text variant="micro" tone="muted" style={{ marginTop: 4 }}>
@@ -343,10 +344,11 @@ export function ChartCard({
   style?: StyleProp<ViewStyle>;
   right?: React.ReactNode;
 }) {
+  const tone = useTone();
   const [asTable, setAsTable] = useState(false);
   const rows = useMemo(() => table ?? [], [table]);
   return (
-    <View style={[styles.card, style]}>
+    <View style={[styles.card, { backgroundColor: tone.card }, style]}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginBottom: spacing.md }}>
         <View style={{ flex: 1 }}>
           <Text variant="callout" weight="700">
@@ -374,7 +376,7 @@ export function ChartCard({
       {asTable ? (
         <View>
           {rows.map(([k, v], i) => (
-            <View key={`${k}-${i}`} style={[styles.tableRow, i % 2 === 0 && { backgroundColor: 'rgba(255,255,255,0.03)' }]}>
+            <View key={`${k}-${i}`} style={[styles.tableRow, i % 2 === 0 && { backgroundColor: ink(0.03) }]}>
               <Text variant="caption" tone="secondary" style={{ flex: 1 }}>
                 {k}
               </Text>
@@ -392,8 +394,8 @@ export function ChartCard({
 }
 
 const styles = StyleSheet.create({
-  track: { height: 8, borderRadius: radius.pill, backgroundColor: alpha('accentLight', 0.14), overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: radius.pill, backgroundColor: MARK },
+  track: { height: 8, borderRadius: radius.pill, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: radius.pill },
   segRow: { flexDirection: 'row', height: 28, gap: 2 },
   seg: { borderRadius: 4, justifyContent: 'center', paddingLeft: 8, minWidth: 4 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg, marginTop: spacing.md },
@@ -402,11 +404,10 @@ const styles = StyleSheet.create({
   card: {
     padding: spacing.lg,
     borderRadius: radius.lg,
-    backgroundColor: 'rgba(255,255,255,0.045)',
     borderWidth: StyleSheet.hairlineWidth * 2,
     borderColor: colors.glassBorder,
   },
-  toggle: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)' },
+  toggle: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: ink(0.06) },
   tableRow: { flexDirection: 'row', paddingVertical: 8, paddingHorizontal: 8, borderRadius: 6 },
 });
 

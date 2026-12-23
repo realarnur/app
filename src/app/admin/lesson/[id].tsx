@@ -154,7 +154,7 @@ export default function AdminLessonEdit() {
         ) : undefined
       }
     >
-      <Text variant="caption" tone="accentPale">
+      <Text variant="caption" tone="accentStrong">
         {mod ? `${mod.order}-модуль · ${mod.title}` : ''}
       </Text>
       <View style={{ gap: spacing.lg, marginTop: spacing.md }}>

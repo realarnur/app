@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
-import { ArrowRight, BookOpenCheck, CheckCircle2, ChevronLeft, ChevronRight, Lightbulb, Minus, Plus, Star, Trophy } from 'lucide-react-native';
-import React, { useState } from 'react';
+import { ArrowRight, BookOpenCheck, CheckCircle2, ChevronLeft, ChevronRight, Lightbulb, ListChecks, Minus, Plus, Star, Trophy } from 'lucide-react-native';
+import React, { memo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { relativeTime } from '@/domain/time';
 import { useContent } from '@/store';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, ink, radius, sectionTones, soft, spacing } from '@/theme/tokens';
 import type { HistoricalPerson, KeyDate, Lesson, LessonProgress, TestAttempt } from '@/types/models';
 import { GlassButton } from '../glass/GlassButton';
 import { GlassCard } from '../glass/GlassCard';
@@ -14,6 +14,7 @@ import { ProgressRing } from '../glass/GlassProgressIndicator';
 import { Illustration } from '../illustrations/Illustration';
 import { Portrait } from '../illustrations/Portrait';
 import { Chip, Divider, Notice, SectionHeader } from '../ui/primitives';
+import { SectionBody } from '../ui/SectionBody';
 import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
 
@@ -22,7 +23,7 @@ function DateList({ dates }: { dates: KeyDate[] }) {
     <View style={{ gap: 2 }}>
       {dates.map((d, i) => (
         <View key={`${d.year}-${i}`} style={styles.dateRow}>
-          <Text variant="callout" weight="700" tone="accentPale" style={{ width: 110 }}>
+          <Text variant="callout" weight="700" tone="accentStrong" style={{ width: 110 }}>
             {d.year}
           </Text>
           <Text variant="callout" style={{ flex: 1 }}>
@@ -58,12 +59,12 @@ export function PersonChips({ persons }: { persons: HistoricalPerson[] }) {
 
 // ───────────────────────────── Theory ─────────────────────────────
 
-export function TheoryView({ lesson, read, onRead }: { lesson: Lesson; read: boolean; onRead: () => void }) {
+export const TheoryView = memo(function TheoryView({ lesson, read, onRead }: { lesson: Lesson; read: boolean; onRead: () => void }) {
   const persons = useContent((s) => s.persons).filter((p) => lesson.personIds.includes(p.id));
   const [scale, setScale] = useState(1);
   const reading = { fontSize: 17 * scale, lineHeight: 28 * scale };
   return (
-    <Animated.View entering={FadeIn.duration(220)}>
+    <SectionBody tone="home">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md }}>
         <Text variant="caption" tone="secondary" style={{ flex: 1 }}>
           Мәтін өлшемі
@@ -117,7 +118,7 @@ export function TheoryView({ lesson, read, onRead }: { lesson: Lesson; read: boo
               <View key={t.id}>
                 {i ? <Divider /> : null}
                 <View style={{ paddingVertical: spacing.sm }}>
-                  <Text variant="callout" weight="700" tone="accentPale">
+                  <Text variant="callout" weight="700" tone="accentStrong">
                     {t.term}
                   </Text>
                   <Text variant="callout" tone="secondary" style={{ marginTop: 2 }}>
@@ -146,18 +147,18 @@ export function TheoryView({ lesson, read, onRead }: { lesson: Lesson; read: boo
         onPress={onRead}
         disabled={read}
       />
-    </Animated.View>
+    </SectionBody>
   );
-}
+});
 
 // ───────────────────────────── Summary ─────────────────────────────
 
-export function SummaryView({ lesson, read, onRead }: { lesson: Lesson; read: boolean; onRead: () => void }) {
+export const SummaryView = memo(function SummaryView({ lesson, read, onRead }: { lesson: Lesson; read: boolean; onRead: () => void }) {
   const s = lesson.summary;
   return (
-    <Animated.View entering={FadeIn.duration(220)}>
+    <SectionBody tone="results">
       <GlassCard variant="solid">
-        <Text variant="micro" tone="accentPale">
+        <Text variant="micro" tone="accentStrong">
           НЕГІЗГІ ТҮЙІНДЕР
         </Text>
         {s.essentials.map((e, i) => (
@@ -183,7 +184,7 @@ export function SummaryView({ lesson, read, onRead }: { lesson: Lesson; read: bo
           <GlassCard variant="solid">
             {s.events.map((e, i) => (
               <View key={i} style={styles.bullet}>
-                <Text variant="caption" tone="accentPale" weight="700" style={{ width: 18 }}>
+                <Text variant="caption" tone="accentStrong" weight="700" style={{ width: 18 }}>
                   {i + 1}
                 </Text>
                 <Text variant="callout" style={{ flex: 1 }}>
@@ -205,8 +206,8 @@ export function SummaryView({ lesson, read, onRead }: { lesson: Lesson; read: bo
                 </Text>
                 <Text variant="callout">{c.cause}</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginVertical: 6 }}>
-                  <ArrowRight size={14} color={colors.accentLight} />
-                  <Text variant="micro" tone="accentPale">
+                  <ArrowRight size={14} color={sectionTones.results.accent} />
+                  <Text variant="micro" tone="accentStrong">
                     САЛДАР
                   </Text>
                 </View>
@@ -235,13 +236,13 @@ export function SummaryView({ lesson, read, onRead }: { lesson: Lesson; read: bo
         onPress={onRead}
         disabled={read}
       />
-    </Animated.View>
+    </SectionBody>
   );
-}
+});
 
 // ───────────────────────────── Slides ─────────────────────────────
 
-export function SlidesView({ lesson, onFinished }: { lesson: Lesson; onFinished: () => void }) {
+export const SlidesView = memo(function SlidesView({ lesson, onFinished }: { lesson: Lesson; onFinished: () => void }) {
   const [i, setI] = useState(0);
   const slide = lesson.slides[i];
   if (!slide) return <Notice text="Бұл сабақта презентация жоқ." />;
@@ -251,10 +252,10 @@ export function SlidesView({ lesson, onFinished }: { lesson: Lesson; onFinished:
     if (next === lesson.slides.length - 1) onFinished();
   };
   return (
-    <Animated.View entering={FadeIn.duration(220)}>
-      <Animated.View key={slide.id} entering={FadeIn.duration(260)}>
+    <SectionBody tone="slides">
+      <Animated.View key={slide.id} entering={i ? FadeIn.duration(160) : undefined}>
         <GlassCard variant="accent" padding={spacing.xxl} style={{ minHeight: 300 }}>
-          <Text variant="micro" color="rgba(255,255,255,0.75)">
+          <Text variant="micro" tone="secondary">
             СЛАЙД {i + 1} / {lesson.slides.length}
           </Text>
           <Text variant="title" style={{ marginTop: spacing.md }} accessibilityRole="header">
@@ -263,7 +264,7 @@ export function SlidesView({ lesson, onFinished }: { lesson: Lesson; onFinished:
           <View style={{ marginTop: spacing.lg, gap: spacing.md }}>
             {slide.bullets.map((b, k) => (
               <View key={k} style={styles.bullet}>
-                <View style={[styles.dot, { backgroundColor: '#fff' }]} />
+                <View style={[styles.dot, { backgroundColor: sectionTones.slides.accent }]} />
                 <Text variant="body" style={{ flex: 1 }}>
                   {b}
                 </Text>
@@ -284,15 +285,15 @@ export function SlidesView({ lesson, onFinished }: { lesson: Lesson; onFinished:
         <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
           {lesson.slides.map((s, k) => (
             <PressableScale key={s.id} onPress={() => go(k)} accessibilityLabel={`${k + 1}-слайд`} hitSlop={6}>
-              <View style={[styles.slideDot, k === i && { width: 22, backgroundColor: colors.accentLight }]} />
+              <View style={[styles.slideDot, k === i && { width: 22, backgroundColor: sectionTones.slides.accent }]} />
             </PressableScale>
           ))}
         </View>
         <GlassIconButton icon={ChevronRight} label="Келесі слайд" onPress={() => go(i + 1)} disabled={i === lesson.slides.length - 1} testID="slide-next" />
       </View>
-    </Animated.View>
+    </SectionBody>
   );
-}
+});
 
 // ───────────────────────────── Mandatory test ─────────────────────────────
 
@@ -316,7 +317,7 @@ export function LessonTestPanel({
   const test = useContent((s) => s.tests[lesson.testId]);
   const passed = !!progress?.testPassed;
   return (
-    <Animated.View entering={FadeIn.duration(220)}>
+    <SectionBody tone="tests">
       <GlassCard variant={passed ? 'glass' : 'accent'} padding={spacing.xl}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
           <ProgressRing value={(progress?.bestScore ?? 0) / 100} size={84} stroke={8} label={progress?.bestScore != null ? `${progress.bestScore}%` : '—'} sublabel="үздік" color={passed ? colors.success : undefined} />
@@ -333,7 +334,7 @@ export function LessonTestPanel({
             ? 'Келесі сабақ ашылды. Нәтижені жақсарту үшін тестті қайта тапсыруға болады.'
             : `Келесі сабақтың ашылуы үшін алдыңғы сабақты аяқтап, тесттен кемінде ${passing}% жинаңыз.`}
         </Text>
-        <GlassButton title={attempts.length ? 'Тестті қайта тапсыру' : 'Тестті бастау'} full size="lg" style={{ marginTop: spacing.lg }} onPress={onStart} variant={passed ? 'secondary' : 'primary'} testID="lesson-test-start" />
+        <GlassButton title={attempts.length ? 'Тестті қайта тапсыру' : 'Тестті бастау'} full size="lg" style={{ marginTop: spacing.lg }} icon={ListChecks} onPress={onStart} variant={passed ? 'secondary' : 'exam'} testID="lesson-test-start" />
         {passed && nextLessonId ? <GlassButton title="Келесі сабаққа өту" iconRight={ChevronRight} variant="ghost" style={{ alignSelf: 'center', marginTop: spacing.sm }} onPress={() => router.replace(`/lesson/${nextLessonId}`)} /> : null}
       </GlassCard>
       {attempts.length ? (
@@ -360,7 +361,7 @@ export function LessonTestPanel({
           </GlassCard>
         </>
       ) : null}
-    </Animated.View>
+    </SectionBody>
   );
 }
 
@@ -372,23 +373,23 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     padding: spacing.md,
     borderRadius: radius.md,
-    backgroundColor: 'rgba(251,191,36,0.08)',
+    backgroundColor: soft.sun,
     borderWidth: 1,
-    borderColor: 'rgba(251,191,36,0.25)',
+    borderColor: colors.sun,
   },
   bullet: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start', marginTop: spacing.sm },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.accentLight, marginTop: 8 },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: sectionTones.results.accent, marginTop: 8 },
   personRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.sm,
     borderRadius: radius.md,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: ink(0.04),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: ink(0.08),
   },
-  slideAccent: { marginTop: spacing.xl, padding: spacing.md, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.14)' },
-  slideDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.22)' },
+  slideAccent: { marginTop: spacing.xl, padding: spacing.md, borderRadius: radius.md, backgroundColor: sectionTones.slides.card },
+  slideDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: ink(0.22) },
   attemptRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, paddingHorizontal: spacing.sm },
 });

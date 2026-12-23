@@ -55,7 +55,7 @@ export default function Messages() {
             <Row gap={spacing.md}>
               {c.kind === 'group' ? (
                 <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha('accent', 0.22) }}>
-                  <Users size={20} color={colors.accentPale} />
+                  <Users size={20} color={colors.accentStrong} />
                 </View>
               ) : (
                 <Avatar name={title} color={color} size={44} />

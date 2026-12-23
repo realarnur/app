@@ -2,8 +2,8 @@
 
 **Біліміңді жаңа деңгейге көтер** — a prototype app that prepares students for the History of Kazakhstan section of the ҰБТ (Unified National Testing) exam. It runs on iOS, Android and the web from one Expo / React Native / TypeScript codebase.
 
-- The interface is in **Kazakh only** and uses **dark mode only**.
-- The design is an Apple iOS 26-style **Liquid Glass** system on a dark **Dusk Lilac** palette (violet-tinted near-black surfaces, one muted lilac accent). Each platform gets its own fallback (see [docs/LIQUID_GLASS.md](docs/LIQUID_GLASS.md)).
+- The interface is in **Kazakh only** and uses **one softly dark theme**.
+- The design is an Apple iOS 26-style **Liquid Glass** system on the softly dark **«Терең көл»** palette (deep blue-green surfaces, turquoise, sun gold for the one next step, coral for mistakes). Each platform gets its own fallback (see [docs/LIQUID_GLASS.md](docs/LIQUID_GLASS.md)).
 - There are three roles: **student**, **teacher** and **admin**. Each has a demo account and its own navigation.
 - Everything runs locally. **No backend, no paid APIs, no API keys.** Sign-in, SMS, Google, messaging and push notifications are **simulated**, and the UI labels them as simulated.
 
@@ -52,12 +52,13 @@ See [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md) for walkthroughs.
 ## What is in the app
 
 **Student**
-- A minimal layout: five tabs (Басты бет, Курс, Тест, Талдау, Профиль). The bottom menu stays visible on every inner page, so any tab, including the home screen, is one tap away. It is hidden only while a test runs, in a chat thread and on edit forms, where a stray tap would lose work.
-- The course tab lists every module with its lessons, so a lesson opens in one tap. Atlas, timeline and encyclopedia are under «Материалдар» on the same tab.
-- Home shows only what to do next: continue the lesson, streak and today's minutes, the next live lesson and open homework. **Only a tiny test course ships** (1 topic, 2 lessons, 6 questions) so every screen can be exercised. All real history content (lessons, questions, persons, events, states, maps) is intentionally absent and will be loaded from the owner's own material, see [docs/CONTENT_IMPORT.md](docs/CONTENT_IMPORT.md).
+- A minimal layout: four tabs (Басты бет, Курс, Тест, Нәтиже); the profile opens from the avatar on Home. The bottom menu stays visible on every inner page, so any tab, including the home screen, is one tap away. It is hidden only while a test runs, in a chat thread and on edit forms, where a stray tap would lose work.
+- The course tab lists every module with its lessons, so a lesson opens in one tap. Atlas, timeline and encyclopedia are under «Көмекші материалдар» on the same tab.
+- Home shows only what to do next: continue the lesson, today's minutes and streak, and a short list for today (unfinished test, a live lesson within 24 hours, homework, the daily test, open mistakes). **Only a tiny test course ships** (1 topic, 2 lessons, 6 questions) so every screen can be exercised. All real history content (lessons, questions, persons, events, states, maps) is intentionally absent and will be loaded from the owner's own material, see [docs/CONTENT_IMPORT.md](docs/CONTENT_IMPORT.md).
 - Each lesson has 5 sections: video, full theory, short summary, slides and a mandatory test. Lesson unlocking is configurable.
 - Test engine: 7 question types, timer, flags, question map, autosave and resume, review and a mistakes notebook.
-- Daily, topic, module, mixed and mistakes tests, plus the 20-question ҰБТ demo.
+- The 20-question ҰБТ demo comes first on the Test tab, then daily, topic and mistakes tests. Module exams open from the module page.
+- The Results tab shows the projected ҰБТ score, topics from weakest to strongest with a button to practise the weakest, the trend and the last tests.
 - Interactive schematic atlas with a «find on the map» drill (no maps ship; they are loaded from the owner's material).
 - Timeline, encyclopedia (people, events, states, terms) and unified search.
 - Live-lesson schedule in Asia/Almaty time with a waiting room.

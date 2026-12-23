@@ -2,13 +2,15 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { alpha, colors, radius, spacing } from '@/theme/tokens';
+import { useTone } from '@/theme/tone';
+import { avatarTint, colors, ink, radius, soft, spacing } from '@/theme/tokens';
 import { CountUp } from './CountUp';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
 // ── Section header ─────────────────────────────────────────────
 export function SectionHeader({ title, action, onAction, style }: { title: string; action?: string; onAction?: () => void; style?: StyleProp<ViewStyle> }) {
+  const section = useTone();
   return (
     <View style={[styles.sectionHeader, style]}>
       <Text variant="callout" weight="600" tone="secondary" accessibilityRole="header" style={{ flex: 1 }}>
@@ -19,7 +21,7 @@ export function SectionHeader({ title, action, onAction, style }: { title: strin
           <Text variant="caption" tone="accent" weight="600">
             {action}
           </Text>
-          <ChevronRight size={14} color={colors.accentLight} />
+          <ChevronRight size={14} color={section.accent} />
         </PressableScale>
       ) : null}
     </View>
@@ -28,13 +30,12 @@ export function SectionHeader({ title, action, onAction, style }: { title: strin
 
 // ── Chip / badge ───────────────────────────────────────────────
 export type ChipTone = 'neutral' | 'accent' | 'success' | 'error' | 'warning' | 'muted';
-const chipColors: Record<ChipTone, { bg: string; fg: string }> = {
-  neutral: { bg: 'rgba(255,255,255,0.07)', fg: colors.text },
-  accent: { bg: alpha('accent', 0.20), fg: colors.accentPale },
-  success: { bg: 'rgba(52,211,153,0.14)', fg: colors.success },
-  error: { bg: 'rgba(248,113,113,0.14)', fg: colors.error },
-  warning: { bg: 'rgba(251,191,36,0.14)', fg: colors.warning },
-  muted: { bg: 'rgba(255,255,255,0.04)', fg: colors.textSecondary },
+const chipColors: Record<Exclude<ChipTone, 'accent'>, { bg: string; fg: string }> = {
+  neutral: { bg: ink(0.07), fg: colors.text },
+  success: { bg: soft.success, fg: colors.success },
+  error: { bg: soft.error, fg: colors.error },
+  warning: { bg: soft.warning, fg: colors.warning },
+  muted: { bg: ink(0.04), fg: colors.textSecondary },
 };
 
 export function Chip({
@@ -54,18 +55,19 @@ export function Chip({
   style?: StyleProp<ViewStyle>;
   size?: 'sm' | 'md';
 }) {
-  const c = chipColors[selected ? 'accent' : tone];
+  const section = useTone();
+  const c = selected || tone === 'accent' ? { bg: section.soft, fg: section.accentStrong } : chipColors[tone];
   const body = (
     <View
       style={[
         styles.chip,
-        { backgroundColor: selected ? alpha('accent', 0.42) : c.bg },
+        { backgroundColor: selected ? section.accent : c.bg },
         size === 'sm' && { paddingVertical: 4, paddingHorizontal: 8 },
         !onPress && style,
       ]}
     >
-      {Icon ? <Icon size={size === 'sm' ? 12 : 14} color={selected ? '#fff' : c.fg} strokeWidth={2.2} /> : null}
-      <Text variant={size === 'sm' ? 'micro' : 'caption'} weight="600" color={selected ? '#fff' : c.fg} numberOfLines={1}>
+      {Icon ? <Icon size={size === 'sm' ? 12 : 14} color={selected ? section.onAccent : c.fg} strokeWidth={2.2} /> : null}
+      <Text variant={size === 'sm' ? 'micro' : 'caption'} weight="600" color={selected ? section.onAccent : c.fg} numberOfLines={1}>
         {label}
       </Text>
     </View>
@@ -89,7 +91,8 @@ export function initials(name: string): string {
   return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || '•';
 }
 
-export function Avatar({ name, color = colors.accent, size = 40, ring }: { name: string; color?: string; size?: number; ring?: boolean }) {
+export function Avatar({ name, color: savedColor = colors.accent, size = 40, ring }: { name: string; color?: string; size?: number; ring?: boolean }) {
+  const color = avatarTint(savedColor);
   return (
     <View
       accessibilityLabel={name}
@@ -99,7 +102,7 @@ export function Avatar({ name, color = colors.accent, size = 40, ring }: { name:
         borderRadius: size / 2,
         backgroundColor: color + '33',
         borderWidth: ring ? 2 : 1,
-        borderColor: ring ? colors.accentLight : color + '66',
+        borderColor: ring ? colors.accent : color + '66',
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -194,7 +197,7 @@ export function ListRow({
 }
 
 export function Divider({ inset = 0 }: { inset?: number }) {
-  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.10)', marginLeft: inset }} />;
+  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: ink(0.10), marginLeft: inset }} />;
 }
 
 // ── Stat tile ──────────────────────────────────────────────────
@@ -213,8 +216,9 @@ export function StatTile({
   color?: string;
   style?: StyleProp<ViewStyle>;
 }) {
+  const section = useTone();
   return (
-    <View style={[styles.stat, style]} accessible accessibilityLabel={`${label}: ${value}${hint ? `, ${hint}` : ''}`}>
+    <View style={[styles.stat, { backgroundColor: section.card }, style]} accessible accessibilityLabel={`${label}: ${value}${hint ? `, ${hint}` : ''}`}>
       <CountUp value={value} variant="h2" numberOfLines={1} adjustsFontSizeToFit />
       <View style={styles.statLabel}>
         {Icon ? <Icon size={13} color={color} strokeWidth={2} /> : null}
@@ -251,12 +255,11 @@ export function EmptyState({ icon: Icon, title, message, action }: { icon: Lucid
 
 // ── Notice (inline info / warning panel) ───────────────────────
 export function Notice({ icon: Icon, text, tone = 'accent', style }: { icon?: LucideIcon; text: string; tone?: ChipTone; style?: StyleProp<ViewStyle> }) {
-  const c = chipColors[tone];
-  const loud = tone === 'warning' || tone === 'error' || tone === 'success';
+  const loud = tone === 'warning' || tone === 'error' || tone === 'success' ? chipColors[tone].fg : null;
   return (
     <View style={[styles.notice, style]} accessibilityRole="text">
-      {Icon ? <Icon size={16} color={loud ? c.fg : colors.textMuted} style={{ marginTop: 1 }} /> : null}
-      <Text variant="caption" color={loud ? c.fg : colors.textSecondary} style={{ flex: 1 }}>
+      {Icon ? <Icon size={16} color={loud ?? colors.textMuted} style={{ marginTop: 1 }} /> : null}
+      <Text variant="caption" color={loud ?? colors.textSecondary} style={{ flex: 1 }}>
         {text}
       </Text>
     </View>
@@ -290,11 +293,10 @@ const styles = StyleSheet.create({
     minWidth: 140,
     padding: spacing.lg,
     borderRadius: radius.lg,
-    backgroundColor: 'rgba(255,255,255,0.035)',
     borderWidth: StyleSheet.hairlineWidth * 2,
     borderColor: colors.glassBorder,
   },
   statLabel: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
   empty: { alignItems: 'center', paddingVertical: spacing.huge, paddingHorizontal: spacing.xl },
-  notice: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.035)' },
+  notice: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: ink(0.035) },
 });

@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { haptic } from '@/services/haptics';
+import { useTone } from '@/theme/tone';
 import { colors, radius } from '@/theme/tokens';
 import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
@@ -22,6 +23,7 @@ export interface GlassIconButtonProps {
 
 /** Circular glass control (header actions, map zoom, player controls). */
 export function GlassIconButton({ icon: Icon, onPress, label, size = 42, active, badge, color, style, disabled, testID }: GlassIconButtonProps) {
+  const tone = useTone();
   return (
     <PressableScale
       testID={testID}
@@ -37,12 +39,12 @@ export function GlassIconButton({ icon: Icon, onPress, label, size = 42, active,
       pressedScale={0.92}
     >
       <GlassView material={active ? 'accent' : 'control'} radius={radius.pill} interactive style={[styles.btn, { width: size, height: size }]}>
-        <Icon size={Math.round(size * 0.45)} color={color ?? (active ? '#fff' : colors.text)} strokeWidth={2.2} />
+        <Icon size={Math.round(size * 0.45)} color={color ?? (active ? tone.accentStrong : colors.text)} strokeWidth={2.2} />
       </GlassView>
       {badge ? (
-        <View style={styles.badge}>
+        <View style={[styles.badge, { borderColor: tone.bg }]}>
           {typeof badge === 'number' ? (
-            <Text variant="micro" color="#fff" style={{ fontSize: 9, lineHeight: 12 }}>
+            <Text variant="micro" color={colors.onSolid} style={{ fontSize: 9, lineHeight: 12 }}>
               {badge > 9 ? '9+' : badge}
             </Text>
           ) : null}
@@ -62,10 +64,9 @@ const styles = StyleSheet.create({
     height: 16,
     borderRadius: 8,
     paddingHorizontal: 3,
-    backgroundColor: colors.error,
+    backgroundColor: colors.errorFill,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
-    borderColor: colors.bg,
   },
 });

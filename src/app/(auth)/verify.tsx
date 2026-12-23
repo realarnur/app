@@ -11,7 +11,7 @@ import { createStudentAccount } from '@/services/accounts';
 import { authService, homeFor } from '@/services/auth';
 import { haptic } from '@/services/haptics';
 import { useCommunity, useSession } from '@/store';
-import { colors, fonts, radius, spacing } from '@/theme/tokens';
+import { colors, fonts, ink, radius, spacing } from '@/theme/tokens';
 
 const LEN = 4;
 
@@ -63,16 +63,16 @@ export default function Verify() {
   return (
     <Screen title="Растау коды" subtitle={phone ? `${maskPhone(phone)} нөміріне код «жіберілді»` : 'Нөмір көрсетілмеген'}>
       <GlassView material="accent" radius={radius.lg} style={styles.demo}>
-        <MessageSquareText size={20} color="#fff" />
+        <MessageSquareText size={20} color={colors.accentStrong} />
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-            <Text variant="caption" color="#fff" weight="700">
+            <Text variant="caption" color={colors.accentStrong} weight="700">
               Демо SMS
             </Text>
             <DemoBadge label="Симуляция" />
           </View>
-          <Text variant="body" color="#fff" style={{ marginTop: 2 }}>
-            Сіздің кодыңыз: <Text variant="h3" color="#fff" testID="demo-code">{code ?? '—'}</Text>
+          <Text variant="body" color={colors.accentStrong} style={{ marginTop: 2 }}>
+            Сіздің кодыңыз: <Text variant="h3" color={colors.accentStrong} testID="demo-code">{code ?? '—'}</Text>
           </Text>
         </View>
       </GlassView>
@@ -82,7 +82,7 @@ export default function Verify() {
           const ch = value[i];
           const active = i === value.length;
           return (
-            <View key={i} style={[styles.box, active && { borderColor: colors.accentLight }, error && { borderColor: colors.error }]}>
+            <View key={i} style={[styles.box, active && { borderColor: colors.accent }, error && { borderColor: colors.error }]}>
               <Text variant="title">{ch ?? ''}</Text>
             </View>
           );
@@ -135,8 +135,8 @@ const styles = StyleSheet.create({
     height: 70,
     borderRadius: radius.md,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.14)',
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderColor: ink(0.14),
+    backgroundColor: ink(0.05),
     alignItems: 'center',
     justifyContent: 'center',
   },

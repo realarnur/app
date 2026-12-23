@@ -9,7 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { search, type SearchCategory, type SearchResult } from '@/domain/search';
 import { useTerms } from '@/hooks/useTerms';
 import { useContent, useCurrentUserId, useLearning } from '@/store';
-import { colors, spacing } from '@/theme/tokens';
+import { sectionTones, spacing } from '@/theme/tokens';
 
 const CATS: { key: SearchCategory; label: string; icon: typeof BookOpen }[] = [
   { key: 'lesson', label: 'Сабақтар', icon: BookOpen },
@@ -94,7 +94,7 @@ export default function SearchScreen() {
               <SectionHeader title={`${g.label} · ${g.items.length}`} />
               <GlassCard padding={spacing.sm}>
                 {g.items.slice(0, 12).map((r) => (
-                  <ListRow key={r.category + r.id} title={r.title} subtitle={r.subtitle} icon={g.icon} iconColor={colors.accentPale} chevron onPress={() => open(r)} />
+                  <ListRow key={r.category + r.id} title={r.title} subtitle={r.subtitle} icon={g.icon} iconColor={sectionTones.course.accentStrong} chevron onPress={() => open(r)} />
                 ))}
               </GlassCard>
             </View>

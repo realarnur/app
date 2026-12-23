@@ -5,7 +5,7 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { haptic } from '@/services/haptics';
 import { useReduceMotion } from '@/theme/a11y';
-import { colors, radius, spacing, tabBar } from '@/theme/tokens';
+import { colors, radius, shadows, spacing, tabBar } from '@/theme/tokens';
 import { pop } from '../ui/enter';
 import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
@@ -53,7 +53,7 @@ export function GlassFloatingActionButton({ icon: Icon, label, extended, onPress
 
 const styles = StyleSheet.create({
   host: { position: 'absolute', right: spacing.xl },
-  shadow: { borderRadius: radius.pill, boxShadow: '0px 8px 24px rgba(0,0,0,0.5)' },
+  shadow: { borderRadius: radius.pill, boxShadow: shadows.floating },
   fab: { width: 58, height: 58, borderRadius: radius.pill, backgroundColor: colors.accentFill, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: spacing.sm },
   extended: { width: 'auto', minWidth: 58, paddingHorizontal: spacing.xl },
 });

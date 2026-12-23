@@ -17,10 +17,10 @@ import { roleLabel } from '@/services/auth';
 import { goBackOr } from '@/services/session';
 import { nowMs, useCommunity, useCurrentUserId } from '@/store';
 import { confirm, toast } from '@/store/ui';
-import { spacing } from '@/theme/tokens';
+import { avatarColors, colors, spacing } from '@/theme/tokens';
 import type { Role, User } from '@/types/models';
 
-const COLORS = ['#CEC6EA', '#7DD3FC', '#F0ABFC', '#6EE7B7', '#FCA5A5', '#FDBA74', '#FDE68A'];
+const COLORS = avatarColors;
 const schema = z.object({
   fullName: z.string().trim().min(3, 'Аты-жөнін енгізіңіз').max(60),
   phone: z.string().refine((v) => v.replace(/\D/g, '').length <= 1 || isValidKzMobile(v), 'Қазақстандық ұялы нөмір: +7 7XX XXX XX XX'),
@@ -97,7 +97,7 @@ export default function AdminUserEdit() {
         <Row style={{ marginTop: spacing.md }}>
           {COLORS.map((c) => (
             <PressableScale key={c} onPress={() => setValue('avatarColor', c)} accessibilityRole="radio" accessibilityState={{ selected: color === c }} accessibilityLabel={`Түс ${c}`}>
-              <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c + '66', borderWidth: 2, borderColor: color === c ? '#FFFFFF' : c }} />
+              <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c + '66', borderWidth: 2, borderColor: color === c ? colors.text : c }} />
             </PressableScale>
           ))}
         </Row>

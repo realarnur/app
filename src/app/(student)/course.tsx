@@ -1,22 +1,24 @@
 import { router } from 'expo-router';
-import { BookMarked, GalleryVerticalEnd, Map as MapIcon } from 'lucide-react-native';
+import { BookMarked, ChevronRight, GalleryVerticalEnd, Map as MapIcon, Search } from 'lucide-react-native';
 import React from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { LessonRow } from '@/components/course/CourseBits';
-import { GlassCard, ProgressRing } from '@/components/glass';
-import { Divider, ListRow, SectionHeader } from '@/components/ui/primitives';
+import { GlassCard, GlassIconButton, ProgressBar } from '@/components/glass';
+import { IconTile, type IconTileTone } from '@/components/ui/IconTile';
+import { Divider, SectionHeader } from '@/components/ui/primitives';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { moduleCompletion } from '@/domain/unlocking';
 import { useNow } from '@/hooks/useNow';
 import { useStudentSummary } from '@/hooks/useStudent';
 import { useContent, useCurrentUserId, useUserProgress } from '@/store';
-import { spacing } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 
-const MATERIALS = [
-  { title: 'Атлас', icon: MapIcon, route: '/atlas' },
-  { title: 'Хронология', icon: GalleryVerticalEnd, route: '/timeline' },
-  { title: 'Энциклопедия', icon: BookMarked, route: '/encyclopedia' },
+const MATERIALS: { title: string; icon: typeof MapIcon; route: string; tone: IconTileTone }[] = [
+  { title: 'Атлас', icon: MapIcon, route: '/atlas', tone: 'accent' },
+  { title: 'Хронология', icon: GalleryVerticalEnd, route: '/timeline', tone: 'sun' },
+  { title: 'Анықтама', icon: BookMarked, route: '/encyclopedia', tone: 'success' },
 ];
 
 /** Course tab: every module with its lessons listed inline, so a lesson is one tap away. */
@@ -30,31 +32,32 @@ export default function Course() {
   const published = modules.filter((m) => m.published);
 
   return (
-    <Screen title="Курс" back={false} tabBarSpace>
-      <GlassCard variant="glass">
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
-          <ProgressRing value={summary.completionPct / 100} size={60} stroke={6} label={`${summary.completionPct}%`} />
-          <View style={{ flex: 1 }}>
-            <Text variant="callout" weight="700">
-              {summary.completed} / {summary.totalLessons} сабақ аяқталды
-            </Text>
-            <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>
-              Келесі сабақ тесттен 80% жинағанда ашылады.
-            </Text>
-          </View>
-        </View>
-      </GlassCard>
+    <Screen title="Курс" back={false} tabBarSpace headerRight={<GlassIconButton icon={Search} label="Іздеу" onPress={() => router.push('/search')} testID="course-search" />}>
+      <View>
+        <Text variant="callout" tone="secondary">
+          {summary.completed}/{summary.totalLessons} сабақ аяқталды
+        </Text>
+        <ProgressBar value={summary.completionPct / 100} height={6} style={{ marginTop: spacing.sm }} accessibilityLabel="Курс барысы" />
+      </View>
 
       {published.map((m) => (
         <View key={m.id} testID={`module-${m.id}`}>
-          <SectionHeader title={`${m.order}. ${m.title} · ${moduleCompletion(m, progress)}%`} action="Модуль" onAction={() => router.push(`/module/${m.id}`)} />
-          <View style={{ gap: spacing.sm }}>
-            {m.lessonIds.map((lid, i) => {
-              const l = lessons[lid];
-              if (!l || !l.published) return null;
-              return <LessonRow key={lid} lesson={l} access={summary.access[lid]} progress={progress[lid]} index={i + 1} />;
-            })}
-          </View>
+          <PressableScale onPress={() => router.push(`/module/${m.id}`)} accessibilityRole="button" accessibilityLabel={`${m.order}-модуль. ${m.title}. ${moduleCompletion(m, progress)}% аяқталды`} style={styles.module}>
+            <Text variant="h3" style={{ flexShrink: 1 }}>
+              {m.order}. {m.title}
+            </Text>
+            <ChevronRight size={18} color={colors.textMuted} />
+          </PressableScale>
+          <GlassCard padding={spacing.sm}>
+            {m.lessonIds
+              .filter((lid) => lessons[lid]?.published)
+              .map((lid, i) => (
+                <View key={lid}>
+                  {i ? <Divider inset={60} /> : null}
+                  <LessonRow lesson={lessons[lid]} access={summary.access[lid]} progress={progress[lid]} index={m.lessonIds.indexOf(lid) + 1} />
+                </View>
+              ))}
+          </GlassCard>
         </View>
       ))}
       {!published.length ? (
@@ -63,15 +66,21 @@ export default function Course() {
         </Text>
       ) : null}
 
-      <SectionHeader title="Материалдар" />
-      <GlassCard padding={spacing.sm}>
-        {MATERIALS.map((it, i) => (
-          <View key={it.route}>
-            {i ? <Divider inset={44} /> : null}
-            <ListRow icon={it.icon} title={it.title} onPress={() => router.push(it.route as never)} style={{ paddingHorizontal: spacing.sm }} testID={`material-${it.route.slice(1)}`} />
-          </View>
+      <SectionHeader title="Көмекші материалдар" />
+      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+        {MATERIALS.map((it) => (
+          <GlassCard key={it.route} padding={spacing.md} style={{ flex: 1 }} onPress={() => router.push(it.route as never)} accessibilityLabel={it.title} testID={`material-${it.route.slice(1)}`}>
+            <IconTile icon={it.icon} tone={it.tone} />
+            <Text variant="caption" weight="600" numberOfLines={1} adjustsFontSizeToFit style={{ marginTop: spacing.sm }}>
+              {it.title}
+            </Text>
+          </GlassCard>
         ))}
-      </GlassCard>
+      </View>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  module: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 44, marginTop: spacing.xl, marginBottom: spacing.xs },
+});

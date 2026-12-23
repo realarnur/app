@@ -1,4 +1,4 @@
-import { activeTabIndex, hidesTabBar, parentTab } from '../roleTabs';
+import { activeTabIndex, hidesTabBar, parentTab, toneForRoute } from '../roleTabs';
 
 // Node's fs, typed locally (the app has no Node type definitions). Jest runs from the project root.
 type Dirent = { name: string; isDirectory(): boolean };
@@ -53,12 +53,23 @@ describe('highlighted tab', () => {
     expect(activeTabIndex('student', '/home')).toBe(0);
     expect(activeTabIndex('student', '/lesson/abc')).toBe(1);
     expect(activeTabIndex('student', '/quiz/result/r1')).toBe(2);
-    expect(activeTabIndex('student', '/streak')).toBe(3);
-    expect(activeTabIndex('student', '/settings')).toBe(4);
+    expect(activeTabIndex('student', '/history')).toBe(3);
+    expect(activeTabIndex('student', '/settings')).toBe(0);
+    expect(activeTabIndex('student', '/profile')).toBe(0);
     expect(activeTabIndex('teacher', '/teacher')).toBe(0);
     expect(activeTabIndex('teacher', '/teacher/group/g1')).toBe(1);
     expect(activeTabIndex('teacher', '/teacher/settings-anything')).toBe(4);
     expect(activeTabIndex('admin', '/admin')).toBe(-1);
     expect(parentTab('student', '/live/l1')).toBe('home');
   });
+});
+
+test('a page takes the colours of the tab it is highlighted under', () => {
+  expect(['home', 'course', 'tests', 'analytics'].map((r) => toneForRoute('student', r))).toEqual(['home', 'course', 'tests', 'results']);
+  expect(toneForRoute('student', 'module/[id]')).toBe('course');
+  expect(toneForRoute('student', 'quiz/index')).toBe('tests');
+  expect(toneForRoute('student', 'settings')).toBe('home');
+  expect(toneForRoute('teacher', 'teacher/group/[id]')).toBe('course');
+  expect(toneForRoute('teacher', 'homework-edit')).toBe('tests');
+  expect(toneForRoute('admin', 'users')).toBe('home');
 });

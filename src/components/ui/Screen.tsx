@@ -3,14 +3,18 @@
  * centred max-width content column and bottom spacing for the floating tab bar (drawn once by
  * `GlobalTabBar` above every page).
  */
-import React, { isValidElement, useEffect, useState } from 'react';
-import { RefreshControl, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import React, { isValidElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Platform, RefreshControl, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import { useRoute } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSession } from '@/store';
 import { useReduceMotion } from '@/theme/a11y';
-import { colors, layout, spacing, tabBar } from '@/theme/tokens';
+import { ToneProvider } from '@/theme/tone';
+import { colors, layout, spacing, tabBar, type ToneName } from '@/theme/tokens';
 import { GlassHeader, HEADER_HEIGHT } from '../glass/GlassHeader';
 import { useRoleTabs } from '../navigation/GlobalTabBar';
+import { toneForRoute } from '../navigation/roleTabs';
 import { AmbientBackground } from './AmbientBackground';
 import { appear, rise } from './enter';
 import { Text } from './Text';
@@ -40,6 +44,10 @@ export interface ScreenProps {
   contentStyle?: StyleProp<ViewStyle>;
   /** Sticky bottom area (action bars). */
   footer?: React.ReactNode;
+  /** Colours of the page; by default those of the tab it belongs to. */
+  tone?: ToneName;
+  /** When this value changes (another section of the same page), the page returns to its top. */
+  scrollKey?: string;
   onRefresh?: () => void;
   refreshing?: boolean;
   children?: React.ReactNode;
@@ -61,6 +69,8 @@ export function Screen({
   width = 'reading',
   contentStyle,
   footer,
+  tone,
+  scrollKey,
   onRefresh,
   refreshing,
   children,
@@ -72,16 +82,26 @@ export function Screen({
   const onScroll = useAnimatedScrollHandler((e) => {
     scrollY.value = e.contentOffset.y;
   });
+  const scrollRef = useRef<Animated.ScrollView>(null);
+  const lastKey = useRef(scrollKey);
+  useLayoutEffect(() => {
+    if (lastKey.current === scrollKey) return;
+    lastKey.current = scrollKey;
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [scrollKey]);
   const showLarge = largeTitle ?? !!title;
   const reduceMotion = useReduceMotion();
   // The first time a page opens its blocks rise in one after another; anything that appears later
   // (a new card, the next question) just fades in.
+  // On the web the page itself already fades and slides in; moving every block as well, and then
+  // re-rendering the page to stop it, made opening a page stutter on phones.
+  const animate = scroll && !reduceMotion && Platform.OS !== 'web';
   const [settled, setSettled] = useState(false);
   useEffect(() => {
+    if (Platform.OS === 'web') return;
     const t = setTimeout(() => setSettled(true), 800);
     return () => clearTimeout(t);
   }, []);
-  const animate = scroll && !reduceMotion;
   const offset = showLarge && title ? 1 : 0;
   const blocks = animate
     ? React.Children.toArray(children).map((child, i) => (
@@ -91,6 +111,9 @@ export function Screen({
       ))
     : children;
   const roleTabs = useRoleTabs();
+  const role = useSession((s) => s.role);
+  const route = useRoute();
+  const toneName = tone ?? toneForRoute(roleTabs ? (role ?? undefined) : undefined, route.name);
   const barSpace = !!tabBarSpace || (nav && !!roleTabs);
   const maxW = width === 'reading' ? layout.maxContentWidth : width === 'wide' ? 1180 : undefined;
   const hPad = winW >= layout.tabletBreakpoint ? spacing.xxl : spacing.lg;
@@ -116,16 +139,18 @@ export function Screen({
   );
 
   return (
+    <ToneProvider name={toneName}>
     <View style={styles.root} testID={testID}>
       <AmbientBackground />
       {scroll ? (
         <Animated.ScrollView
+          ref={scrollRef}
           onScroll={onScroll}
           scrollEventThrottle={16}
           contentContainerStyle={{ paddingTop: top, paddingBottom: bottom }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.accentLight} /> : undefined}
+          refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.accent} /> : undefined}
         >
           {inner}
         </Animated.ScrollView>
@@ -152,6 +177,7 @@ export function Screen({
         </View>
       ) : null}
     </View>
+    </ToneProvider>
   );
 }
 

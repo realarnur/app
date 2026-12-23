@@ -41,7 +41,7 @@ The QA scripts sign in through the real UI (onboarding → welcome → demo card
 | Teacher actions | 390×844 | create homework (and validation error), grade a submission, create a live lesson, build and save a test, announcement, new question, remove and re-add a group student, `/admin` blocked |
 | Admin actions | 1280×900 | create and delete a user (self-delete refused), edit a question (correct answer kept), create a matching question, delete a question, create and delete a lesson, create and delete a group, change the default pass mark, broadcast, demo reset restores content |
 | Phone sign-up | 390×844 | phone → demo code → profile → home; new student saved |
-| Bottom menu | 390×844 and 1280×900 | the menu shows on inner pages with the parent tab highlighted (lesson → Курс, settings → Профиль, streak → Талдау, teacher group → Топтар); a tab opens from a lesson, from settings, from a two-page-deep homework item and after a deep link (`/streak`, `/ranking`); a running test has no menu; teacher group → «Басты бет», teacher settings → «Кесте» |
+| Bottom menu | 390×844 and 1280×900 | the menu shows on inner pages with the parent tab highlighted (lesson → Курс, settings → Басты бет, history → Нәтиже, teacher group → Топтар); a tab opens from a lesson, from settings, from a two-page-deep homework item and after a deep link (`/streak`, `/ranking`); a running test has no menu; teacher group → «Басты бет», teacher settings → «Кесте» |
 | Auth and role gating | 390×844 | signed-out deep links `/history`, `/admin/users`, `/lesson/l01a` → onboarding/welcome; student → `/admin/users` redirected to `/home`; demo-panel role switch → `/teacher`, `/admin`; sign-out → `/welcome` |
 
 ### Problems the QA found and fixed
@@ -85,6 +85,15 @@ The QA scripts sign in through the real UI (onboarding → welcome → demo card
   - Saved data is not reset: stores saved at version 5 are kept and only the Graphite avatar colours are recoloured (seed version 6, checked in the browser by downgrading saved data and reloading: progress kept, avatars recoloured, still signed in). Older data is rebuilt as before.
   - The demo lesson video, PDF styles, certificate and `app.json` colours were updated. Found on the way: on the web, switched-on toggles had a teal thumb (react-native-web's default); it is now white.
   - Re-checked: tsc, lint, 44 jest tests, route sweeps (student 30 routes at 390 px, teacher 18 at 390 px, admin 15 at 1280 px), action flows (student 28, teacher 12, admin 20, bottom menu 17 + 7, registration) with 0 console errors.
+- Phone scrolling and smoothness (December 23, reported from an Android phone):
+  - Pages could not be scrolled by touch: when the stack fills the browser window, React Navigation gives each card only `min-height: 100%`, so the page grew past the screen and its ScrollView had nothing to scroll. Cards are now pinned to the window (`AppStack.web.tsx`). Checked with touch swipes at 412×839 on 32 student, teacher and admin pages.
+  - Longest freeze with a 6× slower CPU: opening «Теория» 317 → 83 ms, opening a lesson 517 → 317 ms. Lesson sections are built in the background, touch browsers use no live blur, tabs cross-fade without a blank middle, and an unmoved video position is no longer saved again.
+- Section colours and start buttons (December 23, on request):
+  - Home, Курс, Тест and Нәтиже, and the five sections of a lesson, each have their own background, cards and accent (`sectionTones`). Buttons that start a lesson or a test have a rim, a halo and their own colour.
+  - With a 6× slower CPU no switch between tabs or lesson sections got clearly slower than before the change (tabs 50–267 ms against 150–283 ms, lesson sections 133–183 ms against 117–200 ms, longest frame, one run each). Checked in the web export at phone size, not on a device.
+- «Терең көл» palette and simpler student screens (December 23, on request):
+  - Four tabs instead of five, one hero action per screen, profile cut from ten links to six (downloads, certificate and the demo panel are in Settings). Nothing was removed from storage: progress saved by the previous build opens unchanged (checked in the browser).
+  - Checked in the static web export: lesson, ҰБТ test with exit and resume, result, results tab, topic sheet, and the main student, teacher and admin pages. The dark native materials on iOS and Android have not been checked on a device.
 - Lint fixes (React Compiler rules):
   - setState is no longer called synchronously inside effects.
   - Reanimated shared values use `get()`/`set()`.

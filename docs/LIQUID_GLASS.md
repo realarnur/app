@@ -1,6 +1,6 @@
 # Liquid Glass design system
 
-TARIH 360 follows the visual language of Apple's iOS 26 Liquid Glass: translucent, light-bending controls that float above content. It is applied to a **Dusk Lilac, dark-only** palette: violet-tinted near-black surfaces and one muted lilac accent, after WGSN's *Future Dusk* (chosen by the owner on 2026-12-10 from eight rendered trend palettes; it replaces Graphite, which had replaced the original violet).
+TARIH 360 follows the visual language of Apple's iOS 26 Liquid Glass: translucent, light-bending controls that float above content. It is applied to a single softly dark palette, «Терең көл» (2026-12-23, replaces Dusk Lilac and the short-lived light and pale blue palettes): deep blue-green surfaces that are not black, a turquoise hero panel, sun gold for the one next step, coral for mistakes. `scheme` in tokens drives the status bar, the native blur and the native glass; keep `userInterfaceStyle` in `app.json` equal to it.
 
 This is an *interpretation* of that language. It does not copy Apple assets, and on platforms without native glass it degrades gracefully.
 
@@ -11,40 +11,46 @@ Source of truth: `src/theme/tokens.ts`, `src/components/glass/*`, `src/theme/a11
 ### Colour
 | Token | Value | Use |
 |---|---|---|
-| `bg` | `#0B0A10` | App background |
-| `bgSecondary` | `#121019` | Secondary background, navigation chrome |
-| `surface` | `#181621` | Grouped surfaces |
-| `card` | `#1E1B29` | Solid cards |
-| `elevated` | `#252131` | Raised solid surfaces |
-| `accent` | `#B3A8D9` | Primary accent: active tab capsule, focus |
-| `accentLight` | `#CEC6EA` | Icons, links, chart marks |
-| `accentPale` | `#E9E5F6` | Accent text on tinted chips |
-| `accentDeep` | `#6B5FA0` | Deep accent; solid fallback behind white text |
-| `accentFill` / `onAccent` | `#B3A8D9` / `#1C1730` | Primary button and FAB fill, and the dark text and icons on it (also on chat bubbles, the picked answer letter, the selected schedule day) |
-| `text` / `textSecondary` / `textMuted` | `#F5F5F7` / `#A1A1AA` / `#8C899C` | Text hierarchy |
-| `border` | `#363145` | Hairlines on solid surfaces |
-| `glassBorder` | `rgba(255,255,255,0.12)` | Luminous glass edge |
-| `glassSurface` | `rgba(255,255,255,0.06)` | Glass fill |
-| `glassHighlight` | `rgba(255,255,255,0.18)` | Specular top highlight |
-| `success` / `error` / `warning` | `#34D399` / `#F87171` / `#FBBF24` | Status (always paired with an icon and a label, never colour alone) |
+| `bg` / `bgSecondary` | `#0E282C` / `#133337` | Page background, map background |
+| `surface` / `card` / `elevated` | `#193E43` | Cards, fields, charts |
+| `accent`, `accentFill` / `onAccent` | `#6FD6CB` / `#06231F` | Links, icons, chart marks; solid buttons with dark text |
+| `accentStrong` | `#CFF5EF` | Text and icons on `soft.accent` |
+| `hero` / `onHero` / `onHeroMuted` | `#0E716E` / `#FFFFFF` / `#D2F1EC` | `HeroCard`: at most one per screen |
+| `sun` / `onSun` | `#FFC145` / `#3A2600` | Starts or continues a lesson, always with dark text |
+| `startButtons.exam` | `#FF9468` / `#381204` | Starts a test |
+| `text` / `textSecondary` / `textMuted` | `#EFF8F6` / `#BCD4D2` / `#9FBDBA` | Text hierarchy |
+| `success` / `error` / `warning` | `#A3E27F` / `#FFA596` / `#FFCF70` | Status (always paired with an icon or a label) |
+| `soft.*` | muted dark tints | Fill behind text or an icon of the matching bright colour (`Chip`, `IconTile`) |
+| `ink(opacity)` | translucent pale blue | Hairlines, tracks, quiet fills |
 
-### Glass materials (`glass` in tokens)
-| Material | Tint | Fallback (opaque) | Blur | Used for |
-|---|---|---|---|---|
-| `chrome` | `rgba(30,27,41,0.52)` | `rgba(24,22,33,0.94)` | 28 | Tab bar, headers, toolbars |
-| `control` | `rgba(255,255,255,0.07)` | `rgba(37,33,49,0.96)` | 20 | Buttons, segmented controls, search |
-| `panel` | `rgba(24,22,33,0.74)` | `rgba(24,22,33,0.98)` | 36 | Sheets, modals |
-| `accent` | `alpha('accent', 0.34)` | `alpha('accentFallback', 0.96)` | 22 | Active capsule, primary FAB |
+### Glass materials
+See `glass` in tokens: `chrome` (tab bar, headers), `control` (segmented controls, search), `panel` (sheets, dialogs) and `accent` (deep turquoise with pale text: active capsule, highlights). Each has a tint, an opaque fallback and an Android layer.
 
-Translucent accent tints are never written as raw `rgba(...)` in screens: use `alpha('accent' | 'accentLight' | 'accentPale' | 'accentFallback', opacity)` from `theme/tokens`. To change the accent, edit the hex values, `accentFill` / `onAccent` and `accentRgb` in `tokens.ts`; screens and components read every theme colour from there. Outside the app code the palette also appears in `app.json` (splash, web theme colour, notification colour), the PDF styles in `services/pdf.ts` and the demo lesson video.
+Every colour of the app is defined in `tokens.ts`, including module covers, period and person colours, avatars and the PDF styles; components never contain raw hex or `rgba(...)`. Outside it the palette only appears in `app.json`, and the demo users' saved avatar colours in `src/data` (old lilac ones are shown in the new palette by `avatarTint`, without touching stored data).
 
-Contrast (WCAG): `accentLight` on `bg` 12.1:1, `accentPale` on `card` 13.7:1, `textMuted` on `card` 5.0:1 and on `elevated` 4.6:1, `onAccent` on the primary fill 7.8:1, white on the tab capsule 8.3:1 and on its solid fallback 5.6:1, white on the danger `#C23B3B` and success `#0F7F5D` fills 5.3:1 and 5.0:1.
+### Section colours
+
+Each section has its own family in `sectionTones` (tokens): background, card, accent, soft tint and hero panel. `Screen` picks it from the tab the page belongs to (`toneForRoute` in `roleTabs.ts`); shared components read it with `useTone()`. In page code outside `Screen`'s children use `sectionTones.<name>`.
+
+| Tone | Student | In a lesson | Teacher |
+| --- | --- | --- | --- |
+| `home` turquoise | Басты бет, profile, settings | Теория | Басты бет |
+| `course` blue | Курс, atlas, timeline, search | Видео | Топтар |
+| `tests` amber | Тест, a running test, mistakes | Тест | Тапсырма |
+| `results` green | Нәтиже, history | Конспект | Кесте |
+| `slides` rose | | Слайд | Тағы |
+
+`success`, `error`, `warning` stay the same everywhere. On every tone body text is at least 5.3:1, white on the hero panel at least 5.6:1.
+
+Buttons that start something (`GlassButton` `sun` and `exam`, colours in `startButtons`) have a lighter 2 px rim and a soft halo, so they differ from every other button: gold with a play icon for a lesson, coral with a checklist icon for a test.
+
+Contrast on the home tone (WCAG): `textMuted` on `bg` 7.7:1 and on `card` 5.8:1, `accent` on `card` 6.7:1, `onAccent` on `accentFill` 9.6:1, `onSun` on `sun` 8.9:1, `onHeroMuted` on `hero` 4.9:1, `accentStrong` / `success` / `error` / `warning` on their soft tints 7.5 / 5.6 / 5.2 / 6.5:1.
 
 ### Minimal style
-- Pages sit on a **flat** near-black backdrop (`AmbientBackground` no longer draws light pools).
-- Surfaces are flat: no specular sheen (`GlassView` `highlight` defaults to `false`), no top gradient on cards, hairline edges at 8 % white.
-- Buttons and the floating action button are **flat fills** (no gradient, glow or edge): the primary one is light lilac with dark text. Secondary buttons are a 7 % white pill.
-- List rows show a bare 20 pt line icon (no tinted tile); stat tiles show the number with a small icon beside the label; section headers are muted semibold labels; notices are a faint panel with the colour only on warnings, errors and successes; chips have no border; progress bars and rings are a single flat colour.
+- Pages sit on a **flat** deep blue-green backdrop (`AmbientBackground` no longer draws light pools).
+- Surfaces are flat: no specular sheen (`GlassView` `highlight` defaults to `false`), no top gradient on cards, hairline edges at 10 % ink.
+- Buttons and the floating action button are **flat fills** (no gradient, glow or edge): the primary one is turquoise with dark text. Secondary buttons are a 7 % ink pill.
+- Student lists use `RowGroup` with a coloured `IconTile`; other list rows show a bare 20 pt line icon; stat tiles show the number with a small icon beside the label; section headers are muted semibold labels; notices are a faint panel with the colour only on warnings, errors and successes; chips have no border; progress bars and rings are a single flat colour.
 
 ### Type, spacing, radius, motion
 - **Type scale:** hero 34/40, title 28/34, h2, h3, body 16/24, **reading 17/28** (long-form theory), callout 15/21, caption 13/18, micro 11/14. The font is the platform system font (SF Pro on iOS).
@@ -62,7 +68,8 @@ Contrast (WCAG): `accentLight` on `bg` 12.1:1, `accentPale` on `card` 13.7:1, `t
 |---|---|---|
 | iOS 26+ (Liquid Glass API available) | `native` | `GlassView` from **expo-glass-effect** (interactive variant on touchable controls) |
 | iOS < 26 | `blur` | **expo-blur** `BlurView` (`systemChromeMaterialDark`) + material tint + edge (specular gradient only where `highlight` is set) |
-| Web (backdrop-filter supported) | `backdrop` | CSS `backdrop-filter: blur() saturate()` + tint + edge |
+| Web with a mouse (backdrop-filter supported) | `backdrop` | CSS `backdrop-filter: blur()` on `chrome` and `panel` only + tint + edge |
+| Web on a touch screen | `layered` | Same as Android: no live blur, so phones do not stutter |
 | Web (no backdrop-filter) | `solid` | Opaque fallback colour |
 | Android | `layered` | Translucent tint layers + edge, **no real-time blur** (keeps scrolling smooth on mid-range devices) |
 | Any platform with Reduce Transparency | `solid` | Opaque surfaces everywhere |
@@ -91,9 +98,10 @@ Layering detail (web): the glass container has `zIndex: 0` and its background la
 | Where | What moves | Code |
 |---|---|---|
 | Opening a page | The new page fades in while sliding 28 pt from the right; the page underneath dims and recedes slightly. A running test rises from the bottom instead; switching area (sign-in, role homes, onboarding) cross-fades with a slight zoom. Going back reverses it. | `components/navigation/AppStack.tsx` (native stack on iOS/Android) and `AppStack.web.tsx` (JavaScript stack on the web, where the native stack has no transitions) |
-| Switching tabs | The old tab fades out drifting 14 pt away, then the new one fades in from its side of the bar. The other tabs are rendered in the background, one at a time, shortly after the first screen appears, so a switch never waits for a page to be built | `components/navigation/tabTransitions.ts`, `usePreloadTabs.ts` |
+| Switching tabs | A 200 ms cross-fade from one section's colours to the next, with a 24 pt move from the side the tab is on; nothing goes blank halfway. The other tabs are rendered in the background, one at a time, shortly after the first screen appears, so a switch never waits for a page to be built | `components/navigation/tabTransitions.ts`, `usePreloadTabs.ts` |
 | Bottom menu | One bar above every student and teacher page, so pages move underneath it while it stays still; the capsule glides to the new tab; on a running test, chat or edit form the bar slides down out of the way | `components/navigation/GlobalTabBar.tsx` |
-| Page content | Blocks rise in one after another (25 pt, 35 ms apart, at most 6 steps) the first time a page opens; content that appears later fades in | `Screen` + `components/ui/enter.ts` |
+| Lesson sections | The background eases to the section's colour (220 ms) and the content slides in 18 pt (200 ms). Both are CSS animations, off the main thread | `SectionBody`, `AmbientBackground` |
+| Page content | Blocks rise in one after another (25 pt, 35 ms apart, at most 6 steps) the first time a page opens (iOS and Android only; in a browser just the page moves); content that appears later fades in | `Screen` + `components/ui/enter.ts` |
 | Numbers | Stat tiles count up to their value (whole numbers only) | `components/ui/CountUp.tsx` |
 | Lists you edit | Removed notifications, saved items, downloads and mistakes fade out and the rest glide up | `components/ui/MotionItem.tsx` |
 | Test questions | The next question slides in from the right, the previous one from the left; a picked answer letter pops | `app/quiz/index.tsx`, `QuestionView` |

@@ -1,4 +1,4 @@
-import { DarkTheme, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
@@ -10,7 +10,7 @@ import type { TransitionMap } from '@/components/navigation/transitions';
 import { DialogHost, ToastHost } from '@/components/ui/Hosts';
 import { NotificationBridge } from '@/services/notifications';
 import { useHydrated, useSession } from '@/store';
-import { colors } from '@/theme/tokens';
+import { colors, scheme } from '@/theme/tokens';
 import { installWebMotionStyles } from '@/theme/webMotion';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -26,9 +26,10 @@ const TRANSITIONS: TransitionMap = {
   'quiz/index': 'up',
 };
 
+const baseTheme = scheme === 'dark' ? DarkTheme : DefaultTheme;
 const theme = {
-  ...DarkTheme,
-  colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bgSecondary, primary: colors.accentLight, text: colors.text, border: colors.border },
+  ...baseTheme,
+  colors: { ...baseTheme.colors, background: colors.bg, card: colors.bgSecondary, primary: colors.accent, text: colors.text, border: colors.border },
 };
 
 export default function RootLayout() {
@@ -50,9 +51,10 @@ export default function RootLayout() {
   if (!hydrated) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
+    // Clipped, so a page sliding in from the side never makes a mobile browser zoom out to fit it.
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg, overflow: 'hidden' }}>
       <ThemeProvider value={theme}>
-        <StatusBar style="light" />
+        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <AppStack transitions={TRANSITIONS}>
           <AppStack.Screen name="index" />
           <AppStack.Screen name="onboarding" />
@@ -82,6 +84,7 @@ export default function RootLayout() {
             <AppStack.Screen name="mistakes" />
             <AppStack.Screen name="module/[id]" />
             <AppStack.Screen name="notifications" />
+            <AppStack.Screen name="profile" />
             <AppStack.Screen name="profile-edit" />
             <AppStack.Screen name="quiz/index" />
             <AppStack.Screen name="quiz/result/[id]" />

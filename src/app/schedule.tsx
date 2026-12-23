@@ -9,7 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { addDays, dayKey, dayKeyToDate, toAlmaty, WEEKDAYS_SHORT_KK } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
 import { useCommunity, useCurrentUser, useStudentProfile, useUserMap } from '@/store';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, ink, radius, spacing } from '@/theme/tokens';
 
 export default function Schedule() {
   const user = useCurrentUser();
@@ -50,14 +50,14 @@ export default function Schedule() {
           const sel = d === day;
           return (
             <PressableScale key={d} onPress={() => setDay(d)} accessibilityRole="button" accessibilityLabel={`${p.day}-күн${has ? ', сабақ бар' : ''}`}>
-              <View style={[dayStyle, sel && activeDay, d === today && !sel && { borderColor: colors.accentLight }]}>
+              <View style={[dayStyle, sel && activeDay, d === today && !sel && { borderColor: colors.accent }]}>
                 <Text variant="micro" tone="muted" color={sel ? colors.onAccent : undefined}>
                   {WEEKDAYS_SHORT_KK[p.weekday].toUpperCase()}
                 </Text>
                 <Text variant="h3" color={sel ? colors.onAccent : undefined}>
                   {p.day}
                 </Text>
-                <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: 2, backgroundColor: has ? (sel ? colors.onAccent : colors.accentLight) : 'transparent' }} />
+                <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: 2, backgroundColor: has ? (sel ? colors.onAccent : colors.accent) : 'transparent' }} />
               </View>
             </PressableScale>
           );
@@ -88,8 +88,8 @@ const dayStyle = {
   paddingVertical: 8,
   borderRadius: radius.md,
   alignItems: 'center' as const,
-  backgroundColor: 'rgba(255,255,255,0.05)',
+  backgroundColor: ink(0.05),
   borderWidth: 1,
   borderColor: colors.glassBorder,
 };
-const activeDay = { backgroundColor: colors.accent, borderColor: 'rgba(255,255,255,0.25)' };
+const activeDay = { backgroundColor: colors.accent, borderColor: colors.accent };

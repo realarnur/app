@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ChevronLeft, ChevronRight, Flag, Grid3x3, LogOut, Send, Timer } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Flag, Grid3x3, Send, Timer } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInLeft, FadeInRight } from 'react-native-reanimated';
@@ -16,7 +16,7 @@ import { goBackOr } from '@/services/session';
 import { useCommunity, useContent, useCurrentUserId, useLearning } from '@/store';
 import { confirm, toast } from '@/store/ui';
 import { useReduceMotion } from '@/theme/a11y';
-import { alpha, colors, radius, spacing } from '@/theme/tokens';
+import { colors, fade, ink, radius, sectionTones, soft, spacing } from '@/theme/tokens';
 import type { Question } from '@/types/models';
 
 export default function QuizSession() {
@@ -30,6 +30,7 @@ export default function QuizSession() {
   const submitSession = useLearning((s) => s.submitSession);
   const notify = useCommunity((s) => s.notify);
   const now = useNow(1000);
+  const tone = sectionTones.tests;
   const [navOpen, setNavOpen] = useState(false);
   const submitting = useRef(false);
   const reduceMotion = useReduceMotion();
@@ -139,13 +140,10 @@ export default function QuizSession() {
             {' '}/ {questions.length}
           </Text>
         </Text>
-        <Text variant="caption" tone="secondary">
-          Жауап берілді: {answered}
-        </Text>
         <View style={{ flex: 1 }} />
         {remainingMs != null ? (
-          <View style={[styles.timer, lowTime && { borderColor: colors.error, backgroundColor: 'rgba(248,113,113,0.14)' }]} accessibilityLabel={`Қалған уақыт ${formatClock(Math.max(0, remainingMs / 1000))}`} accessibilityLiveRegion={lowTime ? 'polite' : 'none'}>
-            <Timer size={14} color={lowTime ? colors.error : colors.accentPale} />
+          <View style={[styles.timer, lowTime && { borderColor: colors.error, backgroundColor: soft.error }]} accessibilityLabel={`Қалған уақыт ${formatClock(Math.max(0, remainingMs / 1000))}`} accessibilityLiveRegion={lowTime ? 'polite' : 'none'}>
+            <Timer size={14} color={lowTime ? colors.error : tone.accentStrong} />
             <Text variant="callout" weight="700" color={lowTime ? colors.error : colors.text} style={{ fontVariant: ['tabular-nums'] }}>
               {formatClock(Math.max(0, Math.ceil(remainingMs / 1000)))}
             </Text>
@@ -156,7 +154,7 @@ export default function QuizSession() {
           </Text>
         )}
       </View>
-      <ProgressBar value={answered / Math.max(1, questions.length)} height={6} style={{ marginBottom: spacing.lg }} />
+      <ProgressBar value={answered / Math.max(1, questions.length)} height={6} style={{ marginBottom: spacing.lg }} accessibilityLabel={`Жауап берілді: ${answered}`} />
       {q ? (
         <Animated.View
           key={q.id}
@@ -167,7 +165,6 @@ export default function QuizSession() {
           </GlassCard>
         </Animated.View>
       ) : null}
-      <GlassButton title="Тесттен шығу (жауаптар сақталады)" icon={LogOut} variant="ghost" onPress={exit} style={{ alignSelf: 'center', marginTop: spacing.lg }} />
 
       <GlassBottomSheet visible={navOpen} onClose={() => setNavOpen(false)} title="Сұрақтар картасы" subtitle={`${answered}/${questions.length} жауап · ${session.flagged.length} белгіленген`}>
         <View style={styles.grid}>
@@ -184,8 +181,8 @@ export default function QuizSession() {
                 }}
                 style={[
                   styles.cell,
-                  a && { backgroundColor: alpha('accent', 0.35), borderColor: alpha('accentLight', 0.6) },
-                  cur && { borderColor: '#fff', borderWidth: 2 },
+                  a && { backgroundColor: tone.soft, borderColor: fade(tone.accent, 0.6) },
+                  cur && { borderColor: colors.text, borderWidth: 2 },
                 ]}
                 accessibilityRole="button"
                 accessibilityLabel={`${i + 1}-сұрақ${a ? ', жауап берілген' : ', жауапсыз'}${f ? ', белгіленген' : ''}`}
@@ -199,8 +196,8 @@ export default function QuizSession() {
           })}
         </View>
         <View style={styles.legend}>
-          <Legend color={alpha('accent', 0.35)} label="Жауап берілген" />
-          <Legend color="rgba(255,255,255,0.06)" label="Жауапсыз" />
+          <Legend color={tone.soft} label="Жауап берілген" />
+          <Legend color={ink(0.05)} label="Жауапсыз" />
           <Legend color={colors.warning} label="Белгіленген" dot />
         </View>
         <GlassButton title="Тестті аяқтау" icon={Send} full style={{ marginTop: spacing.lg }} onPress={() => { setNavOpen(false); askSubmit(); }} />
@@ -212,7 +209,7 @@ export default function QuizSession() {
 function Legend({ color, label, dot }: { color: string; label: string; dot?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <View style={{ width: dot ? 8 : 14, height: dot ? 8 : 14, borderRadius: dot ? 4 : 4, backgroundColor: color, borderWidth: dot ? 0 : 1, borderColor: 'rgba(255,255,255,0.2)' }} />
+      <View style={{ width: dot ? 8 : 14, height: dot ? 8 : 14, borderRadius: dot ? 4 : 4, backgroundColor: color, borderWidth: dot ? 0 : 1, borderColor: ink(0.2) }} />
       <Text variant="caption" tone="secondary">
         {label}
       </Text>
@@ -230,8 +227,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: alpha('accentLight', 0.35),
-    backgroundColor: alpha('accent', 0.14),
+    borderColor: fade(sectionTones.tests.accent, 0.35),
+    backgroundColor: fade(sectionTones.tests.accent, 0.14),
   },
   footer: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: 6 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
@@ -241,9 +238,9 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: ink(0.06),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: ink(0.12),
   },
   flagDot: { position: 'absolute', top: 6, right: 6, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.warning },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg, marginTop: spacing.lg },

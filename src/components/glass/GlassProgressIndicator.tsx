@@ -7,11 +7,12 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming, Easing } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { useReduceMotion } from '@/theme/a11y';
-import { colors, radius } from '@/theme/tokens';
+import { useTone } from '@/theme/tone';
+import { ink, radius } from '@/theme/tokens';
 import { Text } from '../ui/Text';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-const TRACK = 'rgba(255,255,255,0.07)';
+const TRACK = ink(0.07);
 
 export interface ProgressRingProps {
   /** 0..1 */
@@ -19,13 +20,16 @@ export interface ProgressRingProps {
   size?: number;
   stroke?: number;
   color?: string;
+  /** Unfilled part; override on dark panels. */
+  trackColor?: string;
   label?: string;
   sublabel?: string;
   children?: React.ReactNode;
   accessibilityLabel?: string;
 }
 
-export function ProgressRing({ value, size = 96, stroke = 9, color, label, sublabel, children, accessibilityLabel }: ProgressRingProps) {
+export function ProgressRing({ value, size = 96, stroke = 9, color, trackColor = TRACK, label, sublabel, children, accessibilityLabel }: ProgressRingProps) {
+  const tone = useTone();
   const reduceMotion = useReduceMotion();
   const v = Math.max(0, Math.min(1, value || 0));
   const r = (size - stroke) / 2;
@@ -44,12 +48,12 @@ export function ProgressRing({ value, size = 96, stroke = 9, color, label, subla
       accessibilityValue={{ min: 0, max: 100, now: Math.round(v * 100) }}
     >
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={TRACK} strokeWidth={stroke} fill="none" />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={trackColor} strokeWidth={stroke} fill="none" />
         <AnimatedCircle
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={color ?? colors.accentLight}
+          stroke={color ?? tone.accent}
           strokeWidth={stroke}
           strokeLinecap="round"
           fill="none"
@@ -80,11 +84,14 @@ export interface ProgressBarProps {
   value: number;
   height?: number;
   color?: string;
+  /** Unfilled part; override on dark panels. */
+  trackColor?: string;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
 }
 
-export function ProgressBar({ value, height = 8, color, style, accessibilityLabel }: ProgressBarProps) {
+export function ProgressBar({ value, height = 8, color, trackColor = TRACK, style, accessibilityLabel }: ProgressBarProps) {
+  const tone = useTone();
   const reduceMotion = useReduceMotion();
   const v = Math.max(0, Math.min(1, value || 0));
   const w = useSharedValue(reduceMotion ? v : 0);
@@ -95,12 +102,12 @@ export function ProgressBar({ value, height = 8, color, style, accessibilityLabe
   const fill = useAnimatedStyle(() => ({ width: `${w.value * 100}%` }));
   return (
     <View
-      style={[{ height, borderRadius: radius.pill, backgroundColor: TRACK, overflow: 'hidden' }, style]}
+      style={[{ height, borderRadius: radius.pill, backgroundColor: trackColor, overflow: 'hidden' }, style]}
       accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(v * 100) }}
     >
-      <Animated.View style={[{ height: '100%', borderRadius: radius.pill, backgroundColor: color ?? colors.accentLight }, fill]} />
+      <Animated.View style={[{ height: '100%', borderRadius: radius.pill, backgroundColor: color ?? tone.accent }, fill]} />
     </View>
   );
 }

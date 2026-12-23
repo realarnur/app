@@ -1,6 +1,7 @@
 import React, { forwardRef, useState } from 'react';
 import { StyleSheet, TextInput, View, type StyleProp, type TextInputInstance, type TextInputProps, type ViewStyle } from 'react-native';
-import { colors, fonts, radius, spacing } from '@/theme/tokens';
+import { useTone } from '@/theme/tone';
+import { colors, fonts, ink, radius, spacing } from '@/theme/tokens';
 import { Text } from './Text';
 
 export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
@@ -17,6 +18,7 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
   { label, error, helper, left, right, style, inputStyle, multiline, onFocus, onBlur, ...rest },
   ref,
 ) {
+  const tone = useTone();
   const [focused, setFocused] = useState(false);
   return (
     <View style={style}>
@@ -28,15 +30,16 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
       <View
         style={[
           styles.box,
+          { backgroundColor: tone.card },
           multiline && { alignItems: 'flex-start', minHeight: 110, paddingVertical: spacing.md },
-          { borderColor: error ? colors.error : focused ? colors.accentLight : 'rgba(255,255,255,0.12)' },
+          { borderColor: error ? colors.error : focused ? tone.accent : ink(0.12) },
         ]}
       >
         {left}
         <TextInput
           ref={ref}
           placeholderTextColor={colors.textMuted}
-          selectionColor={colors.accentLight}
+          selectionColor={tone.accent}
           multiline={multiline}
           accessibilityLabel={label ?? rest.placeholder}
           {...rest}
@@ -74,7 +77,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     borderRadius: radius.md,
     borderWidth: 1,
-    backgroundColor: 'rgba(255,255,255,0.05)',
   },
   input: { flex: 1, color: colors.text, fontSize: 16, paddingVertical: 12, outlineStyle: 'none' } as never,
 });
