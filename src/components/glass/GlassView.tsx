@@ -3,8 +3,8 @@
  *
  * Rendering strategy (chosen once per platform, see docs/LIQUID_GLASS.md):
  *  • iOS 26+ with the Liquid Glass API → native `GlassView` from expo-glass-effect.
- *  • older iOS → expo-blur `BlurView` (system light chrome material) + tint, highlight and edge.
- *  • web → CSS `backdrop-filter` (blur + saturate) + tint, highlight and edge;
+ *  • older iOS → expo-blur `BlurView` (system chrome material) + tint, highlight and edge.
+ *  • web → CSS `backdrop-filter` (blur, plus saturate in a light scheme) + tint, highlight and edge;
  *          solid fallback when the browser does not support backdrop-filter.
  *  • Android → layered translucent approximation (no real-time blur, for performance).
  *  • Reduce Transparency (system or in-app) → opaque solid surface everywhere.
@@ -14,7 +14,7 @@ import { GlassView as NativeGlassView, isGlassEffectAPIAvailable } from 'expo-gl
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
-import { alpha, colors, glass, type GlassMaterial } from '@/theme/tokens';
+import { alpha, colors, glass, scheme, type GlassMaterial } from '@/theme/tokens';
 import { useReduceTransparency } from '@/theme/a11y';
 
 export type GlassMode = 'native' | 'blur' | 'backdrop' | 'layered' | 'solid';
@@ -85,7 +85,7 @@ export function GlassView({
       <NativeGlassView
         glassEffectStyle="regular"
         tintColor={tint ?? (material === 'accent' ? alpha('accent', 0.22) : undefined)}
-        colorScheme="light"
+        colorScheme={scheme}
         isInteractive={interactive}
         style={[shape, style]}
         {...rest}
@@ -98,11 +98,12 @@ export function GlassView({
   const layers: React.ReactNode[] = [];
   if (mode === 'blur') {
     layers.push(
-      <BlurView key="blur" tint="systemChromeMaterialLight" intensity={Math.min(100, spec.blur * 2.4)} style={StyleSheet.absoluteFill} />,
+      <BlurView key="blur" tint={scheme === 'dark' ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'} intensity={Math.min(100, spec.blur * 2.4)} style={StyleSheet.absoluteFill} />,
       <View key="tint" style={[StyleSheet.absoluteFill, { backgroundColor: tint ?? spec.tint }]} />,
     );
   } else if (mode === 'backdrop') {
-    const filter = `blur(${spec.blur}px) saturate(170%)`;
+    // Extra saturation turns dark blue surfaces neon at the capsule corners, so only a light scheme gets it.
+    const filter = `blur(${spec.blur}px)${scheme === 'light' ? ' saturate(170%)' : ''}`;
     layers.push(
       <View
         key="backdrop"

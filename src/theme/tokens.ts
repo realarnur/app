@@ -1,113 +1,116 @@
 /**
  * Centralised design tokens for TARIH 360: the only place where colours are defined.
- * «Көк пен күн» palette: a light, airy base with deep turquoise as the main colour and sun gold for
- * the one thing to do next. Coral and green only carry meaning (mistakes, streak, success).
- * Minimal style: flat white surfaces and hairline edges. Light mode only.
+ * «Кешкі аспан» palette: softly dark blue surfaces (not black), a brighter blue panel for the next
+ * step, sun gold for its button. Coral and green only carry meaning (mistakes, streak, success).
+ * Minimal style: flat surfaces and hairline edges. One scheme for the whole app, see `scheme`.
  */
 import { Platform } from 'react-native';
 import type { CoverTheme, PersonKind } from '@/types/models';
 
-const INK_RGB = '18,38,43';
+/** Drives the status bar, native blur and native glass. Keep `userInterfaceStyle` in app.json equal. */
+export const scheme: 'light' | 'dark' = 'dark';
 
-/** Translucent ink for hairlines, tracks and quiet fills on light surfaces. */
+const INK_RGB = '222,234,250';
+
+/** Translucent text colour for hairlines, tracks and quiet fills on any surface. */
 export function ink(opacity: number): string {
   return `rgba(${INK_RGB},${opacity})`;
 }
 
 export const colors = {
-  bg: '#F3F7F8',
-  bgSecondary: '#E8F0F2',
-  surface: '#FFFFFF',
-  card: '#FFFFFF',
-  elevated: '#FFFFFF',
+  bg: '#23354F',
+  bgSecondary: '#2A3E5B',
+  surface: '#304564',
+  card: '#304564',
+  elevated: '#304564',
 
-  /** Turquoise: links, icons, chart marks, focus, solid fills with white text. */
-  accent: '#0B7285',
-  /** Text and icons on pale turquoise surfaces. */
-  accentStrong: '#084C59',
-  /** Solid fill of primary buttons and the floating action button. */
-  accentFill: '#0B7285',
+  /** Sky blue: links, icons, chart marks, focus. */
+  accent: '#7CC7EA',
+  /** Text and icons on `soft.accent` surfaces. */
+  accentStrong: '#CBEAF9',
+  /** Solid fill of primary buttons and the floating action button; carries dark text. */
+  accentFill: '#7CC7EA',
   /** Text and icons drawn on a solid accent fill. */
-  onAccent: '#FFFFFF',
+  onAccent: '#0F2036',
 
-  /** The one dark panel of a page: the next step, the exam, the predicted score. */
-  hero: '#0A4F5D',
+  /** The one bright panel of a page: the next step, the exam, the predicted score. */
+  hero: '#2A668F',
   onHero: '#FFFFFF',
-  onHeroMuted: '#BFE0E5',
-  heroTrack: 'rgba(255,255,255,0.18)',
+  onHeroMuted: '#D3E8F5',
+  heroTrack: 'rgba(255,255,255,0.22)',
   /** Sun gold: the main action on a hero panel. Always with dark text. */
   sun: '#FFC145',
   onSun: '#3A2600',
-  flame: '#EE6C3A',
+  flame: '#FF8A5C',
 
-  text: '#12262B',
-  textSecondary: '#475E65',
-  /** ≥ 4.5:1 on the page background and on white. */
-  textMuted: '#5C7077',
+  text: '#F1F5FB',
+  textSecondary: '#C3CFE1',
+  /** ≥ 4.5:1 on the page background and on cards. */
+  textMuted: '#AEBED5',
 
-  border: '#D5E0E3',
+  border: '#475E82',
   glassBorder: ink(0.1),
-  glassHighlight: 'rgba(255,255,255,0.7)',
+  glassHighlight: ink(0.16),
 
-  success: '#0B7A4B',
-  error: '#C2362B',
-  warning: '#8F5600',
+  success: '#7FDDA8',
+  error: '#FFA396',
+  warning: '#FFCF70',
   /** Deep fills that carry white text. */
-  successFill: '#0B7A4B',
-  errorFill: '#C2362B',
+  successFill: '#1E7A50',
+  errorFill: '#C2443A',
   onSolid: '#FFFFFF',
 
   /** Lakes and seas on the schematic maps. */
-  water: '#CDE7F2',
-  waterEdge: '#86BDD3',
+  water: '#1F4A6E',
+  waterEdge: '#4B86B0',
 
-  overlay: ink(0.45),
+  overlay: 'rgba(8,14,26,0.6)',
   videoBackdrop: '#000000',
   coverShade: 'rgba(8,24,28,0.35)',
 } as const;
 
-/** Pale fills behind text or an icon of the matching strong colour. */
+/** Quiet tinted fills behind text or an icon of the matching colour. */
 export const soft = {
-  accent: '#DCEFF2',
-  sun: '#FFF0CC',
-  coral: '#FDE6DC',
-  success: '#DFF3E8',
-  error: '#FBE5E2',
-  warning: '#FFF0CC',
+  accent: '#294B6B',
+  sun: '#524F43',
+  coral: '#533F4C',
+  success: '#30595D',
+  error: '#533F4C',
+  warning: '#524F43',
 } as const;
 
 /** RGB triplets of the accent colours, for translucent tints. */
 const accentRgb = {
-  accent: '11,114,133',
-  accentStrong: '8,76,89',
+  accent: '124,199,234',
+  accentStrong: '203,234,249',
 } as const;
 
-/** Translucent accent colour, e.g. `alpha('accent', 0.2)` → `rgba(11,114,133,0.2)`. */
+/** Translucent accent colour, e.g. `alpha('accent', 0.2)` → `rgba(124,199,234,0.2)`. */
 export function alpha(key: keyof typeof accentRgb, opacity: number): string {
   return `rgba(${accentRgb[key]},${opacity})`;
 }
 
 export const shadows = {
-  floating: `0px 8px 24px ${ink(0.12)}`,
+  floating: '0px 8px 24px rgba(8,14,26,0.35)',
 } as const;
 
 /** Adaptive glass tints: different materials use different opacities on purpose. */
 export const glass = {
   /** Floating chrome (tab bar, toolbars): most translucent. */
-  chrome: { tint: 'rgba(255,255,255,0.82)', fallback: 'rgba(255,255,255,0.98)', layered: 'rgba(255,255,255,0.96)', blur: 28 },
+  chrome: { tint: 'rgba(48,69,100,0.88)', fallback: '#304564', layered: 'rgba(48,69,100,0.97)', blur: 28 },
   /** Interactive controls (buttons, segmented). */
-  control: { tint: ink(0.05), fallback: '#E8F0F2', layered: '#E8F0F2', blur: 20 },
+  control: { tint: ink(0.08), fallback: '#3A5072', layered: '#3A5072', blur: 20 },
   /** Panels (sheets, modals): denser for readability. */
-  panel: { tint: 'rgba(255,255,255,0.94)', fallback: '#FFFFFF', layered: '#FFFFFF', blur: 36 },
-  /** Accent glass: pale turquoise with dark text, used for the active capsule and highlights. */
+  panel: { tint: 'rgba(48,69,100,0.96)', fallback: '#304564', layered: '#304564', blur: 36 },
+  /** Accent glass: a tinted surface with pale text, used for the active capsule and highlights. */
   accent: { tint: soft.accent, fallback: soft.accent, layered: soft.accent, blur: 22 },
 } as const;
 
 /** Avatar colours offered to new accounts and in the admin's user editor. */
-export const avatarColors = ['#0B7285', '#E0912F', '#EE6C3A', '#2F8F5B', '#3E6FB0', '#B4476A', '#7A6A3A'] as const;
+export const avatarColors = ['#4FB3E0', '#E9A23B', '#FF8A5C', '#5CC08A', '#8FA8F0', '#E98BB0', '#C9B36A'] as const;
 
 /** Avatars saved with an earlier lilac palette are shown in the current one; stored data is untouched. */
-const legacyAvatar: Record<string, string> = { '#B3A8D9': '#0B7285', '#CEC6EA': '#3E6FB0', '#E9E5F6': '#E0912F' };
+const legacyAvatar: Record<string, string> = { '#B3A8D9': '#4FB3E0', '#CEC6EA': '#8FA8F0', '#E9E5F6': '#E9A23B' };
 export const avatarTint = (saved: string): string => legacyAvatar[saved.toUpperCase()] ?? saved;
 
 export type GlassMaterial = keyof typeof glass;
@@ -178,26 +181,26 @@ export const layout = {
   sidebarWidth: 260,
 } as const;
 
-/** Dark enough to be read as text on white (≥ 4.5:1). */
+/** Light enough to be read as text on cards (≥ 4.5:1). */
 export const periodColors: Record<string, string> = {
-  ancient: '#80601F',
-  turkic: '#0B7285',
-  medieval: '#3E63A0',
-  khanate: '#9A3F74',
-  empire: '#B23A33',
-  soviet: '#A64B12',
-  independent: '#0B7A4B',
+  ancient: '#E3C27A',
+  turkic: '#7CC7EA',
+  medieval: '#A9BDF7',
+  khanate: '#F0A8D2',
+  empire: '#FFA396',
+  soviet: '#FFB482',
+  independent: '#7FDDA8',
 };
 
 export const personColors: Record<PersonKind, string> = {
-  khan: '#0B7285',
-  ruler: '#9A3F74',
-  batyr: '#B23A33',
-  biy: '#80601F',
-  political: '#3E63A0',
-  scientist: '#0B7A4B',
-  poet: '#B4476A',
-  hero: '#A64B12',
+  khan: '#7CC7EA',
+  ruler: '#F0A8D2',
+  batyr: '#FFA396',
+  biy: '#E3C27A',
+  political: '#A9BDF7',
+  scientist: '#7FDDA8',
+  poet: '#F5A3BE',
+  hero: '#FFB482',
 };
 
 /** Module covers stay deep and saturated: [gradient start, gradient end, motif]. White text sits on them. */
@@ -208,7 +211,7 @@ export const coverColors: Record<CoverTheme, [string, string, string]> = {
   turkic: ['#123548', '#0B141C', '#7DD3FC'],
   silk: ['#3E2A4E', '#140F1C', '#E9B8F5'],
   mongol: ['#3A2430', '#150E12', '#F0A6B8'],
-  khanate: ['#0A4F5D', '#0B1A1F', '#BFE0E5'],
+  khanate: ['#2A668F', '#14233A', '#D3E8F5'],
   jungar: ['#2F3446', '#0F1118', '#A5B4FC'],
   empire: ['#462424', '#160C0C', '#FCA5A5'],
   uprising: ['#4A2A14', '#170D06', '#FDBA74'],
@@ -220,12 +223,12 @@ export const coverColors: Record<CoverTheme, [string, string, string]> = {
   independence: ['#14435A', '#081820', '#67E8F9'],
 };
 
-/** Printed lesson notes and the certificate (HTML → PDF). */
+/** Printed lesson notes and the certificate (HTML → PDF): always dark ink on white paper. */
 export const print = {
-  text: colors.text,
-  heading: colors.accentStrong,
-  accent: colors.accent,
-  muted: colors.textSecondary,
-  line: colors.border,
-  fact: soft.accent,
+  text: '#23354F',
+  heading: '#1D4B6B',
+  accent: '#2A668F',
+  muted: '#52617A',
+  line: '#D3DCE8',
+  fact: '#E4F0F8',
 } as const;

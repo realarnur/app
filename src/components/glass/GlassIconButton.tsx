@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     height: 16,
     borderRadius: 8,
     paddingHorizontal: 3,
-    backgroundColor: colors.error,
+    backgroundColor: colors.errorFill,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,

@@ -85,9 +85,9 @@ The QA scripts sign in through the real UI (onboarding → welcome → demo card
   - Saved data is not reset: stores saved at version 5 are kept and only the Graphite avatar colours are recoloured (seed version 6, checked in the browser by downgrading saved data and reloading: progress kept, avatars recoloured, still signed in). Older data is rebuilt as before.
   - The demo lesson video, PDF styles, certificate and `app.json` colours were updated. Found on the way: on the web, switched-on toggles had a teal thumb (react-native-web's default); it is now white.
   - Re-checked: tsc, lint, 44 jest tests, route sweeps (student 30 routes at 390 px, teacher 18 at 390 px, admin 15 at 1280 px), action flows (student 28, teacher 12, admin 20, bottom menu 17 + 7, registration) with 0 console errors.
-- «Көк пен күн» palette and simpler student screens (December 23, on request):
+- «Кешкі аспан» palette and simpler student screens (December 23, on request):
   - Four tabs instead of five, one hero action per screen, profile cut from ten links to six (downloads, certificate and the demo panel are in Settings). Nothing was removed from storage: progress saved by the previous build opens unchanged (checked in the browser).
-  - Checked in the static web export: lesson, ҰБТ test with exit and resume, result, results tab, topic sheet, and the main student, teacher and admin pages. The light native materials on iOS and Android have not been checked on a device.
+  - Checked in the static web export: lesson, ҰБТ test with exit and resume, result, results tab, topic sheet, and the main student, teacher and admin pages. The dark native materials on iOS and Android have not been checked on a device.
 - Lint fixes (React Compiler rules):
   - setState is no longer called synchronously inside effects.
   - Reanimated shared values use `get()`/`set()`.

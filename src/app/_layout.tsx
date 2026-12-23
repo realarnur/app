@@ -1,4 +1,4 @@
-import { DefaultTheme, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
@@ -10,7 +10,7 @@ import type { TransitionMap } from '@/components/navigation/transitions';
 import { DialogHost, ToastHost } from '@/components/ui/Hosts';
 import { NotificationBridge } from '@/services/notifications';
 import { useHydrated, useSession } from '@/store';
-import { colors } from '@/theme/tokens';
+import { colors, scheme } from '@/theme/tokens';
 import { installWebMotionStyles } from '@/theme/webMotion';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -26,9 +26,10 @@ const TRANSITIONS: TransitionMap = {
   'quiz/index': 'up',
 };
 
+const baseTheme = scheme === 'dark' ? DarkTheme : DefaultTheme;
 const theme = {
-  ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: colors.bg, card: colors.bgSecondary, primary: colors.accent, text: colors.text, border: colors.border },
+  ...baseTheme,
+  colors: { ...baseTheme.colors, background: colors.bg, card: colors.bgSecondary, primary: colors.accent, text: colors.text, border: colors.border },
 };
 
 export default function RootLayout() {
@@ -52,7 +53,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
       <ThemeProvider value={theme}>
-        <StatusBar style="dark" />
+        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <AppStack transitions={TRANSITIONS}>
           <AppStack.Screen name="index" />
           <AppStack.Screen name="onboarding" />

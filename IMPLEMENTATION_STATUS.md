@@ -58,7 +58,7 @@ Legend:
 ### Features
 | Feature | Status | Notes |
 |---|---|---|
-| Kazakh-only UI, light mode only | Done | `userInterfaceStyle: light`, `lang="kk"` on web |
+| Kazakh-only UI, one softly dark theme | Done | `userInterfaceStyle: dark`, `lang="kk"` on web |
 | Floating pill tab bar with morphing capsule | Done | Capsule edges spring at different rates (stretch effect); reduce-motion uses timing |
 | Bottom menu on every inner page | Done | Student and teacher pages outside the tabs show the role's menu with the parent tab highlighted; a tap closes the pages above and opens the tab. Hidden during a running test, in a chat thread and on edit forms |
 | Removed on request | Done | Goal selection, placement test, flashcards and the AI assistant |
