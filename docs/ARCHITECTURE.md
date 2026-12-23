@@ -80,6 +80,7 @@ A lesson is **completed** when its mandatory test is passed; the reading and wat
 
 - `services/notifications.web.ts` replaces the native notification service on web, so expo-notifications is never loaded there.
 - `components/glass/GlassView.tsx` picks a rendering mode once per platform: native glass, blur, CSS backdrop, a layered approximation, or solid. See [LIQUID_GLASS.md](LIQUID_GLASS.md).
+- **Lesson slides** are ready-made PPTX or PDF files, not content written in the app. `services/slides.ts` checks and attaches a file, `services/slideFiles` stores its bytes (documents directory on phones, IndexedDB on the web) and `Lesson.slideFile` keeps only the description. The bytes stay on the device they were uploaded on: showing them to students on other devices needs a server. `components/slides/SlideDeck.tsx` is an Expo DOM component, so the same viewer (pdf.js and `@aiden0z/pptx-renderer`) runs in a web view on phones and directly in the page on the web. The starter lessons' built-in text slides show only until a file is uploaded.
 - Services branch on `Platform.OS` for offline files (file system vs AsyncStorage) and PDF (expo-print vs print iframe).
 
 ## Testing hooks

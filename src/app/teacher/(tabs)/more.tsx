@@ -35,7 +35,7 @@ export default function TeacherMore() {
       </GlassCard>
       <SectionHeader title="Оқу мазмұны" />
       <GlassCard padding={spacing.sm}>
-        <ListRow title="Сабақтарды жариялау және ашу" subtitle="Ашылу күні, өту шегі" icon={BookOpenCheck} chevron onPress={() => router.push('/teacher/lessons')} />
+        <ListRow title="Сабақтар мен слайдтар" subtitle="Слайд жүктеу, ашылу күні, өту шегі" icon={BookOpenCheck} chevron onPress={() => router.push('/teacher/lessons')} />
         <ListRow title="Тест құрастырушы" icon={ListChecks} chevron onPress={() => router.push('/teacher/test-builder')} />
         <ListRow title="Сұрақ қосу" icon={FileQuestion} chevron onPress={() => router.push('/teacher/question-edit')} />
       </GlassCard>

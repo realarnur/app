@@ -2,6 +2,7 @@ import { CalendarClock, ChevronDown, ChevronUp, Eye, EyeOff, Target } from 'luci
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { GlassBottomSheet, GlassButton, GlassCard } from '@/components/glass';
+import { SlideFileEditor } from '@/components/slides/SlideFileEditor';
 import { DateTimeChips } from '@/components/ui/DateTimeChips';
 import { Chip, Notice, Row } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
@@ -93,7 +94,8 @@ export default function LessonPublishing() {
                             toast(v ? 'Сабақ жарияланды' : 'Сабақ жасырылды', 'info');
                           }}
                         />
-                        <Text variant="caption" tone="secondary" weight="600" style={{ marginTop: spacing.xs }}>
+                        <SlideFileEditor lesson={l} />
+                        <Text variant="caption" tone="secondary" weight="600" style={{ marginTop: spacing.md }}>
                           Өту шегі
                         </Text>
                         <Row wrap style={{ marginTop: spacing.xs }}>
