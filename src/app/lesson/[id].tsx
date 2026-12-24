@@ -133,7 +133,7 @@ export default function LessonScreen() {
                   <GlassButton title="Алдыңғы сабаққа өту" icon={ChevronLeft} onPress={() => openLesson(prev, summary.access[prev.id])} />
                 </>
               ) : null}
-              <GlassButton title="Курсқа оралу" variant="ghost" onPress={() => goBackOr('/course')} />
+              <GlassButton title="Оқуға оралу" variant="ghost" onPress={() => goBackOr('/study')} />
             </View>
           }
         />

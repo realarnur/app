@@ -74,7 +74,7 @@ export default function Downloads() {
           icon={DownloadIcon}
           title="Жүктеулер жоқ"
           message="Сабақ бетіндегі «Жүктеу» батырмасын басып, материалды офлайн сақтаңыз."
-          action={<GlassButton title="Курсқа өту" variant="secondary" onPress={() => router.push('/course')} />}
+          action={<GlassButton title="Оқуға өту" variant="secondary" onPress={() => router.dismissTo('/study')} />}
         />
       ) : (
         <>

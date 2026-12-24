@@ -9,6 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { formatClock, formatCountdown, formatDate, formatTime, formatWeekday } from '@/domain/time';
 import { livePhase, phaseMeta, useLiveReminder, WAITING_ROOM_MIN } from '@/hooks/useLive';
 import { useNow } from '@/hooks/useNow';
+import { startDaily } from '@/services/testing';
 import { useCommunity, useContent, useCurrentUser, useUserMap } from '@/store';
 import { alertInfo } from '@/store/ui';
 import { colors, spacing } from '@/theme/tokens';
@@ -114,7 +115,7 @@ export default function LiveRoom() {
           />
         ))}
         {lesson ? <ListRow title={`Сабақты қайталау: ${lesson.title}`} icon={BookOpen} chevron onPress={() => router.push(`/lesson/${lesson.id}`)} /> : null}
-        {user?.role === 'student' ? <ListRow title="Күнделікті тестпен жылыну" icon={FlaskConical} chevron onPress={() => router.push('/tests?start=daily')} /> : null}
+        {user?.role === 'student' ? <ListRow title="Күнделікті тестпен жылыну" icon={FlaskConical} chevron onPress={startDaily} /> : null}
       </GlassCard>
       <Notice
         icon={Headphones}

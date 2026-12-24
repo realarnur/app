@@ -44,7 +44,7 @@ The QA scripts sign in through the real UI (onboarding → welcome → demo card
 | Teacher actions | 390×844 | create homework (and validation error), grade a submission, create a live lesson, build and save a test, announcement, new question, remove and re-add a group student, `/admin` blocked |
 | Admin actions | 1280×900 | create and delete a user (self-delete refused), edit a question (correct answer kept), create a matching question, delete a question, create and delete a lesson, create and delete a group, change the default pass mark, broadcast, demo reset restores content |
 | Phone sign-up | 390×844 | phone → demo code → profile → home; new student saved |
-| Bottom menu | 390×844 and 1280×900 | the menu shows on inner pages with the parent tab highlighted (lesson → Курс, settings → Басты бет, history → Нәтиже, teacher group → Топтар); a tab opens from a lesson, from settings, from a two-page-deep homework item and after a deep link (`/streak`, `/ranking`); a running test has no menu; teacher group → «Басты бет», teacher settings → «Кесте» |
+| Bottom menu | 390×844 and 1280×900 | the menu shows on inner pages with the parent tab highlighted (lesson → Оқу, settings → Профиль, history → Оқу, teacher group → Топтар); a tab opens from a lesson, from settings, from a two-page-deep homework item and after a deep link (`/streak`, `/ranking`); a running test has no menu; teacher group → «Басты бет», teacher settings → «Кесте» |
 | Auth and role gating | 390×844 | signed-out deep links `/history`, `/admin/users`, `/lesson/l01a` → onboarding/welcome; student → `/admin/users` redirected to `/home`; demo-panel role switch → `/teacher`, `/admin`; sign-out → `/welcome` |
 
 ### Problems the QA found and fixed
@@ -91,6 +91,10 @@ The QA scripts sign in through the real UI (onboarding → welcome → demo card
 - Phone scrolling and smoothness (December 23, reported from an Android phone):
   - Pages could not be scrolled by touch: when the stack fills the browser window, React Navigation gives each card only `min-height: 100%`, so the page grew past the screen and its ScrollView had nothing to scroll. Cards are now pinned to the window (`AppStack.web.tsx`). Checked with touch swipes at 412×839 on 32 student, teacher and admin pages.
   - Longest freeze with a 6× slower CPU: opening «Теория» 317 → 83 ms, opening a lesson 517 → 317 ms. Lesson sections are built in the background, touch browsers use no live blur, tabs cross-fade without a blank middle, and an unmoved video position is no longer saved again.
+- Shorter student menu (December 24, chosen by the owner):
+  - Курс, Тест and Нәтиже became one tab, Оқу; atlas, timeline and reference became Материал; the profile, with settings, is the fourth tab. The daily test and mistake practice are only on Home.
+  - `/course`, `/tests` and `/analytics` forward to the new pages (`MovedPage`), because notifications saved on devices still point there.
+  - Checked in the web export at phone size: progress saved by an earlier build opens unchanged, an old notification opens Оқу, touch scrolling on 16 pages, and with a 6× slower CPU the longest frame on a tab switch is 50–183 ms.
 - Section colours and start buttons (December 23, on request):
   - Home, Курс, Тест and Нәтиже, and the five sections of a lesson, each have their own background, cards and accent (`sectionTones`). Buttons that start a lesson or a test have a rim, a halo and their own colour.
   - With a 6× slower CPU no switch between tabs or lesson sections got clearly slower than before the change (tabs 50–267 ms against 150–283 ms, lesson sections 133–183 ms against 117–200 ms, longest frame, one run each). Checked in the web export at phone size, not on a device.

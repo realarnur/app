@@ -1,9 +1,9 @@
 /**
  * The bottom menu of each role. One bar (`GlobalTabBar`) is drawn above every student and teacher
- * page, so pages slide and fade underneath it and «Басты бет» is one tap away from anywhere.
+ * page, so pages slide and fade underneath it and Home is one tap away from anywhere.
  */
 import type { LucideIcon } from 'lucide-react-native';
-import { BookOpen, CalendarDays, ChartColumn, ClipboardList, Ellipsis, House, LayoutDashboard, ListChecks, Users } from 'lucide-react-native';
+import { BookOpen, CalendarDays, ClipboardList, Ellipsis, House, LayoutDashboard, Library, UserRound, Users } from 'lucide-react-native';
 import type { ToneName } from '@/theme/tokens';
 import type { Role } from '@/types/models';
 
@@ -18,10 +18,10 @@ export interface RoleTab {
 }
 
 export const STUDENT_TABS: RoleTab[] = [
-  { name: 'home', href: '/home', label: 'Басты бет', icon: House, tone: 'home' },
-  { name: 'course', href: '/course', label: 'Курс', icon: BookOpen, tone: 'course' },
-  { name: 'tests', href: '/tests', label: 'Тест', icon: ListChecks, tone: 'tests' },
-  { name: 'analytics', href: '/analytics', label: 'Нәтиже', icon: ChartColumn, tone: 'results' },
+  { name: 'home', href: '/home', label: 'Басты', icon: House, tone: 'home' },
+  { name: 'study', href: '/study', label: 'Оқу', icon: BookOpen, tone: 'course' },
+  { name: 'materials', href: '/materials', label: 'Материал', icon: Library, tone: 'results' },
+  { name: 'profile', href: '/profile', label: 'Профиль', icon: UserRound, tone: 'slides' },
 ];
 
 export const TEACHER_TABS: RoleTab[] = [
@@ -34,16 +34,28 @@ export const TEACHER_TABS: RoleTab[] = [
 
 /** Which tab a sub-screen belongs to: the first matching path prefix wins. */
 const STUDENT_PARENT: [string, string][] = [
-  ['/module', 'course'],
-  ['/lesson', 'course'],
-  ['/atlas', 'course'],
-  ['/timeline', 'course'],
-  ['/encyclopedia', 'course'],
-  ['/quiz', 'tests'],
-  ['/history', 'analytics'],
-  ['/mistakes', 'tests'],
-  ['/search', 'course'],
+  ['/module', 'study'],
+  ['/lesson', 'study'],
+  ['/quiz', 'study'],
+  ['/results', 'study'],
+  ['/history', 'study'],
+  ['/atlas', 'materials'],
+  ['/timeline', 'materials'],
+  ['/encyclopedia', 'materials'],
+  ['/search', 'materials'],
+  ['/profile', 'profile'],
+  ['/settings', 'profile'],
+  ['/schedule', 'profile'],
+  ['/messages', 'profile'],
+  ['/favorites', 'profile'],
+  ['/ranking', 'profile'],
+  ['/downloads', 'profile'],
+  ['/certificate', 'profile'],
+  ['/demo', 'profile'],
 ];
+
+/** Student pages about tests keep the test colours whichever tab they are under. */
+const TEST_PAGES = ['quiz', 'mistakes'];
 
 const TEACHER_PARENT: [string, string][] = [
   ['/teacher/group', 'groups'],
@@ -106,6 +118,7 @@ export function toneForRoute(role: Role | undefined, route: string): ToneName {
   if (!tabs) return 'home';
   const own = tabs.find((t) => t.name === route);
   if (own) return own.tone;
+  if (role === 'student' && TEST_PAGES.includes(route.split('/')[0])) return 'tests';
   const paths = role === 'teacher' ? [`/${route}`, `/teacher/${route}`] : [`/${route}`];
   const fallback = parentTab(role, '/');
   const parent = paths.map((p) => parentTab(role, p)).find((name) => name !== fallback) ?? fallback;

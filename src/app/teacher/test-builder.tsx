@@ -87,10 +87,10 @@ export default function TestBuilder() {
     useContent.getState().upsertTest(test);
     if (v.published && !existing?.published) {
       const ids = [...new Set(groups.flatMap((g) => g.studentIds))];
-      useCommunity.getState().notifyMany(ids, { type: 'lesson', title: 'Жаңа тест жарияланды', body: `«${test.title}» — ${test.questionIds.length} сұрақ`, route: '/tests' });
+      useCommunity.getState().notifyMany(ids, { type: 'lesson', title: 'Жаңа тест жарияланды', body: `«${test.title}» — ${test.questionIds.length} сұрақ`, route: '/study' });
     }
     haptic.success();
-    toast(v.published ? 'Тест жарияланды — оқушылар «Тест» бөлімінде көреді' : 'Тест жоба ретінде сақталды', 'success');
+    toast(v.published ? 'Тест жарияланды — оқушылар «Оқу» бөлімінде көреді' : 'Тест жоба ретінде сақталды', 'success');
     goBackOr('/teacher/work');
   });
   const remove = async () => {

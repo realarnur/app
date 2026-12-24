@@ -16,7 +16,7 @@ import { useNotifications } from '@/hooks/useNotifications';
 import { useNow } from '@/hooks/useNow';
 import { useStudentSummary } from '@/hooks/useStudent';
 import { useTestOverview } from '@/hooks/useTests';
-import { resumeActive, startDaily } from '@/services/testing';
+import { resumeActive, startDaily, startUnt } from '@/services/testing';
 import { useCommunity, useContent, useCurrentUser, useSettings, useStudentProfile, useUserProgress } from '@/store';
 import { colors, spacing } from '@/theme/tokens';
 
@@ -119,7 +119,7 @@ export default function Home() {
   return (
     <Screen noHeader tabBarSpace testID="home-screen">
       <View style={styles.topBar}>
-        <PressableScale onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Профиль" style={styles.person} testID="home-profile">
+        <PressableScale onPress={() => router.navigate('/profile')} accessibilityRole="button" accessibilityLabel="Профиль" style={styles.person} testID="home-profile">
           <Avatar name={user?.fullName ?? ''} color={user?.avatarColor} size={44} />
           <View style={{ flex: 1 }}>
             <Text variant="caption" tone="secondary">
@@ -146,7 +146,7 @@ export default function Home() {
           eyebrow="Сабақ"
           title={summary.totalLessons === 0 ? 'Сабақтар әлі жүктелмеген' : 'Қолжетімді сабақтар аяқталды'}
           meta={summary.totalLessons === 0 ? 'Курс қосылғанда, бірінші сабақ осы жерде көрінеді.' : 'Келесі сабақ ашылғанша тест тапсырып, қайталаңыз.'}
-          action={summary.totalLessons === 0 ? undefined : { label: 'Тестке өту', onPress: () => router.push('/tests') }}
+          action={summary.totalLessons === 0 ? undefined : { label: 'ҰБТ сынағын бастау', onPress: startUnt, exam: true }}
         />
       )}
 
