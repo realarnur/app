@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { ChartCard, LineChart } from '@/components/charts/charts';
 import { GlassCard, GlassSegmentedControl } from '@/components/glass';
-import { Chip, Divider, EmptyState, ListRow } from '@/components/ui/primitives';
+import { Divider, EmptyState, ListRow } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { formatDate, formatDateTime, formatDuration } from '@/domain/time';
 import { testKindLabel } from '@/services/testing';
@@ -53,7 +53,7 @@ export default function HistoryScreen() {
               <ListRow
                 title={a.title}
                 subtitle={`${testKindLabel[a.kind]} · ${formatDateTime(a.finishedAt)} · ${formatDuration(a.durationSec)}`}
-                right={<Chip label={`${a.percent}%`} tone={a.passed ? 'success' : 'error'} size="sm" />}
+                badge={{ label: `${a.percent}%`, tone: a.passed ? 'success' : 'error' }}
                 onPress={() => router.push(`/quiz/result/${a.id}`)}
                 style={{ paddingHorizontal: spacing.sm }}
               />

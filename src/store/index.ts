@@ -53,16 +53,18 @@ export function useHydrated(): boolean {
 
 /**
  * «Демо деректерін қалпына келтіру» — rebuilds every dataset relative to the real current time.
- * The session is kept unless `signOut` is requested, so the demo can continue seamlessly.
+ * The demo accounts stay signed in. An account created on this device is part of what gets
+ * erased, so its session ends. Screens use `resetDemoFlow`, which also clears files and reminders.
  */
-export function resetDemoData(opts: { signOut?: boolean } = {}): void {
+export function resetDemoData(): void {
   const now = Date.now();
   const seed = buildSeed(now);
   useSettings.getState().reset(now);
   useContent.getState().reset();
   useLearning.getState().reset(seed.learning);
   useCommunity.getState().reset(seed.community);
-  if (opts.signOut) useSession.getState().reset();
+  const { currentUserId, signOut } = useSession.getState();
+  if (currentUserId && !seed.community.users.some((u) => u.id === currentUserId)) signOut();
 }
 
 export function useCurrentUser(): User | null {

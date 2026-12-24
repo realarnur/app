@@ -69,7 +69,8 @@ export function ColumnChart({ data, height = 160, format = (v) => String(Math.ro
   const slot = plotW / Math.max(1, data.length);
   const barW = Math.min(24, Math.max(4, slot * 0.58));
   const labelEvery = Math.ceil(data.length / Math.max(1, Math.floor(plotW / 34)));
-  const ticks = [0, yMax / 2, yMax];
+  // Columns show counts, so a half (0,5 of a test) is not a mark.
+  const ticks = yMax % 2 ? [0, yMax] : [0, yMax / 2, yMax];
 
   return (
     <View onLayout={onLayout} accessible accessibilityLabel={accessibilityLabel} accessibilityRole="image">
@@ -237,23 +238,33 @@ export interface BarListRow extends Datum {
   /** Short annotation shown under the label (e.g. "12 сұрақ"). */
   note?: string;
   flag?: React.ReactNode;
+  /** Nothing measured yet: a dash instead of 0. */
+  empty?: boolean;
 }
 
 export function BarList({ rows, max = 100, format = (v) => `${Math.round(v)}%`, onPressRow }: { rows: BarListRow[]; max?: number; format?: (v: number) => string; onPressRow?: (key: string) => void }) {
   const tone = useTone();
+  if (!rows.length) {
+    return (
+      <Text variant="caption" tone="muted">
+        Әзірге дерек жоқ
+      </Text>
+    );
+  }
   return (
     <View style={{ gap: spacing.md }}>
       {rows.map((r) => {
         const ratio = Math.max(0, Math.min(1, r.value / max));
+        const shown = r.empty ? '—' : format(r.value);
         const body = (
-          <View accessible accessibilityLabel={`${r.detail ?? r.label}: ${format(r.value)}${r.note ? `, ${r.note}` : ''}`}>
+          <View accessible accessibilityLabel={`${r.detail ?? r.label}: ${shown}${r.note ? `, ${r.note}` : ''}`}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: 6 }}>
               <Text variant="caption" weight="600" numberOfLines={1} style={{ flex: 1 }}>
                 {r.label}
               </Text>
               {r.flag}
               <Text variant="caption" weight="700" style={{ minWidth: 38, textAlign: 'right' }}>
-                {format(r.value)}
+                {shown}
               </Text>
             </View>
             <View style={[styles.track, { backgroundColor: fade(tone.accent, 0.14) }]}>

@@ -69,7 +69,7 @@ describe('lesson unlocking', () => {
 
   it('computes module completion and lock state', () => {
     const p = { l1: progress('l1', { testPassed: true, completedAt: '2026-12-09T10:00:00.000Z' }) };
-    expect(moduleCompletion(modules[1], p)).toBe(50);
+    expect(moduleCompletion(modules[1], p, lessons)).toBe(50);
     const a = computeAllAccess(modules, lessons, {}, DEFAULT_UNLOCK_RULES, NOW);
     expect(isModuleLocked(modules[0], a)).toBe(true);
     expect(isModuleLocked(modules[1], a)).toBe(false);

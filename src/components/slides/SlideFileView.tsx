@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Expand } from 'lucide-react-native';
 import React, { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBackClose } from '@/hooks/useBackClose';
 import { readSlideFile } from '@/services/slideFiles';
 import { colors, radius, spacing } from '@/theme/tokens';
 import type { SlideFile } from '@/types/models';
@@ -50,6 +51,7 @@ export function SlideFullScreen({ file, page = 0, onPage, onClose }: { file: Sli
   const [at, setAt] = useState(page);
   const [ready, setReady] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
+  useBackClose(true, onClose);
   return (
     <Modal visible animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent supportedOrientations={['portrait', 'landscape']}>
       <View style={[styles.full, { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}>

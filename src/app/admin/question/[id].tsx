@@ -1,8 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
-import { Trash2 } from 'lucide-react-native';
+import { FileQuestion, Trash2 } from 'lucide-react-native';
 import React from 'react';
 import { QuestionEditor } from '@/components/editors/QuestionEditor';
 import { GlassIconButton } from '@/components/glass';
+import { EmptyState } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { haptic } from '@/services/haptics';
 import { goBackOr } from '@/services/session';
@@ -13,6 +14,12 @@ export default function AdminQuestionEdit() {
   const { id, lesson, module } = useLocalSearchParams<{ id: string; lesson?: string; module?: string }>();
   const isNew = id === 'new';
   const question = useContent((s) => (isNew ? undefined : s.questions[id]));
+  if (!isNew && !question)
+    return (
+      <Screen title="Сұрақ">
+        <EmptyState icon={FileQuestion} title="Сұрақ табылмады" message="Ол жойылған болуы мүмкін." />
+      </Screen>
+    );
   const remove = async () => {
     if (!question) return;
     if (!(await confirm({ title: 'Сұрақты жою', message: 'Сұрақ банктен және тесттерден алынады.', confirmLabel: 'Жою', destructive: true }))) return;

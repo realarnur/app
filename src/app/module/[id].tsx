@@ -8,6 +8,8 @@ import { ModuleCover } from '@/components/illustrations/ModuleCover';
 import { Chip, EmptyState, SectionHeader } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
+import { questionsOfTest } from '@/domain/testQuestions';
+import { formatTimeLimit } from '@/domain/time';
 import { moduleCompletion } from '@/domain/unlocking';
 import { useNow } from '@/hooks/useNow';
 import { useStudentSummary } from '@/hooks/useStudent';
@@ -21,6 +23,7 @@ export default function ModuleScreen() {
   const now = useNow();
   const module = useContent((s) => s.modules.find((m) => m.id === id));
   const lessons = useContent((s) => s.lessons);
+  const questions = useContent((s) => s.questions);
   const tests = useContent((s) => s.tests);
   const progress = useUserProgress(userId);
   const attempts = useUserAttempts(userId);
@@ -33,8 +36,10 @@ export default function ModuleScreen() {
       </Screen>
     );
   }
-  const completion = moduleCompletion(module, progress);
+  const completion = moduleCompletion(module, progress, lessons);
+  const lessonIds = module.lessonIds.filter((lid) => lessons[lid]?.published);
   const exam = tests[module.examTestId];
+  const examSize = exam ? questionsOfTest(exam, questions, lessons).length : 0;
   const examUnlocked = completion === 100;
   const examBest = attempts.filter((a) => a.testId === module.examTestId).reduce<number | null>((b, a) => (b == null || a.percent > b ? a.percent : b), null);
 
@@ -65,14 +70,12 @@ export default function ModuleScreen() {
 
       <SectionHeader title="Сабақтар" />
       <GlassCard padding={spacing.sm}>
-        {module.lessonIds.map((lid, i) => {
-          const l = lessons[lid];
-          if (!l || !l.published) return null;
-          return <LessonRow key={lid} lesson={l} access={summary.access[lid]} progress={progress[lid]} index={i + 1} />;
-        })}
+        {lessonIds.map((lid, i) => (
+          <LessonRow key={lid} lesson={lessons[lid]} access={summary.access[lid]} progress={progress[lid]} index={i + 1} />
+        ))}
       </GlassCard>
 
-      {exam ? (
+      {exam && examSize ? (
         <>
           <SectionHeader title="Модульдік емтихан" />
           <GlassCard variant={examUnlocked ? 'accent' : 'translucent'}>
@@ -83,7 +86,7 @@ export default function ModuleScreen() {
                   {exam.title}
                 </Text>
                 <Text variant="caption" tone={examUnlocked ? 'primary' : 'secondary'}>
-                  {exam.questionIds.length} сұрақ · {Math.round(exam.timeLimitSec / 60)} мин · өту шегі {exam.passingScore}%
+                  {examSize} сұрақ · {formatTimeLimit(exam.timeLimitSec)} · өту шегі {exam.passingScore}%
                   {examBest != null ? ` · үздік: ${examBest}%` : ''}
                 </Text>
               </View>

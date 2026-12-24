@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { UserPlus, Users } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { useAdminWide } from '@/components/admin/AdminShell';
 import { GlassButton, GlassCard, GlassSearchBar } from '@/components/glass';
 import { Avatar, Chip, EmptyState, ListRow } from '@/components/ui/primitives';
@@ -47,7 +47,7 @@ export default function AdminUsers() {
               title={u.fullName}
               subtitle={[roleLabel[u.role], g?.name, u.phone ? maskPhone(u.phone) : null].filter(Boolean).join(' · ')}
               left={<Avatar name={u.fullName} color={u.avatarColor} size={36} />}
-              right={<View><Chip label={roleLabel[u.role]} size="sm" tone={u.role === 'admin' ? 'warning' : u.role === 'teacher' ? 'accent' : 'neutral'} /></View>}
+              badge={{ label: roleLabel[u.role], tone: u.role === 'admin' ? 'warning' : u.role === 'teacher' ? 'accent' : 'neutral' }}
               onPress={() => router.push(`/admin/user/${u.id}`)}
             />
           );

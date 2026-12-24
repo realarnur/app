@@ -9,6 +9,7 @@ import { ArrowDown, ArrowUp, Check, X } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
+import { isPairCorrect } from '@/domain/scoring';
 import { haptic } from '@/services/haptics';
 import { useContent } from '@/store';
 import { useReduceMotion } from '@/theme/a11y';
@@ -198,7 +199,7 @@ function MatchingInput({ q, order, response, onChange, review }: Omit<QuestionVi
       {pairs.map((p, i) => {
         const chosen = matching[p.id];
         const chosenText = chosen ? pairs.find((x) => x.id === chosen)?.right : null;
-        const ok = chosen === p.id;
+        const ok = isPairCorrect(pairs, p.id, chosen);
         const isActive = active === p.id && !review;
         return (
           <Pressable

@@ -88,7 +88,7 @@ export default function LiveRoom() {
       </GlassCard>
 
       <GlassButton
-        title={phase === 'live' ? 'Сабаққа қосылу' : phase === 'waiting' ? 'Бөлмеде күту' : phase === 'ended' ? 'Сабақ аяқталды' : `Қосылу ${WAITING_ROOM_MIN} мин бұрын ашылады`}
+        title={phase === 'live' ? 'Сабаққа қосылу' : phase === 'waiting' ? 'Бөлмеде күту' : phase === 'ended' ? 'Сабақ аяқталды' : phase === 'cancelled' ? 'Сабақ болмайды' : `Қосылу ${WAITING_ROOM_MIN} мин бұрын ашылады`}
         icon={Video}
         variant={phase === 'live' ? 'success' : 'primary'}
         size="lg"
@@ -114,7 +114,7 @@ export default function LiveRoom() {
           />
         ))}
         {lesson ? <ListRow title={`Сабақты қайталау: ${lesson.title}`} icon={BookOpen} chevron onPress={() => router.push(`/lesson/${lesson.id}`)} /> : null}
-        <ListRow title="Күнделікті тестпен жылыну" icon={FlaskConical} chevron onPress={() => router.push('/tests?start=daily')} />
+        {user?.role === 'student' ? <ListRow title="Күнделікті тестпен жылыну" icon={FlaskConical} chevron onPress={() => router.push('/tests?start=daily')} /> : null}
       </GlassCard>
       <Notice
         icon={Headphones}

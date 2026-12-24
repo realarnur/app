@@ -7,10 +7,14 @@ import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, ty
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBackClose } from '@/hooks/useBackClose';
 import { useReduceMotion } from '@/theme/a11y';
 import { colors, ink, layout, motion, radius, spacing } from '@/theme/tokens';
 import { Text } from '../ui/Text';
 import { GlassView } from './GlassView';
+
+/** After this long a closed sheet is gone. iOS cannot open a dialog while another one is still closing. */
+export const SHEET_CLOSED_MS = 320;
 
 export interface GlassBottomSheetProps {
   visible: boolean;
@@ -40,6 +44,7 @@ export function GlassBottomSheet({
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
   const [mounted, setMounted] = useState(visible);
+  useBackClose(visible, onClose);
   // Mount synchronously when opened (state adjusted during render, not in an effect).
   if (visible && !mounted) setMounted(true);
   const y = useSharedValue(winH);

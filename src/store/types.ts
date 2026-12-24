@@ -112,5 +112,9 @@ export interface SettingsData {
   reduceMotion: A11yOverride;
   reduceTransparency: A11yOverride;
   dailyGoalMin: number;
+  /** Hour (Almaty) of the daily study reminder. */
+  studyHour: number;
+  /** Day on which the in-app study reminder was last shown. */
+  dailyReminderShownOn: string | null;
   scheduledReminderIds: Record<ID, string>;
 }

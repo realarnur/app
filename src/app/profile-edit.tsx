@@ -10,7 +10,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { maskPhone } from '@/domain/phone';
-import { updateStudentBasics } from '@/services/accounts';
+import { displayNameFor, updateStudentBasics } from '@/services/accounts';
 import { haptic } from '@/services/haptics';
 import { goBackOr } from '@/services/session';
 import { useCommunity, useCurrentUser, useStudentProfile } from '@/store';
@@ -53,7 +53,7 @@ export default function ProfileEdit() {
   const save = handleSubmit((v) => {
     if (isStudent) updateStudentBasics(user.id, { fullName: v.fullName, city: v.city, school: v.school });
     else {
-      useCommunity.getState().upsertUser({ ...user, fullName: v.fullName.trim(), displayName: v.fullName.trim().split(' ')[0] });
+      useCommunity.getState().upsertUser({ ...user, fullName: v.fullName.trim(), displayName: displayNameFor(user, v.fullName) });
       if (teacher) useCommunity.getState().upsertTeacherProfile({ ...teacher, bio: v.bio, subject: v.subject });
     }
     haptic.success();
@@ -78,12 +78,12 @@ export default function ProfileEdit() {
             <Controller control={control} name="city" render={({ field }) => <TextField label="Қала" value={field.value} onChangeText={field.onChange} error={formState.errors.city?.message} placeholder="Мысалы, Алматы" />} />
             <Controller control={control} name="school" render={({ field }) => <TextField label="Мектеп" value={field.value} onChangeText={field.onChange} error={formState.errors.school?.message} placeholder="Мысалы, №25 мектеп-лицей" />} />
           </>
-        ) : (
+        ) : teacher ? (
           <>
-            <Controller control={control} name="subject" render={({ field }) => <TextField label="Пән" value={field.value} onChangeText={field.onChange} />} />
+            <Controller control={control} name="subject" render={({ field }) => <TextField label="Пән" value={field.value} onChangeText={field.onChange} error={formState.errors.subject?.message} />} />
             <Controller control={control} name="bio" render={({ field }) => <TextField label="Өзім туралы" multiline value={field.value} onChangeText={field.onChange} error={formState.errors.bio?.message} />} />
           </>
-        )}
+        ) : null}
       </View>
       {isStudent ? (
         <>

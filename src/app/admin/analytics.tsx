@@ -26,7 +26,7 @@ export default function AdminAnalytics() {
     return {
       key: g.id,
       label: g.name,
-      avg: withAvg.length ? Math.round(withAvg.reduce((a, r) => a + (r.avgPercent ?? 0), 0) / withAvg.length) : 0,
+      avg: withAvg.length ? Math.round(withAvg.reduce((a, r) => a + (r.avgPercent ?? 0), 0) / withAvg.length) : null,
       completion: list.length ? Math.round(list.reduce((a, r) => a + r.completionPct, 0) / list.length) : 0,
       n: list.length,
     };
@@ -46,8 +46,8 @@ export default function AdminAnalytics() {
         <ChartCard title="Курсты аяқтау деңгейі" caption="Оқушылар саны" table={completionBuckets.map((b) => [b.label, `${b.value}`])}>
           <ColumnChart accessibilityLabel="Курсты аяқтау деңгейі бойынша оқушылар" data={completionBuckets} />
         </ChartCard>
-        <ChartCard title="Топтардың орташа нәтижесі" caption="Барлық тест, %" table={groupRows.map((g) => [g.label, `${g.avg}% · аяқтау ${g.completion}%`])}>
-          <BarList rows={groupRows.map((g) => ({ key: g.key, label: g.label, value: g.avg, note: `${g.n} оқушы · аяқтау ${g.completion}%` }))} />
+        <ChartCard title="Топтардың орташа нәтижесі" caption="Барлық тест, %" table={groupRows.map((g) => [g.label, `${g.avg === null ? '—' : `${g.avg}%`} · аяқтау ${g.completion}%`])}>
+          <BarList rows={groupRows.map((g) => ({ key: g.key, label: g.label, value: g.avg ?? 0, empty: g.avg === null, note: `${g.n} оқушы · аяқтау ${g.completion}%` }))} />
         </ChartCard>
         <ChartCard title="Модульдер бойынша нәтиже" caption="Әлсіз тақырыптар жоғарыда" table={modAvg.map((m) => [modules.find((x) => x.id === m.moduleId)?.title ?? '', `${m.percent}%`])}>
           <BarList rows={[...modAvg].sort((a, b) => (a.percent ?? 0) - (b.percent ?? 0)).map((m) => ({ key: m.moduleId, label: modules.find((x) => x.id === m.moduleId)?.title ?? '', value: m.percent ?? 0, note: `${m.n} тест` }))} />

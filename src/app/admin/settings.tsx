@@ -9,8 +9,9 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { ToggleRow } from '@/components/ui/ToggleRow';
 import { DEFAULT_WEIGHTS, normaliseWeights } from '@/domain/ranking';
-import { resetDemoData, useSettings } from '@/store';
-import { confirm, toast } from '@/store/ui';
+import { resetDemoFlow } from '@/services/reset';
+import { useSettings } from '@/store';
+import { confirm } from '@/store/ui';
 import { colors, spacing } from '@/theme/tokens';
 
 const STEPS = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7];
@@ -104,8 +105,7 @@ export default function AdminSettings() {
           destructive
           onPress={async () => {
             if (await confirm({ title: 'Қалпына келтіру', message: 'Барлық өзгерістер жойылады. Жалғастырасыз ба?', confirmLabel: 'Қалпына келтіру', destructive: true })) {
-              resetDemoData();
-              toast('Демо деректері қалпына келтірілді', 'success');
+              await resetDemoFlow();
             }
           }}
         />

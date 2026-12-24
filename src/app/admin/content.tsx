@@ -8,7 +8,7 @@ import { useAdminWide } from '@/components/admin/AdminShell';
 import { GlassBottomSheet, GlassButton, GlassCard, GlassIconButton, GlassSearchBar, GlassSegmentedControl } from '@/components/glass';
 import { personKindLabel } from '@/components/illustrations/Portrait';
 import { markerKindLabel, SchematicMap } from '@/components/map/SchematicMap';
-import { Chip, ListRow, Notice, Row } from '@/components/ui/primitives';
+import { Chip, EmptyState, ListRow, Notice, Row } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
@@ -52,7 +52,7 @@ export default function AdminContent() {
       back={!wide}
       width="wide"
       headerRight={
-        <GlassButton title="Қосу" icon={Plus} size="sm" onPress={() => (tab === 'persons' ? setEditPerson('new') : tab === 'events' ? setEditEvent('new') : setEditMarker('new'))} />
+        tab !== 'markers' || map ? <GlassButton title="Қосу" icon={Plus} size="sm" onPress={() => (tab === 'persons' ? setEditPerson('new') : tab === 'events' ? setEditEvent('new') : setEditMarker('new'))} /> : undefined
       }
     >
       <GlassSegmentedControl<Tab>
@@ -67,7 +67,13 @@ export default function AdminContent() {
       />
       {tab !== 'markers' ? <GlassSearchBar value={q} onChangeText={setQ} placeholder="Іздеу" style={{ marginTop: spacing.md }} /> : null}
       <View style={{ marginTop: spacing.md }}>
-        {tab === 'persons' ? (
+        {tab === 'persons' && !personList.length ? (
+          <EmptyState icon={Users} title={nq ? 'Тұлға табылмады' : 'Тұлғалар әлі қосылмаған'} />
+        ) : tab === 'events' && !eventList.length ? (
+          <EmptyState icon={CalendarClock} title={nq ? 'Оқиға табылмады' : 'Оқиғалар әлі қосылмаған'} />
+        ) : tab === 'markers' && !map ? (
+          <EmptyState icon={MapPin} title="Карта әлі жоқ" message="Нысандар картаға қойылады, сондықтан алдымен карта керек." />
+        ) : tab === 'persons' ? (
           <GlassCard padding={spacing.sm}>
             {personList.map((p) => (
               <ListRow
@@ -167,6 +173,7 @@ function PersonSheet({ value, onClose }: { value: HistoricalPerson | 'new' | nul
 }
 
 function PersonFormView({ existing, onDone }: { existing?: HistoricalPerson; onDone: () => void }) {
+  const modules = useContent((s) => s.modules);
   const { control, handleSubmit, formState, setValue } = useForm<PersonForm>({
     resolver: zodResolver(personSchema),
     defaultValues: {
@@ -174,7 +181,7 @@ function PersonFormView({ existing, onDone }: { existing?: HistoricalPerson; onD
       kind: existing?.kind ?? 'batyr',
       years: existing?.years ?? '',
       period: existing?.period ?? '',
-      moduleId: existing?.moduleId ?? 'm07',
+      moduleId: existing?.moduleId ?? modules[0]?.id ?? '',
       summary: existing?.summary ?? '',
       biography: existing?.biography.join('\n\n') ?? '',
       significance: existing?.significance ?? '',
@@ -240,6 +247,7 @@ function EventSheet({ value, onClose }: { value: HistoricalEvent | 'new' | null;
 }
 
 function EventFormView({ existing, onDone }: { existing?: HistoricalEvent; onDone: () => void }) {
+  const modules = useContent((s) => s.modules);
   const { control, handleSubmit, formState, setValue } = useForm<EventForm>({
     resolver: zodResolver(eventSchema),
     defaultValues: {
@@ -247,7 +255,7 @@ function EventFormView({ existing, onDone }: { existing?: HistoricalEvent; onDon
       dateLabel: existing?.dateLabel ?? '',
       title: existing?.title ?? '',
       period: existing?.period ?? 'khanate',
-      moduleId: existing?.moduleId ?? 'm07',
+      moduleId: existing?.moduleId ?? modules[0]?.id ?? '',
       description: existing?.description ?? '',
     },
   });

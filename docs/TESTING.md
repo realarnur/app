@@ -8,7 +8,7 @@ Run on 2026-12-10 in a Linux container with Node 22.
 |---|---|---|
 | TypeScript | `npx tsc --noEmit` | ✅ 0 errors |
 | Lint | `npx expo lint` (eslint-config-expo, includes the React Compiler rules) | ✅ 0 errors, 0 warnings |
-| Unit + integration tests | `npx jest` | ✅ 44/44 tests, 7 suites |
+| Unit + integration tests | `npx jest` | ✅ 76/76 tests, 11 suites |
 | Web export | `npx expo export -p web` | ✅ builds (async route chunks) |
 | Browser QA | Playwright + Chromium against the static export **and** the `npx expo start --web` dev server | ✅ 0 console errors and 0 warnings across all flows below |
 | Fresh clone | `git clone` → `npm ci` → tsc, lint, jest | ✅ same results as the working copy |
@@ -19,13 +19,16 @@ Run on 2026-12-10 in a Linux container with Node 22.
 
 | Suite | Tests | Covers |
 |---|---|---|
-| `src/data/__tests__/seed.test.ts` | 4 | Minimal test content (1 module, 2 lessons, 6 questions), no persons/events/states/maps, demo users and groups, unique ids, referential integrity |
+| `src/data/__tests__/seed.test.ts` | 7 | Minimal test content (1 module, 2 lessons, 6 questions), no persons/events/states/maps, demo users and groups, unique ids, referential integrity |
 | `src/domain/__tests__/scoring.test.ts` | 9 | All question types, matching partial credit, exact-set multiple choice, ordering, topic breakdown, deterministic shuffling, ordering never pre-solved, passing score, deadline-capped duration, ҰБТ projection |
 | `src/domain/__tests__/unlocking.test.ts` | 9 | Course order, first lesson open, **exact locked message**, < 80% stays locked, unlock after passing, teacher release date (scheduled → available), per-lesson threshold, relaxed rules, unpublished lessons, module completion / lock |
 | `src/domain/__tests__/learning.test.ts` | 11 | Asia/Almaty conversions and day maths, streak (current, kept alive yesterday, longest, week flags), ranking 50/30/20 with normalisation and tied ranks, KZ phone format/validation/E.164/masking, certificate eligibility and number, homework state, live-lesson phases (waiting room at −15 min) |
 | `src/domain/__tests__/search.test.ts` | 4 | Normalisation, Kazakh search across categories, category filter, relevance order, valid routes |
 | `src/store/__tests__/flow.test.ts` | 2 | Real stores + scoring + unlocking: a 60% attempt keeps lesson 2 locked and records mistakes; passing unlocks it; reset clears progress |
-| `src/components/navigation/__tests__/roleTabs.test.ts` | 3 | The bottom menu hides on exactly the pages that pass `nav={false}` (every route file is scanned) and on the sign-in pages; the right tab is highlighted for tabs and inner pages |
+| `src/domain/__tests__/phone.test.ts` | 8 | KZ phone typing, backspace over the formatting, pasted numbers |
+| `src/domain/__tests__/sync.test.ts` | 10 | Group chats follow their groups, notification topics, questions of deleted items, reminders due inside the app |
+| `src/store/__tests__/sync.test.ts` | 10 | Real stores: groups and chats, deleting and moving lessons and modules, module exams, study minutes, demo reset |
+| `src/components/navigation/__tests__/roleTabs.test.ts` | 4 | The bottom menu hides on exactly the pages that pass `nav={false}` (every route file is scanned) and on the sign-in pages; the right tab is highlighted for tabs and inner pages |
 
 ## Browser QA (headless Chromium)
 
@@ -94,6 +97,12 @@ The QA scripts sign in through the real UI (onboarding → welcome → demo card
 - «Терең көл» palette and simpler student screens (December 23, on request):
   - Four tabs instead of five, one hero action per screen, profile cut from ten links to six (downloads, certificate and the demo panel are in Settings). Nothing was removed from storage: progress saved by the previous build opens unchanged (checked in the browser).
   - Checked in the static web export: lesson, ҰБТ test with exit and resume, result, results tab, topic sheet, and the main student, teacher and admin pages. The dark native materials on iOS and Android have not been checked on a device.
+- Full bug hunt, every role (December 24, on request):
+  - Each role was read in code, opened page by page and driven through its actions twice in the web export; findings were fixed in the same change. The areas: grades and counts, study time, deleted lessons, questions and users, group chats, reminders, forms with past dates, downloads, and screens for missing items.
+  - On the web, Back now closes the open sheet, dialog or full-screen player first (`useBackClose.web.ts`). Its listener has to be registered while the module loads: registered later, the router saw its own page again and undid the step to the test result.
+  - A trailing label in a list row («Бағалау», a grade, a role) looked like a button but did nothing; `ListRow` now has `badge`, which is part of the row.
+  - Demo homework could be dated later today. Finished things are now never dated after the moment the demo data is made.
+  - Data saved by the previous build opens unchanged in all five stores for all three roles.
 - Lint fixes (React Compiler rules):
   - setState is no longer called synchronously inside effects.
   - Reanimated shared values use `get()`/`set()`.

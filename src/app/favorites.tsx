@@ -57,7 +57,7 @@ export default function Favorites() {
     }
   };
 
-  const kinds = (Object.keys(META) as BookmarkKind[]).map((k) => ({ kind: k, items: mine.filter((b) => b.kind === k) })).filter((g) => g.items.length);
+  const kinds = (Object.keys(META) as BookmarkKind[]).map((k) => ({ kind: k, items: mine.filter((b) => b.kind === k && resolve(b.kind, b.refId)) })).filter((g) => g.items.length);
 
   return (
     <Screen title="Таңдаулылар">

@@ -104,7 +104,9 @@ export default function Downloads() {
 }
 
 function OfflinePreview({ kind, data, refId, onClose }: { kind: DownloadKind; data: unknown; refId: string; onClose: () => void }) {
-  const lesson = data as Lesson;
+  // A whole lesson is saved together with its module.
+  const lesson = ((data as { lesson?: Lesson }).lesson ?? data) as Lesson;
+  const summary = lesson.summary;
   return (
     <View style={{ gap: spacing.md }}>
       {kind === 'summary' ? (
@@ -144,6 +146,21 @@ function OfflinePreview({ kind, data, refId, onClose }: { kind: DownloadKind; da
               ))}
             </View>
           ))}
+          {summary?.essentials?.length ? (
+            <View>
+              <Text variant="h3">Конспект</Text>
+              {summary.essentials.map((e, i) => (
+                <Text key={i} variant="reading" style={{ marginTop: spacing.xs }}>
+                  • {e}
+                </Text>
+              ))}
+              {summary.dates?.map((d, i) => (
+                <Text key={`d${i}`} variant="reading" style={{ marginTop: spacing.xs }}>
+                  {d.year}: {d.text}
+                </Text>
+              ))}
+            </View>
+          ) : null}
         </>
       )}
       {kind !== 'pdf' ? (

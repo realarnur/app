@@ -45,6 +45,32 @@ interface ContentActions {
 const upsertIn = <T extends { id: ID }>(list: T[], item: T) =>
   list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item];
 
+const EXAM_SEC_PER_QUESTION = 60;
+
+function blankExam(m: Module, questions: Record<ID, Question>): Test {
+  const questionIds = Object.values(questions)
+    .filter((q) => q.moduleId === m.id)
+    .map((q) => q.id);
+  return {
+    id: m.examTestId,
+    kind: 'module',
+    title: `${m.title} — модульдік емтихан`,
+    questionIds,
+    timeLimitSec: questionIds.length * EXAM_SEC_PER_QUESTION,
+    passingScore: 70,
+    shuffleQuestions: true,
+    shuffleOptions: true,
+    moduleId: m.id,
+    published: true,
+  };
+}
+
+/** Changes a test's questions; an exam limit that nobody changed by hand keeps following their number. */
+function withQuestions(t: Test, questionIds: ID[]): Test {
+  const auto = t.kind === 'module' && t.timeLimitSec === t.questionIds.length * EXAM_SEC_PER_QUESTION;
+  return { ...t, questionIds, timeLimitSec: auto ? questionIds.length * EXAM_SEC_PER_QUESTION : t.timeLimitSec };
+}
+
 export const useContent = create<ContentData & ContentActions>()(
   persist(
     (set) => ({
@@ -54,6 +80,7 @@ export const useContent = create<ContentData & ContentActions>()(
           const exists = s.modules.some((x) => x.id === m.id);
           return {
             modules: upsertIn(s.modules, m).sort((a, b) => a.order - b.order),
+            tests: s.tests[m.examTestId] ? s.tests : { ...s.tests, [m.examTestId]: blankExam(m, s.questions) },
             course: exists ? s.course : { ...s.course, moduleIds: [...s.course.moduleIds, m.id] },
           };
         }),
@@ -61,8 +88,11 @@ export const useContent = create<ContentData & ContentActions>()(
         set((s) => {
           const mod = s.modules.find((m) => m.id === id);
           const lessons = { ...s.lessons };
-          mod?.lessonIds.forEach((lid) => delete lessons[lid]);
           const tests = { ...s.tests };
+          for (const lid of mod?.lessonIds ?? []) {
+            if (lessons[lid]) delete tests[lessons[lid].testId];
+            delete lessons[lid];
+          }
           if (mod) delete tests[mod.examTestId];
           return {
             modules: s.modules.filter((m) => m.id !== id),
@@ -74,7 +104,12 @@ export const useContent = create<ContentData & ContentActions>()(
       upsertLesson: (l) =>
         set((s) => ({
           lessons: { ...s.lessons, [l.id]: l },
-          modules: s.modules.map((m) => (m.id === l.moduleId && !m.lessonIds.includes(l.id) ? { ...m, lessonIds: [...m.lessonIds, l.id] } : m)),
+          // A lesson belongs to one module: moving it takes it out of the old one.
+          modules: s.modules.map((m) => {
+            const has = m.lessonIds.includes(l.id);
+            if (m.id === l.moduleId) return has ? m : { ...m, lessonIds: [...m.lessonIds, l.id] };
+            return has ? { ...m, lessonIds: m.lessonIds.filter((x) => x !== l.id) } : m;
+          }),
           tests: s.tests[l.testId]
             ? s.tests
             : {
@@ -102,6 +137,14 @@ export const useContent = create<ContentData & ContentActions>()(
           delete lessons[id];
           const tests = { ...s.tests };
           if (l) delete tests[l.testId];
+          // Its questions stay in the bank for teachers, but the module exam no longer asks them.
+          for (const t of Object.values(tests)) {
+            if (t.kind === 'module' && t.questionIds.some((q) => s.questions[q]?.lessonId === id))
+              tests[t.id] = withQuestions(
+                t,
+                t.questionIds.filter((q) => s.questions[q]?.lessonId !== id),
+              );
+          }
           return { lessons, tests, modules: s.modules.map((m) => ({ ...m, lessonIds: m.lessonIds.filter((x) => x !== id) })) };
         }),
       upsertQuestion: (q) =>
@@ -109,10 +152,13 @@ export const useContent = create<ContentData & ContentActions>()(
           const tests = { ...s.tests };
           // Keep lesson & module tests in sync with the question bank.
           for (const t of Object.values(tests)) {
-            const belongs = (t.kind === 'lesson' && t.lessonId === q.lessonId) || (t.kind === 'module' && t.moduleId === q.moduleId);
+            const belongs = t.kind === 'lesson' ? !!q.lessonId && t.lessonId === q.lessonId : t.kind === 'module' && !!t.moduleId && t.moduleId === q.moduleId;
             const has = t.questionIds.includes(q.id);
-            if ((t.kind === 'lesson' || t.kind === 'module') && belongs && !has) tests[t.id] = { ...t, questionIds: [...t.questionIds, q.id] };
-            if ((t.kind === 'lesson' || t.kind === 'module') && !belongs && has) tests[t.id] = { ...t, questionIds: t.questionIds.filter((x) => x !== q.id) };
+            if ((t.kind === 'lesson' || t.kind === 'module') && belongs && !has) tests[t.id] = withQuestions(t, [...t.questionIds, q.id]);
+            if ((t.kind === 'lesson' || t.kind === 'module') && !belongs && has) tests[t.id] = withQuestions(
+                t,
+                t.questionIds.filter((x) => x !== q.id),
+              );
           }
           return { questions: { ...s.questions, [q.id]: q }, tests };
         }),
@@ -120,7 +166,7 @@ export const useContent = create<ContentData & ContentActions>()(
         set((s) => {
           const questions = { ...s.questions };
           delete questions[id];
-          const tests = Object.fromEntries(Object.entries(s.tests).map(([k, t]) => [k, { ...t, questionIds: t.questionIds.filter((x) => x !== id) }]));
+          const tests = Object.fromEntries(Object.entries(s.tests).map(([k, t]) => [k, t.questionIds.includes(id) ? withQuestions(t, t.questionIds.filter((x) => x !== id)) : t]));
           return { questions, tests };
         }),
       upsertTest: (t) => set((s) => ({ tests: { ...s.tests, [t.id]: t } })),
@@ -143,6 +189,17 @@ export const useContent = create<ContentData & ContentActions>()(
         set((s) => ({ maps: s.maps.map((m) => (m.id === mapId ? { ...m, markers: m.markers.filter((x) => x.id !== markerId) } : m)) })),
       reset: () => set(buildContent()),
     }),
-    { name: STORE_KEYS.content, storage, version: SEED_VERSION, migrate: (saved, version) => (version === KEEP_FROM_VERSION ? saved : buildContent()) as never },
+    {
+      name: STORE_KEYS.content,
+      storage,
+      version: SEED_VERSION,
+      migrate: (saved, version) => (version === KEEP_FROM_VERSION ? saved : buildContent()) as never,
+      // Modules added before exams were created with them get their exam on load.
+      merge: (saved, current) => {
+        const s = { ...current, ...(saved as Partial<ContentData> | undefined) };
+        const missing = s.modules.filter((m) => m.examTestId && !s.tests[m.examTestId]);
+        return missing.length ? { ...s, tests: { ...s.tests, ...Object.fromEntries(missing.map((m) => [m.examTestId, blankExam(m, s.questions)])) } } : s;
+      },
+    },
   ),
 );

@@ -5,6 +5,7 @@
 import { router } from 'expo-router';
 import { createRng, hashString, pickN, shuffle } from '@/domain/random';
 import { dayKey } from '@/domain/time';
+import { practicePool, questionsOfTest } from '@/domain/testQuestions';
 import { nowMs, useContent, useLearning, useSession, useSettings } from '@/store';
 import { confirm, toast } from '@/store/ui';
 import { passingScoreFor } from '@/domain/unlocking';
@@ -46,20 +47,20 @@ export function resumeActive(): boolean {
 
 /** Start a stored test (lesson test, module exam, teacher test). */
 export function startTest(testId: string) {
-  const { tests, questions } = useContent.getState();
+  const { tests, questions, lessons } = useContent.getState();
   const test = tests[testId];
   if (!test) {
     toast('Тест табылмады', 'error');
     return;
   }
-  const qs = test.questionIds.map((id) => questions[id]).filter((q): q is Question => !!q);
+  const qs = questionsOfTest(test, questions, lessons);
   if (!qs.length) {
     toast('Бұл тестте сұрақтар жоқ', 'error');
     return;
   }
   // A lesson test always uses the lesson's unlock threshold (teacher override or platform default),
   // so passing the test and unlocking the next lesson can never disagree.
-  const lesson = test.kind === 'lesson' && test.lessonId ? useContent.getState().lessons[test.lessonId] : undefined;
+  const lesson = test.kind === 'lesson' && test.lessonId ? lessons[test.lessonId] : undefined;
   const overrides = lesson ? { passingScore: passingScoreFor(lesson, useSettings.getState().unlockRules) } : undefined;
   return launch((userId) => useLearning.getState().startFromTest(userId, test, qs, overrides));
 }
@@ -85,8 +86,8 @@ function startDynamic(opts: { testId: string; kind: TestKind; title: string; que
 }
 
 const published = () => {
-  const { questions, lessons } = useContent.getState();
-  return Object.values(questions).filter((q) => !q.lessonId || lessons[q.lessonId]?.published !== false);
+  const { questions, lessons, modules } = useContent.getState();
+  return practicePool(questions, lessons, modules);
 };
 
 /** Daily test: 10 questions, deterministic for the calendar day (Asia/Almaty). */
@@ -129,12 +130,13 @@ export function startUnt() {
 export function startMistakes(limit = 15) {
   const userId = currentUser();
   const { questions } = useContent.getState();
-  const mistakes = useLearning
+  const qs = useLearning
     .getState()
     .mistakes.filter((m) => m.userId === userId && !m.resolved)
     .sort((a, b) => b.timesWrong - a.timesWrong)
+    .map((m) => questions[m.questionId])
+    .filter((q): q is Question => !!q)
     .slice(0, limit);
-  const qs = mistakes.map((m) => questions[m.questionId]).filter((q): q is Question => !!q);
   return startDynamic({ testId: 'mistakes', kind: 'mistakes', title: 'Қатемен жұмыс', questions: qs, timeLimitSec: 0, passingScore: 80 });
 }
 

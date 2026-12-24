@@ -3,11 +3,14 @@ import { BookOpenCheck, RefreshCcw, Timer, UserRoundPen } from 'lucide-react-nat
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { GlassBottomSheet } from '@/components/glass';
+import { SHEET_CLOSED_MS } from '@/components/glass/GlassBottomSheet';
 import { HeroCard } from '@/components/ui/HeroCard';
 import { IconTile } from '@/components/ui/IconTile';
 import { Divider, ListRow, SectionHeader } from '@/components/ui/primitives';
 import { RowGroup } from '@/components/ui/RowGroup';
 import { Screen } from '@/components/ui/Screen';
+import { practicePool } from '@/domain/testQuestions';
+import { formatTimeLimit } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
 import { useTestOverview } from '@/hooks/useTests';
 import { resumeActive, startDaily, startTest, startTopic, startUnt } from '@/services/testing';
@@ -19,8 +22,10 @@ export default function Tests() {
   const params = useLocalSearchParams<{ start?: string }>();
   const userId = useCurrentUserId();
   const now = useNow();
-  const { session, pool, dailyDone, openMistakes } = useTestOverview(userId, now);
+  const { session, answered, pool, dailyDone, openMistakes } = useTestOverview(userId, now);
   const modules = useContent((s) => s.modules);
+  const lessons = useContent((s) => s.lessons);
+  const questions = useContent((s) => s.questions);
   const tests = useContent((s) => s.tests);
   const untConfig = useSettings((s) => s.untConfig);
   const [topicsOpen, setTopicsOpen] = useState(false);
@@ -31,8 +36,12 @@ export default function Tests() {
     if (params.start) router.setParams({ start: undefined });
   }, [params.start]);
 
-  const teacherTests = useMemo(() => Object.values(tests).filter((t) => t.kind === 'topic' && t.published), [tests]);
-  const answered = session ? Object.keys(session.responses).length : 0;
+  const teacherTests = useMemo(() => Object.values(tests).filter((t) => t.kind === 'topic' && t.published && t.questionIds.length), [tests]);
+  /** Only modules a topic test can really be built from. */
+  const topics = useMemo(() => {
+    const ready = new Set(practicePool(questions, lessons, modules).map((q) => q.moduleId));
+    return modules.filter((m) => ready.has(m.id));
+  }, [questions, lessons, modules]);
 
   return (
     <Screen title="Тест" back={false} tabBarSpace>
@@ -71,15 +80,15 @@ export default function Tests() {
               key: t.id,
               left: <IconTile icon={UserRoundPen} tone="success" />,
               title: t.title,
-              subtitle: `${t.questionIds.length} сұрақ · ${Math.round(t.timeLimitSec / 60)} мин`,
+              subtitle: `${t.questionIds.length} сұрақ · ${formatTimeLimit(t.timeLimitSec)}`,
               onPress: () => startTest(t.id),
             }))}
           />
         </View>
       ) : null}
 
-      <GlassBottomSheet visible={topicsOpen} onClose={() => setTopicsOpen(false)} title="Тақырып бойынша" subtitle="Модульді таңдаңыз">
-        {modules.map((m, i) => (
+      <GlassBottomSheet visible={topicsOpen} onClose={() => setTopicsOpen(false)} title="Тақырып бойынша" subtitle={topics.length ? 'Модульді таңдаңыз' : 'Сұрағы бар модуль әзірге жоқ'}>
+        {topics.map((m, i) => (
           <View key={m.id}>
             {i ? <Divider inset={spacing.xs} /> : null}
             <ListRow
@@ -87,7 +96,7 @@ export default function Tests() {
               subtitle={m.period}
               onPress={() => {
                 setTopicsOpen(false);
-                startTopic(m.id);
+                setTimeout(() => startTopic(m.id), SHEET_CLOSED_MS);
               }}
             />
           </View>

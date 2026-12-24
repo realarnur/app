@@ -132,10 +132,12 @@ export function canCompleteLesson(p: LessonProgress | undefined): boolean {
   return !!p?.testPassed;
 }
 
-export function moduleCompletion(module: Module, progress: Record<string, LessonProgress>): number {
-  if (!module.lessonIds.length) return 0;
-  const done = module.lessonIds.filter((id) => progress[id]?.completedAt).length;
-  return Math.round((done / module.lessonIds.length) * 100);
+/** Share of the module's published lessons that are completed (drafts are invisible to students). */
+export function moduleCompletion(module: Module, progress: Record<string, LessonProgress>, lessons: Record<string, Lesson>): number {
+  const ids = module.lessonIds.filter((id) => lessons[id]?.published);
+  if (!ids.length) return 0;
+  const done = ids.filter((id) => progress[id]?.completedAt).length;
+  return Math.round((done / ids.length) * 100);
 }
 
 export function isModuleLocked(module: Module, access: Record<string, LessonAccess>): boolean {

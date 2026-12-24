@@ -4,6 +4,7 @@
  * (unlocking, analytics, ranking, certificate) reacts exactly as it would to genuine study.
  */
 import { createRng, hashString, shuffle } from '@/domain/random';
+import { practicePool } from '@/domain/testQuestions';
 import { orderedLessons, passingScoreFor } from '@/domain/unlocking';
 import { nowMs, useCommunity, useContent, useLearning, useSettings } from '@/store';
 import type { ID, Question, TestAttempt, TestResponse } from '@/types/models';
@@ -85,12 +86,7 @@ export function demoCompleteLesson(userId: ID, lessonId: ID, percent = 90): bool
   const pass = lesson ? passingScoreFor(lesson, useSettings.getState().unlockRules) : 80;
   if (questions.length) simulateAttempt({ userId, testId, kind: 'lesson', title, questions, targetPercent: percent, passingScore: pass, lessonId });
   else {
-    useLearning.setState((s) => {
-      const mine = s.progress[userId] ?? {};
-      const p = mine[lessonId];
-      return p ? { progress: { ...s.progress, [userId]: { ...mine, [lessonId]: { ...p, testPassed: true, bestScore: percent } } } } : {};
-    });
-    learning.completeLesson(userId, lessonId);
+    learning.completeWithoutTest(userId, lessonId);
   }
   learning.addStudyTime(userId, lessonId, 25 * 60);
   return !!useLearning.getState().progress[userId]?.[lessonId]?.completedAt;
@@ -114,8 +110,8 @@ export function demoCompleteCourse(userId: ID): number {
     }
   }
   const { untConfig } = useSettings.getState();
-  const pool = shuffle(Object.values(questions), createRng(hashString('demo-unt' + nowMs()))).slice(0, untConfig.questionCount);
-  simulateAttempt({ userId, testId: 'unt', kind: 'unt', title: 'ҰБТ сынақ тесті (демо)', questions: pool, targetPercent: 85, passingScore: untConfig.passingScore });
+  const pool = shuffle(practicePool(questions, lessons, modules), createRng(hashString('demo-unt' + nowMs()))).slice(0, untConfig.questionCount);
+  if (pool.length) simulateAttempt({ userId, testId: 'unt', kind: 'unt', title: 'ҰБТ сынақ тесті (демо)', questions: pool, targetPercent: 85, passingScore: untConfig.passingScore });
   useCommunity.getState().notify({ userId, type: 'result', title: 'Курс аяқталды (демо)', body: 'Сертификат алуға болады.', route: '/certificate' });
   return n;
 }

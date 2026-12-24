@@ -14,7 +14,9 @@ import type {
   StudentStats,
 } from '@/types/models';
 import { DEFAULT_CERT_RULES } from '@/domain/certificate';
+import { DEFAULT_STUDY_HOUR } from '@/domain/reminders';
 import { DEFAULT_WEIGHTS } from '@/domain/ranking';
+import { syncGroupChats } from '@/domain/groupChats';
 import { createRng, hashString } from '@/domain/random';
 import { addDays, dayKey, dayKeyToDate, fromAlmaty, toAlmaty } from '@/domain/time';
 import { DEFAULT_UNLOCK_RULES } from '@/domain/unlocking';
@@ -162,6 +164,12 @@ function buildCommunity(now: number): CommunityData {
     const d = toAlmaty(dayKeyToDate(addDays(today, offset)));
     return fromAlmaty(d.year, d.month, d.day, hour, minute).toISOString();
   };
+  /** For things that have already happened: early in the day today's hours are still ahead. */
+  const doneAt = (offset: number, hour: number, minute = 0) => {
+    const latest = new Date(now - 5 * 60_000).toISOString();
+    const at = atDay(offset, hour, minute);
+    return at < latest ? at : latest;
+  };
   const soon = new Date(Math.ceil((now + 90 * 60_000) / (15 * 60_000)) * 15 * 60_000).toISOString();
 
   const liveLessons: LiveLesson[] = [
@@ -173,22 +181,22 @@ function buildCommunity(now: number): CommunityData {
   ];
 
   const homework: Homework[] = [
-    { id: 'hw-1', title: 'Демо тапсырма 1', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(-14, 10), dueAt: atDay(-10, 23, 59), maxGrade: 10 },
-    { id: 'hw-2', title: 'Демо тапсырма 2', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(-5, 10), dueAt: atDay(-1, 23, 59), maxGrade: 10 },
-    { id: 'hw-3', title: 'Демо тапсырма 3', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(-9, 10), dueAt: atDay(-3, 23, 59), maxGrade: 10 },
-    { id: 'hw-4', title: 'Демо тапсырма 4', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(-1, 10), dueAt: atDay(2, 23, 59), maxGrade: 10 },
-    { id: 'hw-5', title: 'Демо тапсырма 5', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(0, 9), dueAt: atDay(5, 23, 59), maxGrade: 10 },
-    { id: 'hw-6', title: 'Демо тапсырма 6', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: atDay(0, 9), dueAt: atDay(9, 23, 59), maxGrade: 10 },
-    { id: 'hw-7', title: 'Демо тапсырма 7', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-2', teacherId: 'u-teacher2', assignedAt: atDay(-3, 10), dueAt: atDay(3, 23, 59), maxGrade: 10 },
-    { id: 'hw-8', title: 'Демо тапсырма 8', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-2', teacherId: 'u-teacher2', assignedAt: atDay(-2, 10), dueAt: atDay(6, 23, 59), maxGrade: 10 },
-    { id: 'hw-9', title: 'Демо тапсырма 9', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-3', teacherId: 'u-teacher3', assignedAt: atDay(-4, 10), dueAt: atDay(1, 23, 59), maxGrade: 10 },
-    { id: 'hw-10', title: 'Демо тапсырма 10', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-3', teacherId: 'u-teacher3', assignedAt: atDay(-1, 10), dueAt: atDay(7, 23, 59), maxGrade: 10 },
+    { id: 'hw-1', title: 'Демо тапсырма 1', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: doneAt(-14, 10), dueAt: atDay(-10, 23, 59), maxGrade: 10 },
+    { id: 'hw-2', title: 'Демо тапсырма 2', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: doneAt(-5, 10), dueAt: atDay(-1, 23, 59), maxGrade: 10 },
+    { id: 'hw-3', title: 'Демо тапсырма 3', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: doneAt(-9, 10), dueAt: atDay(-3, 23, 59), maxGrade: 10 },
+    { id: 'hw-4', title: 'Демо тапсырма 4', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: doneAt(-1, 10), dueAt: atDay(2, 23, 59), maxGrade: 10 },
+    { id: 'hw-5', title: 'Демо тапсырма 5', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: doneAt(0, 9), dueAt: atDay(5, 23, 59), maxGrade: 10 },
+    { id: 'hw-6', title: 'Демо тапсырма 6', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-1', teacherId: DEMO_TEACHER_ID, assignedAt: doneAt(0, 9), dueAt: atDay(9, 23, 59), maxGrade: 10 },
+    { id: 'hw-7', title: 'Демо тапсырма 7', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-2', teacherId: 'u-teacher2', assignedAt: doneAt(-3, 10), dueAt: atDay(3, 23, 59), maxGrade: 10 },
+    { id: 'hw-8', title: 'Демо тапсырма 8', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-2', teacherId: 'u-teacher2', assignedAt: doneAt(-2, 10), dueAt: atDay(6, 23, 59), maxGrade: 10 },
+    { id: 'hw-9', title: 'Демо тапсырма 9', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-3', teacherId: 'u-teacher3', assignedAt: doneAt(-4, 10), dueAt: atDay(1, 23, 59), maxGrade: 10 },
+    { id: 'hw-10', title: 'Демо тапсырма 10', description: 'Тапсырма мәтіні мұғалімнің материалынан қосылады.', lessonId: null, groupId: 'g-3', teacherId: 'u-teacher3', assignedAt: doneAt(-1, 10), dueAt: atDay(7, 23, 59), maxGrade: 10 },
   ];
 
   const g1 = people.groups[0].studentIds;
   const submissions: HomeworkSubmission[] = [
-    { id: 'sub-1', homeworkId: 'hw-1', studentId: DEMO_STUDENT_ID, text: 'Демо жауап мәтіні.', attachmentName: 'demo.pdf', submittedAt: atDay(-11, 20), late: false, grade: 9, feedback: 'Жақсы жұмыс.', gradedAt: atDay(-9, 15) },
-    { id: 'sub-2', homeworkId: 'hw-2', studentId: DEMO_STUDENT_ID, text: 'Демо жауап мәтіні.', attachmentName: null, submittedAt: atDay(-1, 21, 30), late: false, grade: null, feedback: null, gradedAt: null },
+    { id: 'sub-1', homeworkId: 'hw-1', studentId: DEMO_STUDENT_ID, text: 'Демо жауап мәтіні.', attachmentName: 'demo.pdf', submittedAt: doneAt(-11, 20), late: false, grade: 9, feedback: 'Жақсы жұмыс.', gradedAt: doneAt(-9, 15) },
+    { id: 'sub-2', homeworkId: 'hw-2', studentId: DEMO_STUDENT_ID, text: 'Демо жауап мәтіні.', attachmentName: null, submittedAt: doneAt(-1, 21, 30), late: false, grade: null, feedback: null, gradedAt: null },
     ...g1
       .filter((id) => id !== DEMO_STUDENT_ID)
       .slice(0, 6)
@@ -198,16 +206,16 @@ function buildCommunity(now: number): CommunityData {
         studentId: sid,
         text: 'Демо жауап мәтіні.',
         attachmentName: i % 2 ? 'demo.docx' : null,
-        submittedAt: atDay(i < 4 ? -1 : 0, 19 + (i % 4), 10),
+        submittedAt: doneAt(i < 4 ? -1 : 0, 19 + (i % 4), 10),
         late: i >= 4,
         grade: i < 2 ? 8 + i : null,
         feedback: i < 2 ? 'Мазмұны дұрыс, дереккөздерге сілтеме қосыңыз.' : null,
-        gradedAt: i < 2 ? atDay(0, 10) : null,
+        gradedAt: i < 2 ? doneAt(0, 10) : null,
       })),
     ...g1
       .filter((id) => id !== DEMO_STUDENT_ID)
       .slice(0, 3)
-      .map((sid, i) => ({ id: `sub-g1-hw4-${i}`, homeworkId: 'hw-4', studentId: sid, text: 'Демо жауап мәтіні.', attachmentName: null, submittedAt: atDay(0, 8 + i), late: false, grade: null, feedback: null, gradedAt: null })),
+      .map((sid, i) => ({ id: `sub-g1-hw4-${i}`, homeworkId: 'hw-4', studentId: sid, text: 'Демо жауап мәтіні.', attachmentName: null, submittedAt: doneAt(0, 8 + i), late: false, grade: null, feedback: null, gradedAt: null })),
   ];
 
   const conversations: Conversation[] = [
@@ -244,7 +252,7 @@ function buildCommunity(now: number): CommunityData {
     n('n-1', DEMO_STUDENT_ID, 'live', 'Тікелей сабақ жақында басталады', '«Тікелей сабақ (демо) 1» — бүгін.', 30, false, '/schedule'),
     n('n-2', DEMO_STUDENT_ID, 'message', 'Жаңа хабарлама', 'Ғалия Нұрланқызы: Бүгінгі тікелей эфирге қосылуды ұмытпа', 40, false, '/messages/c-1'),
     n('n-3', DEMO_STUDENT_ID, 'homework', 'Үй жұмысының мерзімі жақындады', '«Демо тапсырма 4» — 2 күн қалды.', 60 * 4, false, '/homework/hw-4'),
-    n('n-6', DEMO_STUDENT_ID, 'streak', 'Сериясыңызды үзбеңіз!', 'Бүгін бір сабақ немесе тест тапсырып, оқу сериясын жалғастырыңыз.', 60 * 2, false, '/streak'),
+    n('n-6', DEMO_STUDENT_ID, 'streak', 'Серияңызды үзбеңіз!', 'Бүгін бір сабақ немесе тест тапсырып, оқу сериясын жалғастырыңыз.', 60 * 2, false, '/streak'),
     n('n-7', DEMO_STUDENT_ID, 'announcement', 'Топ хабарландыруы', 'Сынақ тест тапсырмаған оқушылар жексенбіге дейін тапсырсын.', 60 * 5, true, '/messages/c-2'),
     n('n-8', DEMO_TEACHER_ID, 'homework', 'Жаңа жұмыс тапсырылды', 'Аружан Серікова «Демо тапсырма 2» жұмысын жіберді.', 60 * 3, false, '/teacher/homework/hw-2'),
     n('n-9', DEMO_TEACHER_ID, 'message', 'Жаңа хабарлама', 'Айбек Омаров: үй жұмысының мерзімі туралы сұрақ.', 90, false, '/messages/c-3'),
@@ -258,7 +266,7 @@ function buildCommunity(now: number): CommunityData {
     liveLessons,
     homework,
     submissions,
-    conversations,
+    conversations: syncGroupChats(people.groups, conversations),
     messages,
     notifications,
   };
@@ -276,6 +284,8 @@ export function buildSettings(now: number): SettingsData {
     reduceMotion: 'system',
     reduceTransparency: 'system',
     dailyGoalMin: 30,
+    studyHour: DEFAULT_STUDY_HOUR,
+    dailyReminderShownOn: null,
     scheduledReminderIds: {},
   };
 }

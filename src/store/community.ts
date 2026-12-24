@@ -5,6 +5,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { buildSeed, KEEP_FROM_VERSION, recolorAvatars, SEED_VERSION } from '@/data/seed';
+import { syncGroupChats } from '@/domain/groupChats';
 import { uid } from '@/domain/random';
 import type {
   AppNotification,
@@ -51,6 +52,9 @@ interface CommunityActions {
 const upsertIn = <T extends { id: ID }>(list: T[], item: T) =>
   list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item];
 
+/** Any change of groups keeps the group chats in step. */
+const withChats = (s: CommunityData, groups: Group[]) => ({ groups, conversations: syncGroupChats(groups, s.conversations) });
+
 const iso = () => new Date(nowMs()).toISOString();
 
 export const useCommunity = create<CommunityData & CommunityActions>()(
@@ -63,7 +67,10 @@ export const useCommunity = create<CommunityData & CommunityActions>()(
           users: s.users.filter((u) => u.id !== id),
           students: s.students.filter((p) => p.userId !== id),
           teachers: s.teachers.filter((p) => p.userId !== id),
-          groups: s.groups.map((g) => ({ ...g, studentIds: g.studentIds.filter((x) => x !== id) })),
+          ...withChats(
+            s,
+            s.groups.map((g) => ({ ...g, studentIds: g.studentIds.filter((x) => x !== id) })),
+          ),
         })),
       upsertStudentProfile: (p) =>
         set((s) => ({
@@ -73,18 +80,26 @@ export const useCommunity = create<CommunityData & CommunityActions>()(
         set((s) => ({
           teachers: s.teachers.some((x) => x.userId === p.userId) ? s.teachers.map((x) => (x.userId === p.userId ? p : x)) : [...s.teachers, p],
         })),
-      upsertGroup: (g) => set((s) => ({ groups: upsertIn(s.groups, g) })),
+      upsertGroup: (g) => set((s) => withChats(s, upsertIn(s.groups, g))),
       deleteGroup: (id) =>
         set((s) => ({
-          groups: s.groups.filter((g) => g.id !== id),
+          ...withChats(
+            s,
+            s.groups.filter((g) => g.id !== id),
+          ),
           students: s.students.map((p) => (p.groupId === id ? { ...p, groupId: null } : p)),
+          // Nobody is left to attend; past lessons stay in the history.
+          liveLessons: s.liveLessons.map((l) => (l.groupId === id && l.status === 'scheduled' && new Date(l.startsAt).getTime() > nowMs() ? { ...l, status: 'cancelled' as const } : l)),
         })),
       moveStudent: (studentId, groupId) =>
         set((s) => ({
-          groups: s.groups.map((g) => ({
-            ...g,
-            studentIds: g.id === groupId ? [...new Set([...g.studentIds, studentId])] : g.studentIds.filter((x) => x !== studentId),
-          })),
+          ...withChats(
+            s,
+            s.groups.map((g) => ({
+              ...g,
+              studentIds: g.id === groupId ? [...new Set([...g.studentIds, studentId])] : g.studentIds.filter((x) => x !== studentId),
+            })),
+          ),
           students: s.students.map((p) => (p.userId === studentId ? { ...p, groupId } : p)),
         })),
       upsertLive: (l) => set((s) => ({ liveLessons: upsertIn(s.liveLessons, l).sort((a, b) => a.startsAt.localeCompare(b.startsAt)) })),
@@ -132,10 +147,20 @@ export const useCommunity = create<CommunityData & CommunityActions>()(
       deleteNotification: (id) => set((s) => ({ notifications: s.notifications.filter((n) => n.id !== id) })),
       reset: (data) => set(data),
     }),
-    { name: STORE_KEYS.community, storage, version: SEED_VERSION, migrate: (saved, version) => {
+    {
+      name: STORE_KEYS.community,
+      storage,
+      version: SEED_VERSION,
+      // Data saved before the chats followed their groups is brought in step on load.
+      merge: (saved, current) => {
+        const s = { ...current, ...(saved as Partial<CommunityData> | undefined) };
+        return { ...s, ...withChats(s, s.groups) };
+      },
+      migrate: (saved, version) => {
         if (version !== KEEP_FROM_VERSION) return buildSeed(Date.now()).community as never;
         const data = saved as CommunityData;
         return { ...data, users: recolorAvatars(data.users) } as never;
-      } },
+      },
+    },
   ),
 );

@@ -44,7 +44,7 @@ export function useStudentSummary(userId: ID, now: number): StudentSummary {
 
   return useMemo(() => {
     const ordered = orderedLessons(modules, lessons);
-    const completed = completedLessonCount(progress);
+    const completed = completedLessonCount(progress, ordered);
     const activeDays = activeDaysFrom(log);
     const next =
       ordered.find((l) => access[l.id]?.status === 'in_progress') ?? ordered.find((l) => access[l.id]?.status === 'available') ?? null;
@@ -73,11 +73,13 @@ export function useLeaderboard(period: RankingPeriod, now: number): LeaderboardE
   const attempts = useLearning((s) => s.attempts);
   const activity = useLearning((s) => s.activity);
   const weights = useSettings((s) => s.ratingWeights);
+  const modules = useContent((s) => s.modules);
   const lessons = useContent((s) => s.lessons);
   const seededAt = useSettings((s) => s.seededAt);
   const today = dayKey(now);
 
   return useMemo(() => {
+    const ordered = orderedLessons(modules, lessons);
     const statsBy = new Map(stats.map((s) => [s.userId, s]));
     const inputs: RatingInput[] = users
       .filter((u) => u.role === 'student')
@@ -93,7 +95,7 @@ export function useLeaderboard(period: RankingPeriod, now: number): LeaderboardE
             avatarColor: u.avatarColor,
             groupId: profile?.groupId ?? null,
             attempts: local.map((a) => ({ date: dayKey(a.finishedAt), percent: a.percent })),
-            completedLessons: completedLessonCount(progress[u.id] ?? {}),
+            completedLessons: completedLessonCount(progress[u.id] ?? {}, ordered),
             activeDays: activeDaysFrom(activity[u.id] ?? []),
           };
         }
@@ -108,6 +110,6 @@ export function useLeaderboard(period: RankingPeriod, now: number): LeaderboardE
         };
       });
     const firstDay = addDays(dayKey(seededAt), -45);
-    return computeLeaderboard(inputs, { period, today, totalLessons: Object.keys(lessons).length, weights, firstDay });
-  }, [users, students, stats, progress, attempts, activity, weights, lessons, seededAt, period, today]);
+    return computeLeaderboard(inputs, { period, today, totalLessons: ordered.length, weights, firstDay });
+  }, [users, students, stats, progress, attempts, activity, weights, modules, lessons, seededAt, period, today]);
 }

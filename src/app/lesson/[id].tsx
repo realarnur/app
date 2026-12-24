@@ -1,7 +1,7 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Download, FileText, Lock } from 'lucide-react-native';
-import React, { startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { startTransition, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { AppState, StyleSheet, View } from 'react-native';
 import { openLesson } from '@/components/course/CourseBits';
 import { GlassButton, GlassIconButton, GlassSegmentedControl } from '@/components/glass';
 import { LessonTestPanel, SlidesView, SummaryView, TheoryView } from '@/components/lesson/LessonSections';
@@ -44,7 +44,7 @@ export default function LessonScreen() {
   const { ensureProgress, setVideoPosition, addStudyTime, toggleBookmark } = useLearning.getState();
   const attempts = useUserAttempts(userId).filter((a) => a.testId === lesson?.testId);
   const summary = useStudentSummary(userId, now);
-  const [tab, setTab] = useState<Section>(section ?? 'video');
+  const [tab, setTab] = useState<Section>(section && section in TONES ? section : 'video');
   // The capsule moves at once; the section's content follows as soon as it is ready. On opening, the
   // page slides in first (null) and its content is built right after, so the slide does not wait.
   const shown = useDeferredValue<Section | null>(tab, null);
@@ -54,19 +54,32 @@ export default function LessonScreen() {
     const t = setTimeout(() => startTransition(() => setPrepared(true)), PREPARE_MS);
     return () => clearTimeout(t);
   }, []);
-  const opened = useRef(0);
 
   const access = summary.access[id];
   const isStudent = role === 'student';
   const blocked = isStudent && (!access || access.status === 'locked' || access.status === 'scheduled');
 
-  useEffect(() => {
-    if (!lesson || blocked || !isStudent) return;
-    ensureProgress(userId, lesson.id);
-    opened.current = Date.now();
-    return () => addStudyTime(userId, lesson.id, Math.round((Date.now() - opened.current) / 1000));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lesson?.id, blocked]);
+  const lessonId = lesson?.id;
+  // Study time runs only while this page is on top and the app is open: a test counts its own time.
+  useFocusEffect(
+    useCallback(() => {
+      if (!lessonId || blocked || !isStudent) return;
+      ensureProgress(userId, lessonId);
+      let since: number | null = Date.now();
+      const stop = () => {
+        if (since !== null) addStudyTime(userId, lessonId, Math.round((Date.now() - since) / 1000));
+        since = null;
+      };
+      const sub = AppState.addEventListener('change', (state) => {
+        if (state !== 'active') stop();
+        else since ??= Date.now();
+      });
+      return () => {
+        sub.remove();
+        stop();
+      };
+    }, [lessonId, blocked, isStudent, userId, ensureProgress, addStudyTime]),
+  );
 
   const idx = summary.ordered.findIndex((l) => l.id === id);
   const prev = idx > 0 ? summary.ordered[idx - 1] : undefined;
@@ -129,12 +142,20 @@ export default function LessonScreen() {
   }
 
   const download = async () => {
-    await saveOffline({ userId, kind: 'lesson', refId: lesson.id, title: lesson.title, payload: { lesson, module } });
-    toast('Сабақ офлайн режимге сақталды', 'success');
+    try {
+      await saveOffline({ userId, kind: 'lesson', refId: lesson.id, title: lesson.title, payload: { lesson, module } });
+      toast('Сабақ офлайн режимге сақталды', 'success');
+    } catch {
+      toast('Сақталмады: құрылғыда орын жеткіліксіз болуы мүмкін', 'error');
+    }
   };
   const pdf = async () => {
-    const r = await exportPdf(lessonHtml(lesson, module, tab === 'summary' ? 'summary' : 'full'), lesson.title);
-    if (r === 'printed') toast('Басып шығару терезесі ашылды — «PDF ретінде сақтау» таңдаңыз');
+    try {
+      const r = await exportPdf(lessonHtml(lesson, module, tab === 'summary' ? 'summary' : 'full'), lesson.title);
+      if (r === 'printed') toast('Басып шығару терезесі ашылды — «PDF ретінде сақтау» таңдаңыз');
+    } catch {
+      toast('PDF жасау мүмкін болмады', 'error');
+    }
   };
 
   return (
@@ -168,7 +189,7 @@ export default function LessonScreen() {
       {shown === 'video' ? (
         <LessonVideo
           startAt={progress?.videoPositionSec ?? 0}
-          durationLabel={lesson.video.durationLabel}
+          durationLabel={`${lesson.durationMin} мин`}
           watched={!!progress?.videoWatched}
           onProgress={(sec) => isStudent && setVideoPosition(userId, lesson.id, sec)}
           onWatched={() => mark('videoWatched')}
@@ -189,7 +210,7 @@ export default function LessonScreen() {
           {lesson.slideFile ? (
             <SlideFileView key={lesson.slideFile.id} file={lesson.slideFile} visible={shown === 'slides'} onFinished={onSlidesViewed} />
           ) : (
-            <SlidesView lesson={lesson} onFinished={onSlidesViewed} />
+            <SlidesView lesson={lesson} visible={shown === 'slides'} onFinished={onSlidesViewed} />
           )}
         </View>
       ) : null}
@@ -200,7 +221,15 @@ export default function LessonScreen() {
           attempts={attempts}
           passing={passingScoreFor(lesson, rules)}
           onStart={() => startTest(lesson.testId)}
-          nextLessonId={next && summary.access[next.id]?.status !== 'locked' ? next.id : undefined}
+          onComplete={
+            isStudent
+              ? () => {
+                  useLearning.getState().completeWithoutTest(userId, lesson.id);
+                  haptic.success();
+                }
+              : undefined
+          }
+          next={next ? { id: next.id, status: summary.access[next.id]?.status ?? 'locked' } : undefined}
           now={now}
         />
       ) : null}

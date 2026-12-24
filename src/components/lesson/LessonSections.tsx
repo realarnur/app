@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
 import { ArrowRight, BookOpenCheck, CheckCircle2, ChevronLeft, ChevronRight, Lightbulb, ListChecks, Minus, Plus, Star, Trophy } from 'lucide-react-native';
-import React, { memo, useState } from 'react';
+import React, { memo, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { relativeTime } from '@/domain/time';
+import { formatTimeLimit, relativeTime } from '@/domain/time';
 import { useContent } from '@/store';
 import { colors, ink, radius, sectionTones, soft, spacing } from '@/theme/tokens';
-import type { HistoricalPerson, KeyDate, Lesson, LessonProgress, TestAttempt } from '@/types/models';
+import type { HistoricalPerson, KeyDate, Lesson, LessonProgress, LessonStatus, TestAttempt } from '@/types/models';
 import { GlassButton } from '../glass/GlassButton';
 import { GlassCard } from '../glass/GlassCard';
 import { GlassIconButton } from '../glass/GlassIconButton';
@@ -242,9 +242,16 @@ export const SummaryView = memo(function SummaryView({ lesson, read, onRead }: {
 
 // ───────────────────────────── Slides ─────────────────────────────
 
-export const SlidesView = memo(function SlidesView({ lesson, onFinished }: { lesson: Lesson; onFinished: () => void }) {
-  const [i, setI] = useState(0);
+export const SlidesView = memo(function SlidesView({ lesson, visible, onFinished }: { lesson: Lesson; visible: boolean; onFinished: () => void }) {
+  const [at, setI] = useState(0);
+  // A teacher may shorten the presentation while it is open.
+  const i = Math.max(0, Math.min(at, lesson.slides.length - 1));
   const slide = lesson.slides[i];
+  // With one slide (or none) there is no «next» to press, so opening the section is enough.
+  const short = lesson.slides.length <= 1;
+  useEffect(() => {
+    if (visible && short) onFinished();
+  }, [visible, short, onFinished]);
   if (!slide) return <Notice text="Бұл сабақта презентация жоқ." />;
   const go = (n: number) => {
     const next = Math.max(0, Math.min(lesson.slides.length - 1, n));
@@ -303,7 +310,8 @@ export function LessonTestPanel({
   attempts,
   passing,
   onStart,
-  nextLessonId,
+  onComplete,
+  next,
   now,
 }: {
   lesson: Lesson;
@@ -311,11 +319,17 @@ export function LessonTestPanel({
   attempts: TestAttempt[];
   passing: number;
   onStart: () => void;
-  nextLessonId?: string;
+  /** Finishes a lesson that has no test questions; missing in the teacher's preview. */
+  onComplete?: () => void;
+  /** The lesson after this one, or nothing for the last lesson of the course. */
+  next?: { id: string; status: LessonStatus };
   now: number;
 }) {
   const test = useContent((s) => s.tests[lesson.testId]);
   const passed = !!progress?.testPassed;
+  const count = test?.questionIds.length ?? 0;
+  const nextOpen = !!next && next.status !== 'locked' && next.status !== 'scheduled';
+  const again = count ? ' Нәтижені жақсарту үшін тестті қайта тапсыруға болады.' : '';
   return (
     <SectionBody tone="tests">
       <GlassCard variant={passed ? 'glass' : 'accent'} padding={spacing.xl}>
@@ -324,18 +338,21 @@ export function LessonTestPanel({
           <View style={{ flex: 1 }}>
             <Text variant="h3">Міндетті тест</Text>
             <Text variant="caption" tone="secondary" style={{ marginTop: 4 }}>
-              {test?.questionIds.length ?? 0} сұрақ · {Math.round((test?.timeLimitSec ?? 0) / 60)} мин · өту шегі {passing}%
+              {count ? `${count} сұрақ · ${formatTimeLimit(test?.timeLimitSec ?? 0)} · өту шегі ${passing}%` : 'Сұрақтар әлі қосылмаған'}
             </Text>
-            {passed ? <Chip label="Тест тапсырылды · сабақ аяқталды" tone="success" icon={Trophy} size="sm" style={{ marginTop: spacing.sm }} /> : null}
+            {passed ? <Chip label={progress?.bestScore != null ? 'Тест тапсырылды · сабақ аяқталды' : 'Сабақ аяқталды'} tone="success" icon={Trophy} size="sm" style={{ marginTop: spacing.sm }} /> : null}
           </View>
         </View>
         <Text variant="callout" style={{ marginTop: spacing.lg }}>
           {passed
-            ? 'Келесі сабақ ашылды. Нәтижені жақсарту үшін тестті қайта тапсыруға болады.'
-            : `Келесі сабақтың ашылуы үшін алдыңғы сабақты аяқтап, тесттен кемінде ${passing}% жинаңыз.`}
+            ? (nextOpen ? 'Келесі сабақ ашылды.' : next ? 'Келесі сабақ белгіленген уақытта ашылады.' : 'Бұл — курстың соңғы сабағы.') + again
+            : !count
+              ? 'Мұғалім бұл сабаққа тест сұрақтарын әлі қоспаған. Материалмен танысқан соң сабақты аяқтай аласыз.'
+              : `Келесі сабақтың ашылуы үшін алдыңғы сабақты аяқтап, тесттен кемінде ${passing}% жинаңыз.`}
         </Text>
-        <GlassButton title={attempts.length ? 'Тестті қайта тапсыру' : 'Тестті бастау'} full size="lg" style={{ marginTop: spacing.lg }} icon={ListChecks} onPress={onStart} variant={passed ? 'secondary' : 'exam'} testID="lesson-test-start" />
-        {passed && nextLessonId ? <GlassButton title="Келесі сабаққа өту" iconRight={ChevronRight} variant="ghost" style={{ alignSelf: 'center', marginTop: spacing.sm }} onPress={() => router.replace(`/lesson/${nextLessonId}`)} /> : null}
+        {!count && !passed && onComplete ? <GlassButton title="Сабақты аяқтау" full size="lg" style={{ marginTop: spacing.lg }} icon={CheckCircle2} onPress={onComplete} testID="lesson-complete" /> : null}
+        {count ? <GlassButton title={attempts.length ? 'Тестті қайта тапсыру' : 'Тестті бастау'} full size="lg" style={{ marginTop: spacing.lg }} icon={ListChecks} onPress={onStart} variant={passed ? 'secondary' : 'exam'} testID="lesson-test-start" /> : null}
+        {passed && nextOpen ? <GlassButton title="Келесі сабаққа өту" iconRight={ChevronRight} variant="ghost" style={{ alignSelf: 'center', marginTop: spacing.sm }} onPress={() => router.replace(`/lesson/${next.id}`)} /> : null}
       </GlassCard>
       {attempts.length ? (
         <>

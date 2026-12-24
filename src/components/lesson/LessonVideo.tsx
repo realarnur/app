@@ -7,6 +7,7 @@ import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
 import { Expand, Minimize2, Pause, Play, RotateCcw, RotateCw } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { formatClock } from '@/domain/time';
 import { toast } from '@/store/ui';
 import { colors, radius, spacing } from '@/theme/tokens';
@@ -57,7 +58,21 @@ export function LessonVideo({ startAt, durationLabel, watched, onProgress, onWat
     setFull(on);
     setControls(true);
   }, []);
+  // The clip must not keep talking under a page that covers this one.
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        try {
+          player.pause();
+        } catch {
+          // Leaving the lesson for good has already released the player.
+        }
+      },
+      [player],
+    ),
+  );
   const lastSaved = useRef(startAt);
+  const latest = useRef(0);
   const restored = useRef(false);
 
   const current = time?.currentTime ?? 0;
@@ -72,6 +87,7 @@ export function LessonVideo({ startAt, durationLabel, watched, onProgress, onWat
   }, [player, startAt, time]);
 
   useEffect(() => {
+    latest.current = current;
     if (Math.abs(current - lastSaved.current) >= 5) {
       lastSaved.current = current;
       onProgress(current);
@@ -87,10 +103,11 @@ export function LessonVideo({ startAt, durationLabel, watched, onProgress, onWat
   });
 
   // Leaving the section saves the position, but only if it moved: saving updates every open page,
-  // and a clip that has not loaded yet reports 0, which would erase the saved position.
+  // and a clip that has not loaded yet reports 0, which would erase the saved position. The player
+  // itself may be released by now, so the last reported time is used.
   useEffect(
     () => () => {
-      const at = player.currentTime ?? 0;
+      const at = latest.current;
       if (at > 0 && Math.abs(at - lastSaved.current) >= 1) onProgress(at);
     },
     [], // eslint-disable-line react-hooks/exhaustive-deps

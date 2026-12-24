@@ -1,18 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalSearchParams } from 'expo-router';
-import { Save, Trash2 } from 'lucide-react-native';
+import { Save, Trash2, UserX } from 'lucide-react-native';
 import React from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 import { z } from 'zod';
 import { GlassButton, GlassIconButton } from '@/components/glass';
 import { PressableScale } from '@/components/ui/PressableScale';
-import { Avatar, Chip, Notice, Row } from '@/components/ui/primitives';
+import { Avatar, Chip, EmptyState, Notice, Row } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { formatKzPhone, isValidKzMobile, toE164 } from '@/domain/phone';
 import { uid } from '@/domain/random';
+import { displayNameFor } from '@/services/accounts';
 import { roleLabel } from '@/services/auth';
 import { goBackOr } from '@/services/session';
 import { nowMs, useCommunity, useCurrentUserId } from '@/store';
@@ -51,7 +52,19 @@ export default function AdminUserEdit() {
   const groupId = useWatch({ control, name: 'groupId' });
   const color = useWatch({ control, name: 'avatarColor' });
   const name = useWatch({ control, name: 'fullName' });
-  if (!isNew && !user) return <Screen title="Пайдаланушы" />;
+  if (!isNew && !user) 
+    return (
+      <Screen title="Пайдаланушы">
+        <EmptyState icon={UserX} title="Пайдаланушы табылмады" message="Ол жойылған болуы мүмкін." />
+      </Screen>
+    );
+
+  /** A group must not be left with a teacher who no longer exists. */
+  const leadsGroups = (userId: string) => {
+    const led = groups.filter((g) => g.teacherId === userId);
+    if (led.length) toast(`Алдымен «${led[0].name}» тобын басқа мұғалімге беріңіз`, 'error');
+    return led.length > 0;
+  };
 
   const save = handleSubmit((v) => {
     const c = useCommunity.getState();
@@ -61,11 +74,12 @@ export default function AdminUserEdit() {
       toast('Бұл нөмір басқа пайдаланушыда тіркелген', 'error');
       return;
     }
+    if (user && user.role === 'teacher' && v.role !== 'teacher' && leadsGroups(user.id)) return;
     const next: User = {
       id: user?.id ?? uid('u'),
       role: v.role as Role,
       fullName: v.fullName.trim(),
-      displayName: v.fullName.trim().split(' ')[0],
+      displayName: user ? displayNameFor(user, v.fullName) : v.fullName.trim().split(' ')[0],
       phone,
       avatarColor: v.avatarColor,
       createdAt: user?.createdAt ?? new Date(nowMs()).toISOString(),
@@ -75,7 +89,8 @@ export default function AdminUserEdit() {
     if (next.role === 'student') {
       if (!c.students.some((p) => p.userId === next.id)) c.upsertStudentProfile({ userId: next.id, groupId: null, city: '', school: '' });
       c.moveStudent(next.id, v.groupId);
-    } else if (next.role === 'teacher' && !c.teachers.some((t) => t.userId === next.id)) {
+    } else if (user?.role === 'student') c.moveStudent(next.id, null);
+    if (next.role === 'teacher' && !c.teachers.some((t) => t.userId === next.id)) {
       c.upsertTeacherProfile({ userId: next.id, subject: 'Қазақстан тарихы', bio: '', experienceYears: 1 });
     }
     toast(isNew ? 'Пайдаланушы құрылды' : 'Сақталды', 'success');
@@ -84,6 +99,7 @@ export default function AdminUserEdit() {
   const remove = async () => {
     if (!user) return;
     if (user.id === me) return toast('Өз аккаунтыңызды жоя алмайсыз', 'error');
+    if (leadsGroups(user.id)) return;
     if (!(await confirm({ title: 'Пайдаланушыны жою', message: `${user.fullName} жойылады. Бұл әрекетті қайтару мүмкін емес (демо деректерін қалпына келтіруден басқа).`, confirmLabel: 'Жою', destructive: true }))) return;
     useCommunity.getState().deleteUser(user.id);
     toast('Пайдаланушы жойылды', 'info');
@@ -111,7 +127,7 @@ export default function AdminUserEdit() {
           </Text>
           <Row wrap>
             {(['student', 'teacher', 'admin'] as const).map((r) => (
-              <Chip key={r} label={roleLabel[r]} selected={role === r} tone={role === r ? 'accent' : 'neutral'} onPress={() => setValue('role', r)} />
+              <Chip key={r} label={roleLabel[r]} selected={role === r} tone={role === r ? 'accent' : 'neutral'} onPress={() => (user?.id === me && r !== user.role ? toast('Өз рөліңізді өзгерте алмайсыз', 'error') : setValue('role', r))} />
             ))}
           </Row>
         </View>

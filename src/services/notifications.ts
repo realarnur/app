@@ -56,6 +56,20 @@ export async function scheduleReminder(opts: { title: string; body: string; at: 
   }
 }
 
+/** Repeats every day at the given moment's time of day; returns its identifier or null when not possible. */
+export async function scheduleDailyReminder(opts: { title: string; body: string; at: Date; route?: string }): Promise<string | null> {
+  if (!localNotificationsSupported || !(await ensureNotificationPermission())) return null;
+  try {
+    return await Notifications.scheduleNotificationAsync({
+      content: { title: opts.title, body: opts.body, data: { route: opts.route ?? '/notifications' } },
+      // The system repeats in the phone's own time zone, hence local hours here.
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: opts.at.getHours(), minute: opts.at.getMinutes(), channelId: 'reminders' },
+    });
+  } catch {
+    return null;
+  }
+}
+
 export async function cancelReminder(id: string | null | undefined): Promise<void> {
   if (!id || !localNotificationsSupported) return;
   await Notifications.cancelScheduledNotificationAsync(id).catch(() => undefined);

@@ -18,6 +18,8 @@ interface SettingsActions {
   setReduceMotion: (v: A11yOverride) => void;
   setReduceTransparency: (v: A11yOverride) => void;
   setDailyGoal: (min: number) => void;
+  setStudyHour: (hour: number) => void;
+  setDailyReminderShownOn: (day: string | null) => void;
   setReminderId: (key: string, id: string | null) => void;
   reset: (now: number) => void;
 }
@@ -36,6 +38,8 @@ export const useSettings = create<SettingsData & SettingsActions>()(
       setReduceMotion: (v) => set({ reduceMotion: v }),
       setReduceTransparency: (v) => set({ reduceTransparency: v }),
       setDailyGoal: (min) => set({ dailyGoalMin: min }),
+      setStudyHour: (hour) => set({ studyHour: hour }),
+      setDailyReminderShownOn: (day) => set({ dailyReminderShownOn: day }),
       setReminderId: (key, id) =>
         set((s) => {
           const next = { ...s.scheduledReminderIds };

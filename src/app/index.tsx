@@ -1,6 +1,6 @@
 /** Animated launch screen, then routes the user by onboarding / auth state and role. */
-import { router } from 'expo-router';
-import React, { useEffect } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import React, { useCallback, useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 import { LogoMark, Wordmark } from '@/components/illustrations/Logo';
@@ -19,10 +19,16 @@ export default function Splash() {
       spin.value = withRepeat(withTiming(360, { duration: 2400, easing: Easing.linear }), -1);
       scale.value = withDelay(80, withTiming(1, { duration: 700, easing: Easing.out(Easing.back(1.6)) }));
     }
-    const t = setTimeout(() => router.replace(nextRouteForSession() as never), reduceMotion ? 350 : 1500);
-    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Only while this screen is on top: a tapped notification may have opened its page over it.
+  useFocusEffect(
+    useCallback(() => {
+      const t = setTimeout(() => router.replace(nextRouteForSession() as never), reduceMotion ? 350 : 1500);
+      return () => clearTimeout(t);
+    }, [reduceMotion]),
+  );
 
   const ring = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }, { scale: scale.value }] }));
 

@@ -2,6 +2,7 @@
 import React from 'react';
 import { Modal, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
+import { useBackClose } from '@/hooks/useBackClose';
 import { useReduceMotion } from '@/theme/a11y';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { GlassView } from './GlassView';
@@ -17,6 +18,7 @@ export interface GlassModalProps {
 
 export function GlassModal({ visible, onClose, children, dismissable = true, maxWidth = 420, style }: GlassModalProps) {
   const reduceMotion = useReduceMotion();
+  useBackClose(visible, onClose);
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       {visible ? (

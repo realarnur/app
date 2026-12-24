@@ -1,7 +1,7 @@
 /** Small shared building blocks used across screens. */
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 import React from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTone } from '@/theme/tone';
 import { avatarTint, colors, ink, radius, soft, spacing } from '@/theme/tokens';
 import { CountUp } from './CountUp';
@@ -122,6 +122,7 @@ export function ListRow({
   iconColor = colors.textSecondary,
   left,
   right,
+  badge,
   onPress,
   chevron = !!onPress,
   destructive,
@@ -133,7 +134,10 @@ export function ListRow({
   icon?: LucideIcon;
   iconColor?: string;
   left?: React.ReactNode;
+  /** Trailing controls of their own (delete, add…). For a plain label use `badge`. */
   right?: React.ReactNode;
+  /** Trailing label. It belongs to the row, so pressing it opens the row. */
+  badge?: { label: string; tone?: ChipTone };
   onPress?: () => void;
   chevron?: boolean;
   destructive?: boolean;
@@ -159,18 +163,25 @@ export function ListRow({
       ) : null}
     </View>
   );
+  const badgeChip = badge ? (
+    <View>
+      <Chip label={badge.label} tone={badge.tone} size="sm" />
+    </View>
+  ) : null;
+  const trailing = right ? <View>{right}</View> : null;
   const chevronIcon = chevron ? <ChevronRight size={18} color={colors.textMuted} /> : null;
   if (!onPress) {
     return (
       <View style={[styles.row, style]}>
         {lead}
         {label}
-        {right}
+        {badgeChip}
+        {trailing}
         {chevronIcon}
       </View>
     );
   }
-  const a11yLabel = subtitle ? `${title}. ${subtitle}` : title;
+  const a11yLabel = [title, subtitle, badge?.label].filter(Boolean).join('. ');
   if (right) {
     // `right` often holds its own button (delete, add…). A button inside a button is invalid on web
     // and confuses screen readers, so the row's press area and the trailing content are siblings.
@@ -179,9 +190,14 @@ export function ListRow({
         <PressableScale testID={testID} onPress={onPress} accessibilityRole="button" accessibilityLabel={a11yLabel} pressedScale={0.985} style={[styles.row, { flex: 1, minWidth: 0 }]}>
           {lead}
           {label}
+          {badgeChip}
         </PressableScale>
-        {right}
-        {chevronIcon}
+        {trailing}
+        {chevronIcon ? (
+          <Pressable onPress={onPress} accessible={false} tabIndex={-1} aria-hidden hitSlop={12}>
+            {chevronIcon}
+          </Pressable>
+        ) : null}
       </View>
     );
   }
@@ -190,6 +206,7 @@ export function ListRow({
       <View style={styles.row}>
         {lead}
         {label}
+        {badgeChip}
         {chevronIcon}
       </View>
     </PressableScale>

@@ -24,13 +24,16 @@ export default function Mistakes() {
   const [tab, setTab] = useState<'open' | 'resolved'>('open');
   const [moduleFilter, setModuleFilter] = useState<string | null>(null);
 
-  const mine = useMemo(() => mistakes.filter((m) => m.userId === userId), [mistakes, userId]);
+  const mine = useMemo(() => mistakes.filter((m) => m.userId === userId && questions[m.questionId]), [mistakes, userId, questions]);
+  const openIds = new Set(mine.filter((m) => !m.resolved).map((m) => questions[m.questionId].moduleId));
+  const openModules = modules.filter((m) => openIds.has(m.id));
+  // The chosen module may run out of mistakes, and its chip goes with them.
+  const activeModule = openModules.some((m) => m.id === moduleFilter) ? moduleFilter : null;
   const list = mine
     .filter((m) => (tab === 'open' ? !m.resolved : m.resolved))
-    .filter((m) => !moduleFilter || questions[m.questionId]?.moduleId === moduleFilter)
+    .filter((m) => tab !== 'open' || !activeModule || questions[m.questionId].moduleId === activeModule)
     .sort((a, b) => b.timesWrong - a.timesWrong);
   const openCount = mine.filter((m) => !m.resolved).length;
-  const moduleIds = [...new Set(mine.filter((m) => !m.resolved).map((m) => questions[m.questionId]?.moduleId).filter(Boolean))] as string[];
 
   return (
     <Screen title="Қатемен жұмыс">
@@ -55,13 +58,12 @@ export default function Mistakes() {
         onChange={setTab}
         style={{ marginBottom: spacing.md }}
       />
-      {moduleIds.length > 1 && tab === 'open' ? (
+      {openModules.length > 1 && tab === 'open' ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md }}>
-          <Chip label="Барлық модуль" selected={!moduleFilter} onPress={() => setModuleFilter(null)} />
-          {moduleIds.map((id) => {
-            const m = modules.find((x) => x.id === id);
-            return <Chip key={id} label={`${m?.order}. ${m?.title}`} selected={moduleFilter === id} onPress={() => setModuleFilter(id)} />;
-          })}
+          <Chip label="Барлық модуль" selected={!activeModule} onPress={() => setModuleFilter(null)} />
+          {openModules.map((m) => (
+            <Chip key={m.id} label={`${m.order}. ${m.title}`} selected={activeModule === m.id} onPress={() => setModuleFilter(m.id)} />
+          ))}
         </View>
       ) : null}
       <View style={{ gap: spacing.lg }}>

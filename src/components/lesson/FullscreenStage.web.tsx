@@ -11,6 +11,7 @@
  */
 import React, { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions, type ViewStyle } from 'react-native';
+import { useBackClose } from '@/hooks/useBackClose';
 import { colors } from '@/theme/tokens';
 import type { FullscreenStageProps } from './FullscreenStage';
 
@@ -66,6 +67,8 @@ export function FullscreenStage({ ref, full, onChange, children }: FullscreenSta
     },
     exit: close,
   }));
+
+  useBackClose(full, close);
 
   useEffect(() => {
     if (!full) return;

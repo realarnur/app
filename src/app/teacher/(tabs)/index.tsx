@@ -10,6 +10,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { greetingFor, relativeTime } from '@/domain/time';
 import { livePhase } from '@/hooks/useLive';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useNow } from '@/hooks/useNow';
 import { useStudentRows, useTeacherGroups } from '@/hooks/useTeacher';
 import { useCommunity, useCurrentUser, useUserMap } from '@/store';
@@ -25,7 +26,7 @@ export default function TeacherHome() {
   const homework = useCommunity((s) => s.homework);
   const submissions = useCommunity((s) => s.submissions);
   const lives = useCommunity((s) => s.liveLessons);
-  const notifications = useCommunity((s) => s.notifications);
+  const { unread } = useNotifications(teacherId);
   const users = useUserMap();
 
   const myHw = homework.filter((h) => h.teacherId === teacherId);
@@ -38,7 +39,6 @@ export default function TeacherHome() {
   const atRisk = rows.filter((r) => r.atRisk);
   const avgAll = rows.filter((r) => r.avgPercent !== null);
   const groupAvg = avgAll.length ? Math.round(avgAll.reduce((s, r) => s + (r.avgPercent ?? 0), 0) / avgAll.length) : null;
-  const unread = notifications.filter((n) => n.userId === teacherId && !n.read).length;
 
   const actions = [
     { title: 'Үй жұмысы', icon: ClipboardPlus, route: '/teacher/homework-edit' },

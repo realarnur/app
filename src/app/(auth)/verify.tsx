@@ -31,11 +31,17 @@ export default function Verify() {
     return () => clearInterval(t);
   }, []);
 
+  const checking = useRef(false);
+
   const submit = async (entered: string) => {
+    // The last digit submits by itself; pressing «Растау» at the same moment must not repeat it.
+    if (checking.current) return;
+    checking.current = true;
     setBusy(true);
     const ok = await authService.verifyCode(code, entered);
     setBusy(false);
     if (!ok) {
+      checking.current = false;
       haptic.error();
       setError('Код қате. Қайта тексеріп көріңіз.');
       setValue('');

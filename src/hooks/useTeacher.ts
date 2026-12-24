@@ -37,7 +37,8 @@ export function useStudentRows(groupIds: ID[] | 'all', now: number): StudentRow[
   const key = groupIds === 'all' ? 'all' : groupIds.join(',');
 
   return useMemo(() => {
-    const total = orderedLessons(modules, lessons).length || 1;
+    const ordered = orderedLessons(modules, lessons);
+    const total = ordered.length || 1;
     const statsBy = new Map(stats.map((s) => [s.userId, s]));
     const wanted = groupIds === 'all' ? null : new Set(groupIds);
     return users
@@ -52,7 +53,7 @@ export function useStudentRows(groupIds: ID[] | 'all', now: number): StudentRow[
           ? local.map((a) => ({ date: dayKey(a.finishedAt), percent: a.percent, moduleId: a.byTopic[0]?.moduleId ?? '' }))
           : st!.attempts;
         const days = uniqueSortedDays(live ? activeDaysFrom(activity[u.id] ?? []) : st!.activeDays);
-        const completed = live ? completedLessonCount(progress[u.id] ?? {}) : st!.completedLessons;
+        const completed = live ? completedLessonCount(progress[u.id] ?? {}, ordered) : Math.min(st!.completedLessons, total);
         const avg = att.length ? Math.round(att.reduce((s, a) => s + a.percent, 0) / att.length) : null;
         const lastActive = days.length ? days[days.length - 1] : null;
         const active7 = activeInRange(days, addDays(today, -6), today);

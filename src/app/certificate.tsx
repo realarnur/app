@@ -8,6 +8,7 @@ import { DemoBadge, ListRow, Notice, Row, SectionHeader } from '@/components/ui/
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { certificateEligibility, certificateNumber } from '@/domain/certificate';
+import { orderedLessons } from '@/domain/unlocking';
 import { formatDate } from '@/domain/time';
 import { haptic } from '@/services/haptics';
 import { certificateHtml, exportPdf } from '@/services/pdf';
@@ -20,13 +21,14 @@ export default function CertificateScreen() {
   const user = useCurrentUser();
   const userId = user?.id ?? '';
   const lessons = useContent((s) => s.lessons);
+  const modules = useContent((s) => s.modules);
   const course = useContent((s) => s.course);
   const progress = useUserProgress(userId);
   const attempts = useUserAttempts(userId);
   const rules = useSettings((s) => s.certRules);
   const cert = useLearning((s) => s.certificates.find((c) => c.userId === userId));
   const [busy, setBusy] = useState(false);
-  const published = useMemo(() => Object.values(lessons).filter((l) => l.published).map((l) => l.id), [lessons]);
+  const published = useMemo(() => orderedLessons(modules, lessons).map((l) => l.id), [modules, lessons]);
   const elig = certificateEligibility(published, progress, attempts, rules);
 
   const issue = () => {
@@ -130,7 +132,7 @@ export default function CertificateScreen() {
                 ҰБТ сынағының үздік нәтижесі
               </Text>
               <Text variant="callout" weight="700">
-                {elig.bestFinal ?? '—'}% / {rules.minFinalScore}%
+                {elig.bestFinal != null ? `${elig.bestFinal}%` : '—'} / {rules.minFinalScore}%
               </Text>
             </Row>
             <ProgressBar value={(elig.bestFinal ?? 0) / 100} style={{ marginTop: spacing.sm }} color={(elig.bestFinal ?? 0) >= rules.minFinalScore ? colors.success : undefined} />
