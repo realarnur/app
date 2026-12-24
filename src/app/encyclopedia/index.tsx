@@ -72,7 +72,7 @@ export default function Encyclopedia() {
       <Text variant="caption" tone="muted" style={{ marginTop: spacing.md, marginBottom: spacing.sm }}>
         {list.length} жазба
       </Text>
-      {!list.length ? <EmptyState icon={SearchX} title="Ештеңе табылмады" message="Сұранысты өзгертіп көріңіз." /> : null}
+      {!list.length ? <EmptyState icon={SearchX} title={nq ? 'Ештеңе табылмады' : 'Мұнда әзірге жазба жоқ'} message={nq ? 'Сұранысты өзгертіп көріңіз.' : undefined} /> : null}
       <View style={{ gap: spacing.sm }}>
         {tab === 'persons' && (list as typeof persons).map((p) => <PersonRow key={p.id} person={p} />)}
         {tab === 'events' && (list as typeof events).map((e) => <EventRow key={e.id} event={e} />)}

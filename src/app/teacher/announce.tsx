@@ -32,7 +32,7 @@ export default function Announce() {
   const groups = useTeacherGroups(teacherId);
   const { control, handleSubmit, formState, setValue } = useForm<Form>({
     resolver: zodResolver(schema),
-    defaultValues: { groupIds: group ? [group] : groups.map((g) => g.id), title: '', body: '', postToChat: true },
+    defaultValues: { groupIds: groups.filter((g) => !group || g.id === group).map((g) => g.id), title: '', body: '', postToChat: true },
   });
   const selected = useWatch({ control, name: 'groupIds' });
 

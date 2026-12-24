@@ -5,6 +5,7 @@ import { GlassCard } from '@/components/glass';
 import { Avatar, DemoBadge, ListRow, Row, SectionHeader } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
+import { useNotifications } from '@/hooks/useNotifications';
 import { signOutFlow } from '@/services/session';
 import { useCommunity, useCurrentUser } from '@/store';
 import { spacing } from '@/theme/tokens';
@@ -13,7 +14,7 @@ import { View } from 'react-native';
 export default function TeacherMore() {
   const user = useCurrentUser();
   const teacher = useCommunity((s) => s.teachers.find((t) => t.userId === user?.id));
-  const unread = useCommunity((s) => s.notifications.filter((n) => n.userId === user?.id && !n.read).length);
+  const { unread } = useNotifications(user?.id ?? '');
   const unreadMsgs = useCommunity((s) => {
     const convIds = new Set(s.conversations.filter((c) => c.participantIds.includes(user?.id ?? '')).map((c) => c.id));
     return s.messages.filter((m) => convIds.has(m.conversationId) && !m.readBy.includes(user?.id ?? '')).length;

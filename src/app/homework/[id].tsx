@@ -15,7 +15,7 @@ import { formatCountdown, formatDateTime } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
 import { haptic } from '@/services/haptics';
 import { goBackOr } from '@/services/session';
-import { nowMs, useCommunity, useContent, useCurrentUser, useUserMap } from '@/store';
+import { nowMs, useCommunity, useContent, useCurrentUser, useStudentProfile, useUserMap } from '@/store';
 import { confirm, toast } from '@/store/ui';
 import { colors, spacing } from '@/theme/tokens';
 
@@ -30,6 +30,7 @@ const DEMO_FILES = ['jumys.pdf', 'konspekt.docx', 'karta-suret.jpg'];
 export default function HomeworkDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const user = useCurrentUser();
+  const profile = useStudentProfile(user?.id);
   const users = useUserMap();
   const hw = useCommunity((s) => s.homework.find((h) => h.id === id));
   const sub = useCommunity((s) => s.submissions.find((x) => x.homeworkId === id && x.studentId === user?.id));
@@ -40,7 +41,9 @@ export default function HomeworkDetail() {
     defaultValues: { text: sub?.text ?? '', attachmentName: sub?.attachmentName ?? null },
   });
   const attachment = useWatch({ control, name: 'attachmentName' });
-  if (!hw || !user) return <Screen title="Үй жұмысы"><EmptyState icon={ClipboardX} title="Тапсырма табылмады" /></Screen>;
+  // A link may lead to another group's task; one's own earlier work stays readable after a move.
+  const mine = !!sub || (!!profile?.groupId && hw?.groupId === profile.groupId);
+  if (!hw || !user || !mine) return <Screen title="Үй жұмысы"><EmptyState icon={ClipboardX} title="Тапсырма табылмады" /></Screen>;
 
   const state = homeworkState(hw, sub, now);
   const meta = homeworkStateMeta[state];

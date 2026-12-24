@@ -23,6 +23,21 @@ describe('demo seed integrity', () => {
     expect(community.homework.length).toBeGreaterThanOrEqual(10);
   });
 
+  it('dates nothing that already happened later than now', () => {
+    // 01:30, 11:00 and 23:30 in Almaty.
+    for (const utcHour of [-3.5, 6, 18.5]) {
+      const at = Date.UTC(2026, 11, 10) + utcHour * 3_600_000;
+      const c = buildSeed(at).community;
+      const done = [
+        ...c.submissions.flatMap((x) => [x.submittedAt, x.gradedAt]),
+        ...c.homework.map((h) => h.assignedAt),
+        ...c.messages.map((m) => m.sentAt),
+        ...c.notifications.map((n) => n.createdAt),
+      ];
+      expect(done.filter((iso) => iso && Date.parse(iso) > at)).toEqual([]);
+    }
+  });
+
   it('has unique ids', () => {
     const lists: { id: string }[][] = [
       content.modules,

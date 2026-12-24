@@ -73,7 +73,7 @@ export default function GroupDetail() {
       width="wide"
       headerRight={
         <Row>
-          <GlassIconButton icon={Pencil} label="Атауын өзгерту" onPress={() => setRenaming(true)} />
+          <GlassIconButton icon={Pencil} label="Атауын өзгерту" onPress={() => { setName(group.name); setRenaming(true); }} />
           <GlassIconButton icon={Trash2} label="Топты жою" onPress={deleteGroup} />
         </Row>
       }

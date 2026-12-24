@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
-import { CheckSquare, Eye, FilePlus2, Save, Square, Trash2 } from 'lucide-react-native';
+import { CheckSquare, Eye, FilePlus2, ListChecks, Save, Square, Trash2 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { ScrollView, View } from 'react-native';
 import { z } from 'zod';
 import { GlassBottomSheet, GlassButton, GlassCard, GlassIconButton, GlassSearchBar } from '@/components/glass';
 import { QuestionView, questionTypeLabel } from '@/components/quiz/QuestionView';
-import { Chip, Notice, Row, SectionHeader } from '@/components/ui/primitives';
+import { Chip, EmptyState, Notice, Row, SectionHeader } from '@/components/ui/primitives';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -40,7 +40,8 @@ export default function TestBuilder() {
   const groups = useTeacherGroups(teacherId);
   const modules = useContent((s) => s.modules);
   const questions = useContent((s) => s.questions);
-  const existing = useContent((s) => (id ? s.tests[id] : undefined));
+  // Lesson and module tests are kept by the app itself; only the teacher's own kind is edited here.
+  const existing = useContent((s) => (id && s.tests[id]?.kind === 'topic' ? s.tests[id] : undefined));
   const [moduleFilter, setModuleFilter] = useState<string | 'all'>(existing?.moduleId ?? 'all');
   const [q, setQ] = useState('');
   const [preview, setPreview] = useState<Question | null>(null);
@@ -60,6 +61,13 @@ export default function TestBuilder() {
   }, [questions, moduleFilter, q]);
   const toggle = (qid: string) => setValue('questionIds', selected.includes(qid) ? selected.filter((x) => x !== qid) : [...selected, qid], { shouldValidate: formState.isSubmitted });
 
+  if (id && !existing)
+    return (
+      <Screen title="Тест" nav={false}>
+        <EmptyState icon={ListChecks} title="Тест табылмады" message="Ол жойылған болуы мүмкін." />
+      </Screen>
+    );
+
   const save = handleSubmit((v) => {
     const qs = v.questionIds.map((x) => questions[x]).filter(Boolean);
     const modulesUsed = [...new Set(qs.map((x) => x.moduleId))];
@@ -74,7 +82,7 @@ export default function TestBuilder() {
       shuffleOptions: v.shuffleOptions,
       moduleId: modulesUsed.length === 1 ? modulesUsed[0] : undefined,
       published: v.published,
-      createdBy: teacherId,
+      createdBy: existing?.createdBy ?? teacherId,
     };
     useContent.getState().upsertTest(test);
     if (v.published && !existing?.published) {

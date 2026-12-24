@@ -2,7 +2,7 @@
  * Student analytics — every number is derived from real application data
  * (attempts, lesson progress, activity log). Nothing here is decorative.
  */
-import type { ActivityEntry, DayKey, ID, LessonProgress, Module, TestAttempt } from '@/types/models';
+import type { ActivityEntry, DayKey, ID, Lesson, LessonProgress, Module, TestAttempt } from '@/types/models';
 import { addDays, dayKey, lastNDays } from './time';
 
 export type AnalyticsPeriod = 'week' | 'month' | 'all';
@@ -87,8 +87,9 @@ export function totalStudyMinutes(log: ActivityEntry[], from: DayKey | null, tod
   return log.filter((e) => e.day <= today && (!from || e.day >= from)).reduce((s, e) => s + e.minutes, 0);
 }
 
-export function completedLessonCount(progress: Record<string, LessonProgress>): number {
-  return Object.values(progress).filter((p) => p.completedAt).length;
+/** Counts only lessons of the current course: progress is kept for hidden and deleted lessons too. */
+export function completedLessonCount(progress: Record<string, LessonProgress>, course: readonly Pick<Lesson, 'id'>[]): number {
+  return course.filter((l) => progress[l.id]?.completedAt).length;
 }
 
 /** Simple linear trend of scores: positive = improving (points per attempt). */

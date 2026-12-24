@@ -10,9 +10,12 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { toUntScale } from '@/domain/scoring';
 import { formatDateTime, formatDuration } from '@/domain/time';
+import { useNow } from '@/hooks/useNow';
+import { useStudentSummary } from '@/hooks/useStudent';
 import { useReduceMotion } from '@/theme/a11y';
 import { startDaily, startMistakes, startMixed, startTest, startTopic, startUnt, testKindLabel } from '@/services/testing';
 import { useContent, useLearning } from '@/store';
+import { toast } from '@/store/ui';
 import { colors, spacing } from '@/theme/tokens';
 
 export default function ResultScreen() {
@@ -21,13 +24,15 @@ export default function ResultScreen() {
   const modules = useContent((s) => s.modules);
   const tests = useContent((s) => s.tests);
   const reduceMotion = useReduceMotion();
+  const now = useNow();
+  const course = useStudentSummary(attempt?.userId ?? '', now);
 
   const topicRows = useMemo(
     () =>
       (attempt?.byTopic ?? [])
         .map((t) => {
           const m = modules.find((x) => x.id === t.moduleId);
-          return { key: t.moduleId, label: m ? `${m.order}. ${m.title}` : t.moduleId, value: t.total ? (t.correct / t.total) * 100 : 0, note: `${t.correct}/${t.total} дұрыс` };
+          return { key: t.moduleId, label: m ? `${m.order}. ${m.title}` : 'Жойылған модуль', value: t.total ? (t.correct / t.total) * 100 : 0, note: `${t.correct}/${t.total} дұрыс` };
         })
         .sort((a, b) => a.value - b.value),
     [attempt, modules],
@@ -42,6 +47,10 @@ export default function ResultScreen() {
   }
 
   const test = tests[attempt.testId];
+  const at = course.ordered.findIndex((l) => l.id === test?.lessonId);
+  const nextLesson = at >= 0 ? course.ordered[at + 1] : undefined;
+  const nextStatus = nextLesson ? course.access[nextLesson.id]?.status : undefined;
+  const nextOpen = !!nextStatus && nextStatus !== 'locked' && nextStatus !== 'scheduled';
   const retry = () => {
     if (test) return startTest(test.id);
     if (attempt.kind === 'daily') return startDaily();
@@ -49,6 +58,7 @@ export default function ResultScreen() {
     if (attempt.kind === 'mistakes') return startMistakes();
     if (attempt.kind === 'mixed') return startMixed();
     if (attempt.kind === 'topic') return startTopic(attempt.testId.replace('topic-', ''));
+    toast('Бұл тест жойылған', 'info');
   };
 
   return (
@@ -87,7 +97,7 @@ export default function ResultScreen() {
         <Notice
           style={{ marginTop: spacing.md }}
           tone={attempt.passed ? 'success' : 'neutral'}
-          text={attempt.passed ? 'Сабақ аяқталды — келесі сабақ ашылды.' : `Келесі сабақтың ашылуы үшін тесттен кемінде ${attempt.passingScore}% жинаңыз.`}
+          text={attempt.passed ? (nextOpen ? 'Сабақ аяқталды, келесі сабақ ашылды.' : 'Сабақ аяқталды.') : `Келесі сабақтың ашылуы үшін тесттен кемінде ${attempt.passingScore}% жинаңыз.`}
         />
       ) : null}
 

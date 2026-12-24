@@ -19,17 +19,19 @@ import {
   Video,
   Wand2,
 } from 'lucide-react-native';
-import React, { useState } from 'react';
+import React from 'react';
 import { Platform, View } from 'react-native';
 import { GlassButton, GlassCard, GlassSegmentedControl } from '@/components/glass';
 import { Chip, Divider, ListRow, Notice, Row, SectionHeader } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { ToggleRow } from '@/components/ui/ToggleRow';
-import { fromAlmaty, toAlmaty } from '@/domain/time';
-import { cancelReminder, localNotificationsSupported, scheduleReminder } from '@/services/notifications';
+import { DAILY_KEY, IN_APP } from '@/domain/reminders';
+import { dayKey, fromAlmaty, toAlmaty } from '@/domain/time';
+import { cancelReminder, localNotificationsSupported, scheduleDailyReminder } from '@/services/notifications';
+import { resetDemoFlow } from '@/services/reset';
 import { signOutFlow } from '@/services/session';
-import { nowMs, resetDemoData, useCurrentUser, useLearning, useSettings } from '@/store';
+import { nowMs, useCurrentUser, useLearning, useSettings } from '@/store';
 import type { A11yOverride, NotificationPrefs } from '@/store/types';
 import { confirm, toast } from '@/store/ui';
 import { colors, spacing } from '@/theme/tokens';
@@ -43,12 +45,11 @@ const PREFS: { key: keyof Omit<NotificationPrefs, 'reminderMinutes'>; title: str
   { key: 'streak', title: 'Оқу сериясы', icon: Flame },
   { key: 'announcements', title: 'Хабарландырулар', icon: Megaphone },
 ];
-const DAILY_KEY = 'daily-study';
 
 export default function SettingsScreen() {
   const user = useCurrentUser();
   const s = useSettings();
-  const [studyHour, setStudyHour] = useState(19);
+  const { studyHour, setStudyHour } = s;
   const dailyOn = DAILY_KEY in s.scheduledReminderIds;
 
   const toggleDaily = async (on: boolean) => {
@@ -57,12 +58,13 @@ export default function SettingsScreen() {
       s.setReminderId(DAILY_KEY, null);
       return;
     }
-    const p = toAlmaty(nowMs());
-    let at = fromAlmaty(p.year, p.month, p.day, studyHour, 0).getTime();
-    if (at <= nowMs()) at += 86_400_000;
-    const id = await scheduleReminder({ title: 'Оқу уақыты келді 📚', body: 'Бүгінгі сабақты жалғастырып, серияңызды сақтаңыз.', at: new Date(at - (nowMs() - Date.now())), route: '/home' });
-    s.setReminderId(DAILY_KEY, id ?? 'in-app');
-    toast(id ? `Еске салғыш ${studyHour}:00-ге орнатылды` : 'Жүйелік хабарландыру қолжетімсіз — қолданба ішіндегі еске салғыш қолданылады', 'success');
+    const p = toAlmaty(Date.now());
+    const at = fromAlmaty(p.year, p.month, p.day, studyHour, 0);
+    const id = await scheduleDailyReminder({ title: 'Оқу уақыты келді', body: 'Бүгінгі сабақты жалғастырып, серияңызды сақтаңыз.', at, route: '/home' });
+    // Switched on after today's hour: the first in-app reminder comes tomorrow.
+    s.setDailyReminderShownOn(toAlmaty(nowMs()).hour >= studyHour ? dayKey(nowMs()) : null);
+    s.setReminderId(DAILY_KEY, id ?? IN_APP);
+    toast(id ? `Еске салғыш күн сайын ${studyHour}:00-ге орнатылды` : 'Жүйелік хабарландыру қолжетімсіз: еске салғыш қолданба ашық кезде көрсетіледі', 'success');
   };
 
   const a11ySeg = (value: A11yOverride, onChange: (v: A11yOverride) => void) => (
@@ -93,7 +95,7 @@ export default function SettingsScreen() {
                 {s.dailyGoalMin} мин
               </Text>
             </Row>
-            <Row wrap style={{ marginTop: spacing.md }}>
+            <Row wrap style={{ marginVertical: spacing.md }}>
               {[10, 20, 30, 45, 60].map((m) => (
                 <Chip key={m} label={`${m} мин`} selected={s.dailyGoalMin === m} tone={s.dailyGoalMin === m ? 'accent' : 'neutral'} onPress={() => s.setDailyGoal(m)} />
               ))}
@@ -132,7 +134,7 @@ export default function SettingsScreen() {
         text={
           localNotificationsSupported
             ? 'Жергілікті хабарландырулар құрылғыда жоспарланады. Push-сервер прототипте қосылмаған.'
-            : 'Вебте жүйелік хабарландырулар жоспарланбайды — барлығы қолданба ішіндегі хабарландыру орталығында көрсетіледі.'
+            : 'Вебте жүйелік хабарландырулар жоспарланбайды: еске салғыштар қолданба ашық кезде көрсетіледі.'
         }
       />
 
@@ -192,8 +194,7 @@ export default function SettingsScreen() {
           destructive
           onPress={async () => {
             if (await confirm({ title: 'Демо деректерін қалпына келтіру', message: 'Барлық прогресс, тест тарихы және өзгерістер жойылады. Жалғастырасыз ба?', confirmLabel: 'Қалпына келтіру', destructive: true })) {
-              resetDemoData();
-              toast('Демо деректері қалпына келтірілді', 'success');
+              await resetDemoFlow();
             }
           }}
           testID="settings-reset"

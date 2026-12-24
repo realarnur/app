@@ -11,7 +11,8 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { RowGroup } from '@/components/ui/RowGroup';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { DAY_MS, formatCountdown, greetingFor, relativeTime } from '@/domain/time';
+import { DAY_MS, formatCountdown, formatDateTime, greetingFor } from '@/domain/time';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useNow } from '@/hooks/useNow';
 import { useStudentSummary } from '@/hooks/useStudent';
 import { useTestOverview } from '@/hooks/useTests';
@@ -32,10 +33,9 @@ export default function Home() {
   const liveLessons = useCommunity((s) => s.liveLessons);
   const homework = useCommunity((s) => s.homework);
   const submissions = useCommunity((s) => s.submissions);
-  const notifications = useCommunity((s) => s.notifications);
+  const { unread } = useNotifications(userId);
   const dailyGoal = useSettings((s) => s.dailyGoalMin);
 
-  const unread = notifications.filter((n) => n.userId === userId && !n.read).length;
   const groupId = profile?.groupId;
   /** Only a lesson that is on now or starts within a day belongs in today's list. */
   const nextLive = useMemo(
@@ -67,7 +67,7 @@ export default function Home() {
       key: 'session',
       left: <IconTile icon={CirclePlay} tone="sun" />,
       title: 'Аяқталмаған тест',
-      subtitle: `${Object.keys(tests.session.responses).length}/${tests.session.questionIds.length} жауап берілді`,
+      subtitle: `${tests.answered}/${tests.session.questionIds.length} жауап берілді`,
       onPress: resumeActive,
       testID: 'today-session',
     });
@@ -85,7 +85,7 @@ export default function Home() {
   }
   if (pendingHw.length) {
     const h = pendingHw[0];
-    const due = new Date(h.dueAt).getTime() < now ? 'Мерзімі өтті' : `Мерзімі: ${relativeTime(h.dueAt, now)}`;
+    const due = new Date(h.dueAt).getTime() < now ? 'Мерзімі өтті' : `Мерзімі: ${formatDateTime(h.dueAt)}`;
     rows.push({
       key: 'homework',
       left: <IconTile icon={ClipboardList} />,

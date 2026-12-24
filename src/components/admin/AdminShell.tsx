@@ -18,13 +18,17 @@ export function useAdminWide(): boolean {
   return useWindowDimensions().width >= layout.desktopBreakpoint;
 }
 
+/** Edit pages have their own addresses; the sidebar marks the list they belong to. */
+const SECTION_OF = { user: '/admin/users', lesson: '/admin/course', question: '/admin/questions' };
+
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const wide = useAdminWide();
   const insets = useSafeAreaInsets();
   const path = usePathname();
   const user = useCurrentUser();
   if (!wide) return <>{children}</>;
-  const isActive = (href: string) => (href === '/admin' ? path === '/admin' : path.startsWith(href));
+  const section = path.replace(/^\/admin\/(user|lesson|question)(\/.*)?$/, (_, page: keyof typeof SECTION_OF) => SECTION_OF[page]);
+  const isActive = (href: string) => (href === '/admin' ? section === '/admin' : section.startsWith(href));
   return (
     <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.bg }}>
       <GlassView material="chrome" radius={0} bordered={false} style={{ width: layout.sidebarWidth, borderRightWidth: 1, borderRightColor: colors.glassBorder, paddingTop: insets.top + spacing.lg }}>

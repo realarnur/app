@@ -43,7 +43,7 @@ export default function HomeworkEdit() {
   const existing = useCommunity((s) => s.homework.find((h) => h.id === id));
   const now = useMemo(() => nowMs(), []);
   const { control, handleSubmit, formState, setValue } = useForm<Form>({
-    resolver: zodResolver(schema.refine((v) => !!existing || new Date(v.dueAt).getTime() > nowMs(), { message: 'Мерзім болашақта болуы керек', path: ['dueAt'] })),
+    resolver: zodResolver(schema.refine((v) => v.dueAt === existing?.dueAt || new Date(v.dueAt).getTime() > nowMs(), { message: 'Мерзім болашақта болуы керек', path: ['dueAt'] })),
     defaultValues: existing
       ? { title: existing.title, description: existing.description, groupId: existing.groupId, lessonId: existing.lessonId, dueAt: existing.dueAt, maxGrade: existing.maxGrade }
       : { title: '', description: '', groupId: groups[0]?.id ?? '', lessonId: null, dueAt: defaultDue(), maxGrade: 10 },
@@ -94,7 +94,7 @@ export default function HomeworkEdit() {
           </Row>
           {formState.errors.groupId ? (
             <Text variant="caption" tone="error" style={{ marginTop: 4 }}>
-              {formState.errors.groupId.message}
+              {groups.length ? formState.errors.groupId.message : 'Сізде әлі топ жоқ. Алдымен топ құрыңыз.'}
             </Text>
           ) : null}
         </View>

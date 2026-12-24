@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { CircleUserRound, UserPlus } from 'lucide-react-native';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { GlassCard } from '@/components/glass';
 import { Avatar, DemoBadge, Divider, ListRow, Notice } from '@/components/ui/primitives';
@@ -16,7 +16,12 @@ export default function GoogleSim() {
   const signIn = useSession((s) => s.signIn);
   const [busy, setBusy] = useState(false);
 
+  const picked = useRef(false);
+
   const pick = (existing: boolean) => {
+    // A second tap while «signing in» would create a second account.
+    if (picked.current) return;
+    picked.current = true;
     setBusy(true);
     setTimeout(() => {
       if (existing) {

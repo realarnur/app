@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Eye, FilePlus2, Plus, Save, Trash2, X } from 'lucide-react-native';
+import { BookX, Eye, FilePlus2, Plus, Save, Trash2, X } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { GlassButton, GlassCard, GlassIconButton } from '@/components/glass';
 import { SlideFileEditor } from '@/components/slides/SlideFileEditor';
 import { DateTimeChips } from '@/components/ui/DateTimeChips';
-import { Chip, ListRow, Notice, Row, SectionHeader } from '@/components/ui/primitives';
+import { Chip, EmptyState, ListRow, Notice, Row, SectionHeader } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
@@ -39,16 +39,30 @@ const schema = z.object({
 type Form = z.infer<typeof schema>;
 
 const lines = (s: string) => s.split('\n').map((x) => x.trim()).filter(Boolean);
+/** «1465 – 1466 — оқиға»: the long dash separates; shorter ones only when there is no long one. */
 const splitDash = (s: string) => {
-  const m = s.split(/\s[—–-]\s/);
+  const long = s.split(/\s—\s/);
+  const m = long.length >= 2 ? long : s.split(/\s[–-]\s/);
   return m.length >= 2 ? [m[0].trim(), m.slice(1).join(' — ').trim()] : [s.trim(), ''];
 };
+
+/** Students bookmark terms by id, so an id must stay with its term when lines are added, removed or moved. */
+function withTermIds(rows: string[][], old: Lesson['terms']) {
+  const known = rows.map(([term]) => old.find((t) => t.term === term));
+  return rows.map(([term, definition], i) => {
+    // An unknown term on an unclaimed old line is a corrected spelling, unless lines were added or removed.
+    const renamed = rows.length === old.length && !known.includes(old[i]) ? old[i] : undefined;
+    const first = known.indexOf(known[i]) === i ? known[i] : undefined;
+    return { id: (known[i] ? first : renamed)?.id ?? uid('term'), term, definition };
+  });
+}
 
 export default function AdminLessonEdit() {
   const { id, module } = useLocalSearchParams<{ id: string; module?: string }>();
   const isNew = id === 'new';
   const lesson = useContent((s) => (isNew ? undefined : s.lessons[id]));
   const modules = useContent((s) => s.modules);
+  const lessons = useContent((s) => s.lessons);
   const tests = useContent((s) => s.tests);
   const questions = useContent((s) => s.questions);
   const rules = useSettings((s) => s.unlockRules);
@@ -78,7 +92,12 @@ export default function AdminLessonEdit() {
   const releaseAt = useWatch({ control, name: 'releaseAt' });
   const passing = useWatch({ control, name: 'passingScore' });
   const duration = useWatch({ control, name: 'durationMin' });
-  if (!isNew && !lesson) return <Screen title="Сабақ" />;
+  if (!isNew && !lesson) 
+    return (
+      <Screen title="Сабақ">
+        <EmptyState icon={BookX} title="Сабақ табылмады" message="Ол жойылған болуы мүмкін." />
+      </Screen>
+    );
 
   const save = handleSubmit((v) => {
     const lessonId = lesson?.id ?? uid('l');
@@ -91,7 +110,7 @@ export default function AdminLessonEdit() {
       makeLesson({
         id: lessonId,
         moduleId,
-        order: (mod?.lessonIds.length ?? 0) + 1,
+        order: Math.max(0, ...(mod?.lessonIds ?? []).map((x) => lessons[x]?.order ?? 0)) + 1,
         title: v.title,
         durationMin: v.durationMin,
         intro: v.intro,
@@ -120,10 +139,7 @@ export default function AdminLessonEdit() {
           .filter(Boolean),
       })),
       summary: { ...base.summary, essentials: lines(v.essentials), dates, examTips: lines(v.examTips) },
-      terms: lines(v.terms).map((l, i) => {
-        const [term, definition] = splitDash(l);
-        return { id: base.terms[i]?.id ?? uid('term'), term, definition, moduleId };
-      }),
+      terms: withTermIds(lines(v.terms).map(splitDash), base.terms).map((t) => ({ ...t, moduleId })),
     };
     useContent.getState().upsertLesson(next);
     toast(isNew ? 'Сабақ қосылды' : 'Сабақ сақталды', 'success');
@@ -225,7 +241,7 @@ export default function AdminLessonEdit() {
           <SectionHeader title={`Міндетті тест · ${test?.questionIds.length ?? 0} сұрақ`} action="Сұрақ қосу" onAction={() => router.push(`/admin/question/new?lesson=${lesson.id}&module=${lesson.moduleId}`)} />
           <GlassCard padding={spacing.sm}>
             {(test?.questionIds ?? []).map((qid) => (questions[qid] ? <ListRow key={qid} title={questions[qid].prompt} chevron onPress={() => router.push(`/admin/question/${qid}`)} /> : null))}
-            {!test?.questionIds.length ? <ListRow title="Тестте сұрақ жоқ — оқушы сабақты аяқтай алмайды" icon={FilePlus2} onPress={() => router.push(`/admin/question/new?lesson=${lesson.id}&module=${lesson.moduleId}`)} /> : null}
+            {!test?.questionIds.length ? <ListRow title="Тестте сұрақ жоқ: оқушы сабақты тестсіз аяқтайды" icon={FilePlus2} onPress={() => router.push(`/admin/question/new?lesson=${lesson.id}&module=${lesson.moduleId}`)} /> : null}
           </GlassCard>
         </>
       ) : (

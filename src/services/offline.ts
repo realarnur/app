@@ -19,7 +19,9 @@ function offlineDir(): Directory {
 
 export async function saveOffline(opts: { userId: string; kind: DownloadKind; refId: string; title: string; payload: unknown }): Promise<Download> {
   const body = JSON.stringify(opts.payload);
-  const name = `${opts.kind}-${opts.refId}.json`;
+  // Two people on one device keep separate copies.
+  const name = `${opts.userId}-${opts.kind}-${opts.refId}.json`;
+  const previous = useLearning.getState().downloads.find((d) => d.userId === opts.userId && d.kind === opts.kind && d.refId === opts.refId);
   let location: string;
   if (isWeb) {
     location = WEB_PREFIX + name;
@@ -31,6 +33,8 @@ export async function saveOffline(opts: { userId: string; kind: DownloadKind; re
     file.write(body);
     location = file.uri;
   }
+  // A copy saved by an earlier version under another name is replaced, not left behind.
+  if (previous && previous.location !== location) await removeOffline(previous);
   return useLearning.getState().addDownload({ userId: opts.userId, kind: opts.kind, refId: opts.refId, title: opts.title, sizeBytes: body.length * 2, location });
 }
 
@@ -48,7 +52,10 @@ export async function readOffline<T = unknown>(d: Download): Promise<T | null> {
 }
 
 export async function removeOffline(d: Download): Promise<void> {
+  // Copies saved by earlier versions could share one file between accounts.
+  const shared = useLearning.getState().downloads.some((x) => x.id !== d.id && x.location === d.location);
   try {
+    if (shared) return;
     if (isWeb || d.location.startsWith(WEB_PREFIX)) await AsyncStorage.removeItem(d.location);
     else {
       const f = new File(d.location);

@@ -10,9 +10,10 @@ import { formatDateTime, formatWeekday } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
 import { DEMO_ACCOUNTS, homeFor, roleLabel } from '@/services/auth';
 import { demoCompleteCourse, demoCompleteLesson, nextIncompleteLesson } from '@/services/demo';
+import { resetDemoFlow } from '@/services/reset';
 import { haptic } from '@/services/haptics';
 import { resetTo } from '@/services/session';
-import { resetDemoData, useCommunity, useContent, useCurrentUser, useSession, useSettings } from '@/store';
+import { useCommunity, useContent, useCurrentUser, useSession, useSettings } from '@/store';
 import { confirm, toast } from '@/store/ui';
 import { colors, spacing } from '@/theme/tokens';
 import type { Role } from '@/types/models';
@@ -41,9 +42,11 @@ export default function DemoPanel() {
     if (!offset) return 'Нақты уақыт';
     const sign = offset > 0 ? '+' : '−';
     const abs = Math.abs(offset);
-    const d = Math.floor(abs / D);
-    const h = Math.round((abs % D) / H);
-    return `${sign}${d ? `${d} күн ` : ''}${h} сағ`;
+    const min = Math.round(abs / 60_000);
+    const d = Math.floor(min / 1440);
+    const h = Math.floor((min % 1440) / 60);
+    const parts = [d && `${d} күн`, h && `${h} сағ`, !d && min % 60 && `${min % 60} мин`].filter(Boolean);
+    return parts.length ? sign + parts.join(' ') : 'Нақты уақыт';
   };
   const jumpTo = (iso: string, minutesBefore: number, label: string) => {
     const target = new Date(iso).getTime() - minutesBefore * 60_000;
@@ -165,8 +168,7 @@ export default function DemoPanel() {
         full
         onPress={async () => {
           if (await confirm({ title: 'Қалпына келтіру', message: 'Барлық деректер бастапқы демо күйіне оралады. Уақыт симуляциясы да тазаланады.', confirmLabel: 'Қалпына келтіру', destructive: true })) {
-            resetDemoData();
-            toast('Демо деректері қалпына келтірілді', 'success');
+            await resetDemoFlow();
           }
         }}
         testID="demo-reset"

@@ -99,7 +99,7 @@ export default function GradeHomework() {
               title={st?.fullName ?? 'Оқушы'}
               subtitle={`${relativeTime(s.submittedAt, now)}${s.late ? ' · кешіктірілген' : ''}${s.attachmentName ? ' · файл бар' : ''}`}
               left={<Avatar name={st?.fullName ?? '?'} color={st?.avatarColor} size={36} />}
-              right={s.grade != null ? <Chip label={`${s.grade}/${hw.maxGrade}`} tone="success" size="sm" /> : <Chip label="Бағалау" tone="warning" size="sm" />}
+              badge={s.grade != null ? { label: `${s.grade}/${hw.maxGrade}`, tone: 'success' } : { label: 'Бағалау', tone: 'warning' }}
               onPress={() => openSub(s)}
             />
           );

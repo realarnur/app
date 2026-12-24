@@ -24,7 +24,7 @@ export default function LessonPublishing() {
   const lessons = useContent((s) => s.lessons);
   const rules = useSettings((s) => s.unlockRules);
   const now = useNow();
-  const [open, setOpen] = useState<string | null>(modules[6]?.id ?? null);
+  const [open, setOpen] = useState<string | null>(() => [...modules].sort((a, b) => a.order - b.order)[0]?.id ?? null);
   const [editing, setEditing] = useState<Lesson | null>(null);
   const [release, setRelease] = useState<string>('');
 

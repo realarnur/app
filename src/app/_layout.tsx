@@ -8,6 +8,7 @@ import { AppStack } from '@/components/navigation/AppStack';
 import { GlobalTabBar } from '@/components/navigation/GlobalTabBar';
 import type { TransitionMap } from '@/components/navigation/transitions';
 import { DialogHost, ToastHost } from '@/components/ui/Hosts';
+import { ReminderHost } from '@/components/ui/ReminderHost';
 import { NotificationBridge } from '@/services/notifications';
 import { useHydrated, useSession } from '@/store';
 import { colors, scheme } from '@/theme/tokens';
@@ -99,6 +100,7 @@ export default function RootLayout() {
         </AppStack>
         <GlobalTabBar />
         <NotificationBridge />
+        <ReminderHost />
         <DialogHost />
         <ToastHost />
       </ThemeProvider>

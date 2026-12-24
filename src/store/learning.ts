@@ -47,6 +47,8 @@ interface LearningActions {
   setVideoPosition: (userId: ID, lessonId: ID, sec: number) => void;
   addStudyTime: (userId: ID, lessonId: ID, seconds: number) => void;
   completeLesson: (userId: ID, lessonId: ID) => boolean;
+  /** For a lesson whose test has no questions yet: otherwise it would block the rest of the course. */
+  completeWithoutTest: (userId: ID, lessonId: ID) => void;
   startSession: (input: StartSessionInput) => ActiveTestSession;
   startFromTest: (userId: ID, test: Test, questions: Question[], overrides?: Partial<StartSessionInput>) => ActiveTestSession;
   answer: (userId: ID, response: TestResponse) => void;
@@ -66,6 +68,8 @@ interface LearningActions {
   issueCertificate: (c: Certificate) => void;
   reset: (data: LearningData) => void;
 }
+
+const MAX_MIN_PER_QUESTION = 3;
 
 const iso = () => new Date(nowMs()).toISOString();
 
@@ -126,8 +130,10 @@ export const useLearning = create<LearningData & LearningActions>()(
           patchProgress(userId, lessonId, (p) => ({ ...p, videoPositionSec: Math.max(0, Math.round(sec)) })),
         addStudyTime: (userId, lessonId, seconds) => {
           if (seconds <= 0) return;
+          const before = get().progress[userId]?.[lessonId]?.studySeconds ?? 0;
           patchProgress(userId, lessonId, (p) => ({ ...p, studySeconds: p.studySeconds + seconds }));
-          const minutes = Math.floor(seconds / 60);
+          // Whole minutes of the running total, so several short visits still add up.
+          const minutes = Math.floor((before + seconds) / 60) - Math.floor(before / 60);
           if (minutes > 0) logActivity(userId, { minutes });
         },
         completeLesson: (userId, lessonId) => {
@@ -138,6 +144,10 @@ export const useLearning = create<LearningData & LearningActions>()(
             logActivity(userId, { lessons: 1 });
           }
           return true;
+        },
+        completeWithoutTest: (userId, lessonId) => {
+          patchProgress(userId, lessonId, (p) => ({ ...p, testPassed: true }));
+          get().completeLesson(userId, lessonId);
         },
 
         startSession: (input) => {
@@ -238,13 +248,14 @@ export const useLearning = create<LearningData & LearningActions>()(
             // Passing the mandatory test completes the lesson (and unlocks the next one).
             if (attempt.passed) get().completeLesson(userId, lessonId);
           }
-          logActivity(userId, { tests: 1, minutes: Math.round(attempt.durationSec / 60) });
+          // An untimed test left open overnight must not count as a day of study.
+          const minutes = Math.min(Math.round(attempt.durationSec / 60), session.deadlineAt ? Infinity : session.questionIds.length * MAX_MIN_PER_QUESTION);
+          logActivity(userId, { tests: 1, minutes });
           return attempt;
         },
 
         resolveMistake: (id) => set((s) => ({ mistakes: s.mistakes.map((m) => (m.id === id ? { ...m, resolved: true } : m)) })),
         logActivity,
-
 
         toggleBookmark: (userId, kind, refId) => {
           const exists = get().bookmarks.find((b) => b.userId === userId && b.kind === kind && b.refId === refId);

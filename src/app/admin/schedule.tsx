@@ -7,7 +7,7 @@ import { Chip, EmptyState, Notice, Row } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { formatDateTime } from '@/domain/time';
-import { livePhase, phaseMeta } from '@/hooks/useLive';
+import { dropLiveReminders, livePhase, phaseMeta } from '@/hooks/useLive';
 import { useNow } from '@/hooks/useNow';
 import { useCommunity, useUserMap } from '@/store';
 import { confirm, toast } from '@/store/ui';
@@ -29,6 +29,7 @@ export default function AdminSchedule() {
     const c = useCommunity.getState();
     const l = c.liveLessons.find((x) => x.id === id);
     c.cancelLive(id);
+    void dropLiveReminders(id);
     const g = c.groups.find((x) => x.id === l?.groupId);
     if (l && g) c.notifyMany([...g.studentIds, l.teacherId], { type: 'live', title: 'Тікелей сабақ болмайды', body: `«${l.title}» бас тартылды (әкімші).`, route: '/schedule' });
     toast('Бас тартылды', 'info');
@@ -36,6 +37,7 @@ export default function AdminSchedule() {
   const remove = async (id: string, title: string) => {
     if (!(await confirm({ title: 'Жою', message: `«${title}» кестеден жойылсын ба?`, confirmLabel: 'Жою', destructive: true }))) return;
     useCommunity.getState().deleteLive(id);
+    void dropLiveReminders(id);
     toast('Жойылды', 'info');
   };
 

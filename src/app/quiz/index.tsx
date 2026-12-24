@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Flag, Grid3x3, Send, Timer } from 'lucide-re
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInLeft, FadeInRight } from 'react-native-reanimated';
+import { SHEET_CLOSED_MS } from '@/components/glass/GlassBottomSheet';
 import { GlassBottomSheet, GlassButton, GlassCard, GlassIconButton, GlassView, ProgressBar } from '@/components/glass';
 import { QuestionView } from '@/components/quiz/QuestionView';
 import { EmptyState } from '@/components/ui/primitives';
@@ -14,7 +15,7 @@ import { useNow } from '@/hooks/useNow';
 import { haptic } from '@/services/haptics';
 import { goBackOr } from '@/services/session';
 import { useCommunity, useContent, useCurrentUserId, useLearning } from '@/store';
-import { confirm, toast } from '@/store/ui';
+import { confirm, toast, useUI } from '@/store/ui';
 import { useReduceMotion } from '@/theme/a11y';
 import { colors, fade, ink, radius, sectionTones, soft, spacing } from '@/theme/tokens';
 import type { Question } from '@/types/models';
@@ -49,7 +50,12 @@ export default function QuizSession() {
       submitting.current = true;
       const lessonId = tests[session.testId]?.lessonId;
       const attempt = submitSession(userId, questions, auto, lessonId);
-      if (!attempt) return;
+      if (!attempt) {
+        submitting.current = false;
+        return;
+      }
+      // Time ran out under an open question («аяқтау керек пе?»): there is nothing left to answer.
+      if (auto) useUI.getState().closeDialog(false);
       if (auto) haptic.warning();
       else if (attempt.passed) haptic.success();
       else haptic.light();
@@ -84,7 +90,28 @@ export default function QuizSession() {
     );
   }
 
-  const idx = Math.min(session.currentIndex, questions.length - 1);
+  if (!questions.length) {
+    return (
+      <Screen title={session.title} largeTitle={false}>
+        <EmptyState
+          icon={Send}
+          title="Бұл тесттің сұрақтары жойылған"
+          message="Мұғалім сұрақтарды өшірген, сондықтан тестті жалғастыру мүмкін емес."
+          action={
+            <GlassButton
+              title="Тестті жабу"
+              onPress={() => {
+                useLearning.getState().abandonSession(userId);
+                goBackOr('/tests');
+              }}
+            />
+          }
+        />
+      </Screen>
+    );
+  }
+
+  const idx = Math.max(0, Math.min(session.currentIndex, questions.length - 1));
   if (idx !== step.index) setStep({ index: idx, dir: idx > step.index ? 1 : -1 });
   const q = questions[idx];
   const answered = questions.filter((qq) => isAnswered(qq, session.responses[qq.id])).length;
@@ -200,7 +227,7 @@ export default function QuizSession() {
           <Legend color={ink(0.05)} label="Жауапсыз" />
           <Legend color={colors.warning} label="Белгіленген" dot />
         </View>
-        <GlassButton title="Тестті аяқтау" icon={Send} full style={{ marginTop: spacing.lg }} onPress={() => { setNavOpen(false); askSubmit(); }} />
+        <GlassButton title="Тестті аяқтау" icon={Send} full style={{ marginTop: spacing.lg }} onPress={() => { setNavOpen(false); setTimeout(askSubmit, SHEET_CLOSED_MS); }} />
       </GlassBottomSheet>
     </Screen>
   );

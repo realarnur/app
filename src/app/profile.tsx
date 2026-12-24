@@ -8,6 +8,7 @@ import { Avatar, Chip } from '@/components/ui/primitives';
 import { RowGroup } from '@/components/ui/RowGroup';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
+import { roleLabel } from '@/services/auth';
 import { useCommunity, useCurrentUser, useStudentProfile } from '@/store';
 import { spacing } from '@/theme/tokens';
 
@@ -24,12 +25,13 @@ export default function Profile() {
   const mine = conversations.filter((c) => c.participantIds.includes(user?.id ?? '')).map((c) => c.id);
   const unread = messages.filter((m) => mine.includes(m.conversationId) && !m.readBy.includes(user?.id ?? '')).length;
 
+  const student = user?.role === 'student';
   const items: Item[] = [
-    { title: 'Үй жұмысы', icon: ClipboardList, route: '/homework' },
+    ...(student ? [{ title: 'Үй жұмысы', icon: ClipboardList, route: '/homework' }] : []),
     { title: 'Сабақ кестесі', icon: CalendarDays, route: '/schedule', tone: 'sun' },
     { title: 'Хабарламалар', icon: MessageCircle, route: '/messages', tone: 'success', badge: unread },
     { title: 'Таңдаулылар', icon: Bookmark, route: '/favorites', tone: 'coral' },
-    { title: 'Рейтинг', icon: Trophy, route: '/ranking', tone: 'sun' },
+    ...(student ? [{ title: 'Рейтинг', icon: Trophy, route: '/ranking', tone: 'sun' as const }] : []),
     { title: 'Баптаулар', icon: Settings, route: '/settings' },
   ];
 
@@ -41,7 +43,7 @@ export default function Profile() {
           {user?.fullName}
         </Text>
         <Text variant="callout" tone="secondary" align="center" style={{ marginTop: 2 }}>
-          {[group?.name ?? 'Топсыз', profile?.city].filter(Boolean).join(' · ')}
+          {student ? [group?.name ?? 'Топсыз', profile?.city].filter(Boolean).join(' · ') : user ? roleLabel[user.role] : ''}
         </Text>
       </View>
       <RowGroup

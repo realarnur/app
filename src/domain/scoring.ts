@@ -10,6 +10,7 @@
 import type {
   ActiveTestSession,
   ID,
+  MatchPair,
   Question,
   QuestionResult,
   TestAttempt,
@@ -30,6 +31,14 @@ export function isAnswered(q: Question, r: TestResponse | undefined): boolean {
   }
 }
 
+/** Pairs may share a right-hand text («XVIII ғ.» twice), so the text decides, not the pair it came from. */
+export function isPairCorrect(pairs: readonly MatchPair[], leftId: ID, chosenId: ID | undefined): boolean {
+  if (!chosenId) return false;
+  if (chosenId === leftId) return true;
+  const right = pairs.find((p) => p.id === leftId)?.right;
+  return right !== undefined && pairs.find((p) => p.id === chosenId)?.right === right;
+}
+
 function sameSet(a: readonly string[], b: readonly string[]): boolean {
   if (a.length !== b.length) return false;
   const s = new Set(a);
@@ -44,7 +53,7 @@ export function evaluateQuestion(q: Question, r: TestResponse | undefined): Ques
   switch (q.type) {
     case 'matching': {
       const pairs = q.pairs ?? [];
-      const ok = pairs.filter((p) => r.matching?.[p.id] === p.id).length;
+      const ok = pairs.filter((p) => isPairCorrect(pairs, p.id, r.matching?.[p.id])).length;
       const earned = pairs.length ? Math.round((ok / pairs.length) * max * 100) / 100 : 0;
       return { questionId: q.id, correct: ok === pairs.length && pairs.length > 0, answered, earned, max };
     }

@@ -46,7 +46,7 @@ export interface DemoAccount {
 
 export const DEMO_ACCOUNTS: DemoAccount[] = [
   { userId: DEMO_STUDENT_ID, role: 'student', title: 'Оқушы', description: 'Аружан Серікова · ҰБТ-2027 · А тобы' },
-  { userId: DEMO_TEACHER_ID, role: 'teacher', title: 'Мұғалім', description: 'Ғалия Нұрланқызы · 2 топ' },
+  { userId: DEMO_TEACHER_ID, role: 'teacher', title: 'Мұғалім', description: 'Ғалия Нұрланқызы · ҰБТ-2027 · А тобы' },
   { userId: DEMO_ADMIN_ID, role: 'admin', title: 'Әкімші', description: 'Марат Төлеуұлы · платформа басқаруы' },
 ];
 

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Award, Bell, BellOff, BookOpen, CheckCheck, ClipboardList, Flame, Megaphone, MessageCircle, Trash2, Video } from 'lucide-react-native';
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
 import { GlassCard, GlassIconButton, GlassSegmentedControl } from '@/components/glass';
 import { EmptyState, Row } from '@/components/ui/primitives';
@@ -9,6 +9,7 @@ import { MotionItem } from '@/components/ui/MotionItem';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { relativeTime } from '@/domain/time';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useNow } from '@/hooks/useNow';
 import { useCommunity, useCurrentUserId } from '@/store';
 import { alpha, colors, spacing } from '@/theme/tokens';
@@ -26,12 +27,10 @@ const ICON: Record<NotificationType, typeof Bell> = {
 
 export default function Notifications() {
   const userId = useCurrentUserId();
-  const all = useCommunity((s) => s.notifications);
+  const { list: mine, unread } = useNotifications(userId);
   const { markNotificationRead, markAllRead, deleteNotification } = useCommunity.getState();
   const now = useNow();
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
-  const mine = useMemo(() => all.filter((n) => n.userId === userId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [all, userId]);
-  const unread = mine.filter((n) => !n.read).length;
   const list = filter === 'unread' ? mine.filter((n) => !n.read) : mine;
 
   return (

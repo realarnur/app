@@ -42,7 +42,7 @@ export default function Course() {
 
       {published.map((m) => (
         <View key={m.id} testID={`module-${m.id}`}>
-          <PressableScale onPress={() => router.push(`/module/${m.id}`)} accessibilityRole="button" accessibilityLabel={`${m.order}-модуль. ${m.title}. ${moduleCompletion(m, progress)}% аяқталды`} style={styles.module}>
+          <PressableScale onPress={() => router.push(`/module/${m.id}`)} accessibilityRole="button" accessibilityLabel={`${m.order}-модуль. ${m.title}. ${moduleCompletion(m, progress, lessons)}% аяқталды`} style={styles.module}>
             <Text variant="h3" style={{ flexShrink: 1 }}>
               {m.order}. {m.title}
             </Text>
@@ -54,7 +54,7 @@ export default function Course() {
               .map((lid, i) => (
                 <View key={lid}>
                   {i ? <Divider inset={60} /> : null}
-                  <LessonRow lesson={lessons[lid]} access={summary.access[lid]} progress={progress[lid]} index={m.lessonIds.indexOf(lid) + 1} />
+                  <LessonRow lesson={lessons[lid]} access={summary.access[lid]} progress={progress[lid]} index={i + 1} />
                 </View>
               ))}
           </GlassCard>
