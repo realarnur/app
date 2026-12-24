@@ -52,10 +52,12 @@ describe('highlighted tab', () => {
   it('highlights the tab itself or the tab a page belongs to', () => {
     expect(activeTabIndex('student', '/home')).toBe(0);
     expect(activeTabIndex('student', '/lesson/abc')).toBe(1);
-    expect(activeTabIndex('student', '/quiz/result/r1')).toBe(2);
-    expect(activeTabIndex('student', '/history')).toBe(3);
-    expect(activeTabIndex('student', '/settings')).toBe(0);
-    expect(activeTabIndex('student', '/profile')).toBe(0);
+    expect(activeTabIndex('student', '/quiz/result/r1')).toBe(1);
+    expect(activeTabIndex('student', '/history')).toBe(1);
+    expect(activeTabIndex('student', '/atlas')).toBe(2);
+    expect(activeTabIndex('student', '/settings')).toBe(3);
+    expect(activeTabIndex('student', '/profile')).toBe(3);
+    expect(activeTabIndex('student', '/homework/h1')).toBe(0);
     expect(activeTabIndex('teacher', '/teacher')).toBe(0);
     expect(activeTabIndex('teacher', '/teacher/group/g1')).toBe(1);
     expect(activeTabIndex('teacher', '/teacher/settings-anything')).toBe(4);
@@ -65,10 +67,11 @@ describe('highlighted tab', () => {
 });
 
 test('a page takes the colours of the tab it is highlighted under', () => {
-  expect(['home', 'course', 'tests', 'analytics'].map((r) => toneForRoute('student', r))).toEqual(['home', 'course', 'tests', 'results']);
+  expect(['home', 'study', 'materials', 'profile'].map((r) => toneForRoute('student', r))).toEqual(['home', 'course', 'results', 'slides']);
   expect(toneForRoute('student', 'module/[id]')).toBe('course');
   expect(toneForRoute('student', 'quiz/index')).toBe('tests');
-  expect(toneForRoute('student', 'settings')).toBe('home');
+  expect(toneForRoute('student', 'settings')).toBe('slides');
+  expect(toneForRoute('student', 'mistakes')).toBe('tests');
   expect(toneForRoute('teacher', 'teacher/group/[id]')).toBe('course');
   expect(toneForRoute('teacher', 'homework-edit')).toBe('tests');
   expect(toneForRoute('admin', 'users')).toBe('home');

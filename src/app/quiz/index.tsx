@@ -83,8 +83,8 @@ export default function QuizSession() {
         <EmptyState
           icon={Send}
           title="Белсенді тест жоқ"
-          message="Тест бөлімінен жаңа тест бастаңыз."
-          action={<GlassButton title="Тест бөліміне өту" onPress={() => router.replace('/tests')} />}
+          message="«Оқу» бөлімінен жаңа тест бастаңыз."
+          action={<GlassButton title="«Оқу» бөліміне өту" onPress={() => router.dismissTo('/study')} />}
         />
       </Screen>
     );
@@ -102,7 +102,7 @@ export default function QuizSession() {
               title="Тестті жабу"
               onPress={() => {
                 useLearning.getState().abandonSession(userId);
-                goBackOr('/tests');
+                goBackOr('/study');
               }}
             />
           }
@@ -136,7 +136,7 @@ export default function QuizSession() {
       confirmLabel: 'Шығу',
       cancelLabel: 'Қалу',
     });
-    if (ok) goBackOr('/tests');
+    if (ok) goBackOr('/study');
   };
 
   return (

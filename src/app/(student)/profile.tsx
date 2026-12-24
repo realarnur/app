@@ -8,13 +8,12 @@ import { Avatar, Chip } from '@/components/ui/primitives';
 import { RowGroup } from '@/components/ui/RowGroup';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { roleLabel } from '@/services/auth';
 import { useCommunity, useCurrentUser, useStudentProfile } from '@/store';
 import { spacing } from '@/theme/tokens';
 
 type Item = { title: string; icon: typeof Trophy; route: string; tone?: IconTileTone; badge?: number };
 
-/** Opened from the avatar on Home. Rarely used pages (downloads, certificate, demo, sign out) live in Settings. */
+/** Profile tab, for students only. Rarely used pages (downloads, certificate, demo, sign out) live in Settings. */
 export default function Profile() {
   const user = useCurrentUser();
   const profile = useStudentProfile(user?.id);
@@ -25,25 +24,24 @@ export default function Profile() {
   const mine = conversations.filter((c) => c.participantIds.includes(user?.id ?? '')).map((c) => c.id);
   const unread = messages.filter((m) => mine.includes(m.conversationId) && !m.readBy.includes(user?.id ?? '')).length;
 
-  const student = user?.role === 'student';
   const items: Item[] = [
-    ...(student ? [{ title: 'Үй жұмысы', icon: ClipboardList, route: '/homework' }] : []),
+    { title: 'Үй жұмысы', icon: ClipboardList, route: '/homework' },
     { title: 'Сабақ кестесі', icon: CalendarDays, route: '/schedule', tone: 'sun' },
     { title: 'Хабарламалар', icon: MessageCircle, route: '/messages', tone: 'success', badge: unread },
     { title: 'Таңдаулылар', icon: Bookmark, route: '/favorites', tone: 'coral' },
-    ...(student ? [{ title: 'Рейтинг', icon: Trophy, route: '/ranking', tone: 'sun' as const }] : []),
+    { title: 'Рейтинг', icon: Trophy, route: '/ranking', tone: 'sun' },
     { title: 'Баптаулар', icon: Settings, route: '/settings' },
   ];
 
   return (
-    <Screen title="Профиль" largeTitle={false} headerRight={<GlassIconButton icon={Pencil} label="Профильді өңдеу" onPress={() => router.push('/profile-edit')} testID="profile-profile-edit" />}>
+    <Screen title="Профиль" largeTitle={false} back={false} tabBarSpace headerRight={<GlassIconButton icon={Pencil} label="Профильді өңдеу" onPress={() => router.push('/profile-edit')} testID="profile-profile-edit" />}>
       <View style={{ alignItems: 'center', paddingVertical: spacing.lg }}>
         <Avatar name={user?.fullName ?? ''} color={user?.avatarColor} size={80} />
         <Text variant="h2" align="center" style={{ marginTop: spacing.md }}>
           {user?.fullName}
         </Text>
         <Text variant="callout" tone="secondary" align="center" style={{ marginTop: 2 }}>
-          {student ? [group?.name ?? 'Топсыз', profile?.city].filter(Boolean).join(' · ') : user ? roleLabel[user.role] : ''}
+          {[group?.name ?? 'Топсыз', profile?.city].filter(Boolean).join(' · ')}
         </Text>
       </View>
       <RowGroup

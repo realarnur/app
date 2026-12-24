@@ -34,11 +34,11 @@ Each section has its own family in `sectionTones` (tokens): background, card, ac
 
 | Tone | Student | In a lesson | Teacher |
 | --- | --- | --- | --- |
-| `home` turquoise | Басты бет, profile, settings | Теория | Басты бет |
-| `course` blue | Курс, atlas, timeline, search | Видео | Топтар |
-| `tests` amber | Тест, a running test, mistakes | Тест | Тапсырма |
-| `results` green | Нәтиже, history | Конспект | Кесте |
-| `slides` rose | | Слайд | Тағы |
+| `home` turquoise | Басты | Теория | Басты бет |
+| `course` blue | Оқу, results, history | Видео | Топтар |
+| `tests` amber | A running test, its result, mistakes | Тест | Тапсырма |
+| `results` green | Материал, atlas, timeline, search | Конспект | Кесте |
+| `slides` rose | Профиль, settings | Слайд | Тағы |
 
 `success`, `error`, `warning` stay the same everywhere. On every tone body text is at least 5.3:1, white on the hero panel at least 5.6:1.
 

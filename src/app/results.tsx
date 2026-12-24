@@ -16,7 +16,7 @@ import { startTopic, startUnt, testKindLabel } from '@/services/testing';
 import { useContent, useCurrentUserId, useUserAttempts } from '@/store';
 import { colors, spacing } from '@/theme/tokens';
 
-/** Results tab: how ready am I, what is weak, and what I did last. */
+/** Opened from the results block of the Study tab: how ready am I, what is weak, and what I did last. */
 export default function Results() {
   const userId = useCurrentUserId();
   const now = useNow(60_000);
@@ -35,7 +35,7 @@ export default function Results() {
 
   if (!attempts.length) {
     return (
-      <Screen title="Нәтиже" back={false} tabBarSpace>
+      <Screen title="Нәтиже">
         <HeroCard
           eyebrow="Болжамды ҰБТ балы"
           title="Алдымен бір тест тапсырыңыз"
@@ -47,7 +47,7 @@ export default function Results() {
   }
 
   return (
-    <Screen title="Нәтиже" back={false} tabBarSpace>
+    <Screen title="Нәтиже">
       <HeroCard
         eyebrow="Болжамды ҰБТ балы"
         title={`${projected} / 20`}

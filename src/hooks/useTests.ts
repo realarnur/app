@@ -1,4 +1,4 @@
-/** What the student can practise right now; shared by Home and Tests. */
+/** What the student can practise right now; shared by Home and Study. */
 import { useMemo } from 'react';
 import { isAnswered } from '@/domain/scoring';
 import { practicePool } from '@/domain/testQuestions';

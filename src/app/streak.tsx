@@ -9,6 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { addDays, dayKey, dayKeyToDate, MONTHS_SHORT_KK, startOfWeek, toAlmaty, WEEKDAYS_SHORT_KK } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
 import { useActivity, useStudentSummary } from '@/hooks/useStudent';
+import { startDaily } from '@/services/testing';
 import { useCurrentUserId, useSettings } from '@/store';
 import { alpha, colors, ink, radius, soft, spacing } from '@/theme/tokens';
 
@@ -113,7 +114,7 @@ export default function StreakScreen() {
       <SectionHeader title="Серияны жалғастыру" />
       <GlassCard padding={spacing.sm}>
         {summary.next ? <ListRow title={`Сабақты жалғастыру: ${summary.next.title}`} icon={BookOpen} chevron onPress={() => router.push(`/lesson/${summary.next!.id}`)} /> : null}
-        <ListRow title="Күнделікті тест" icon={FlaskConical} chevron onPress={() => router.push('/tests?start=daily')} />
+        <ListRow title="Күнделікті тест" icon={FlaskConical} chevron onPress={startDaily} />
       </GlassCard>
     </Screen>
   );

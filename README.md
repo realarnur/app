@@ -52,13 +52,13 @@ See [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md) for walkthroughs.
 ## What is in the app
 
 **Student**
-- A minimal layout: four tabs (Басты бет, Курс, Тест, Нәтиже); the profile opens from the avatar on Home. The bottom menu stays visible on every inner page, so any tab, including the home screen, is one tap away. It is hidden only while a test runs, in a chat thread and on edit forms, where a stray tap would lose work.
-- The course tab lists every module with its lessons, so a lesson opens in one tap. Atlas, timeline and encyclopedia are under «Көмекші материалдар» on the same tab.
+- A minimal layout: four tabs (Басты, Оқу, Материал, Профиль). The bottom menu stays visible on every inner page, so any tab, including the home screen, is one tap away. It is hidden only while a test runs, in a chat thread and on edit forms, where a stray tap would lose work.
+- The Study tab holds the ҰБТ demo, every topic as a foldable card (its lessons, topic test and module exam), then the results summary. Atlas, timeline, reference and search are on the Materials tab.
 - Home shows only what to do next: continue the lesson, today's minutes and streak, and a short list for today (unfinished test, a live lesson within 24 hours, homework, the daily test, open mistakes). **Only a tiny test course ships** (1 topic, 2 lessons, 6 questions) so every screen can be exercised. All real history content (lessons, questions, persons, events, states, maps) is intentionally absent and will be loaded from the owner's own material, see [docs/CONTENT_IMPORT.md](docs/CONTENT_IMPORT.md).
 - Each lesson has 5 sections: video, full theory, short summary, slides and a mandatory test. Lesson unlocking is configurable.
 - Test engine: 7 question types, timer, flags, question map, autosave and resume, review and a mistakes notebook.
-- The 20-question ҰБТ demo comes first on the Test tab, then daily, topic and mistakes tests. Module exams open from the module page.
-- The Results tab shows the projected ҰБТ score, topics from weakest to strongest with a button to practise the weakest, the trend and the last tests.
+- The ҰБТ demo comes first on the Study tab. The daily test and mistake practice are on Home only.
+- The results summary shows the projected ҰБТ score and the three weakest topics with a button to practise the weakest; «Толығырақ» opens the trend and past tests.
 - Interactive schematic atlas with a «find on the map» drill (no maps ship; they are loaded from the owner's material).
 - Timeline, encyclopedia (people, events, states, terms) and unified search.
 - Live-lesson schedule in Asia/Almaty time with a waiting room.
@@ -93,7 +93,7 @@ See [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md) for walkthroughs.
 src/
   app/          Expo Router routes (every file is a screen; _layout.tsx files are navigators)
     (auth)/     welcome, phone, verify, google (simulated), profile setup
-    (student)/  floating-tab-bar screens: home, course, tests, analytics, profile
+    (student)/  floating-tab-bar screens: home, study, materials, profile
     teacher/    teacher stack + (tabs)
     admin/      admin stack inside AdminShell (sidebar on wide screens)
     …           shared screens: lesson/[id], quiz/*, atlas, encyclopedia/*, …

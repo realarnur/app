@@ -11,6 +11,7 @@ import { certificateEligibility, certificateNumber } from '@/domain/certificate'
 import { orderedLessons } from '@/domain/unlocking';
 import { formatDate } from '@/domain/time';
 import { haptic } from '@/services/haptics';
+import { startUnt } from '@/services/testing';
 import { certificateHtml, exportPdf } from '@/services/pdf';
 import { nowMs, useContent, useCurrentUser, useLearning, useSettings, useUserAttempts, useUserProgress } from '@/store';
 import { toast } from '@/store/ui';
@@ -151,7 +152,7 @@ export default function CertificateScreen() {
           {elig.eligible ? (
             <GlassButton title="Сертификат алу" icon={Award} size="lg" full style={{ marginTop: spacing.xl }} onPress={issue} testID="cert-issue" />
           ) : (
-            <GlassButton title="ҰБТ сынақ тестін тапсыру" icon={FlaskConical} variant="secondary" full style={{ marginTop: spacing.xl }} onPress={() => router.push('/tests?start=unt')} />
+            <GlassButton title="ҰБТ сынақ тестін тапсыру" icon={FlaskConical} variant="secondary" full style={{ marginTop: spacing.xl }} onPress={startUnt} />
           )}
           <Notice style={{ marginTop: spacing.lg }} tone="muted" text="Тексеру үшін «Демо басқару» бетінде курсты толық аяқталған күйге келтіруге болады." />
           <GlassButton title="Демо басқару" variant="ghost" size="sm" style={{ alignSelf: 'center', marginTop: spacing.sm }} onPress={() => router.push('/demo')} />
